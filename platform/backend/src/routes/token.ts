@@ -37,6 +37,7 @@ tokenRouter.post(
         identity: result.identity,
         room: result.room,
         expiresIn: result.expiresIn,
+        wsUrl: result.wsUrl,
       });
     } catch (error) {
       next(error);

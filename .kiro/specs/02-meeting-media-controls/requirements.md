@@ -129,3 +129,4 @@ Milestone 2 addresses this by implementing the complete Layer 1 conferencing eng
 - [ ] Leaving meeting cleanly disconnects from LiveKit and stops all media tracks (webcam light turns off immediately).
 - [ ] Multiple calls to `disconnectAndCleanup()` execute safely without exceptions.
 - [ ] Closing tab or refreshing terminates room session cleanly without ghost participants.
+

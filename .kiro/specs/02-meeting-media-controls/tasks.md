@@ -4,20 +4,20 @@
 
 | Task ID | Description | Target Component | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-01` | Install frontend LiveKit SDK & UI icon dependencies | `platform/frontend` | None | [ ] Pending |
-| `TASK-02` | Implement lightweight URL routing & UUID v4 validator (`useRoomRouter`, `uuid.ts`) | `platform/frontend` | `TASK-01` | [ ] Pending |
-| `TASK-03` | Implement Home View & Meeting Router (`HomeView.tsx`, `MeetingRouter.tsx`) | `platform/frontend` | `TASK-02` | [ ] Pending |
-| `TASK-04` | Enhance backend token response with `wsUrl` single source of truth | `platform/backend` | None | [ ] Pending |
-| `TASK-05` | Implement local preview & audio level meter hook (`useLocalPreview.ts`) | `platform/frontend` | `TASK-01` | [ ] Pending |
-| `TASK-06` | Implement audio output device support hook (`useAudioOutputSupport.ts`) | `platform/frontend` | `TASK-01` | [ ] Pending |
-| `TASK-07` | Implement Pre-Join Lobby View with hardware fallback matrix (`LobbyView.tsx`) | `platform/frontend` | `TASK-02`, `TASK-05`, `TASK-06` | [ ] Pending |
-| `TASK-08` | Implement Centralized Idempotent Media Cleanup Coordinator (`mediaCleanup.ts`) | `platform/frontend` | `TASK-01` | [ ] Pending |
-| `TASK-09` | Implement Screen Share Handler with recursion guard (`useScreenShareHandler.ts`) | `platform/frontend` | `TASK-01` | [ ] Pending |
-| `TASK-10` | Implement Meeting Room & Connection Manager (`MeetingRoom.tsx`) | `platform/frontend` | `TASK-04`, `TASK-07`, `TASK-08` | [ ] Pending |
-| `TASK-11` | Implement Participant Tile with avatar fallback & speaker glow (`ParticipantTile.tsx`) | `platform/frontend` | `TASK-10` | [ ] Pending |
-| `TASK-12` | Implement Adaptive Video Grid & Stage Presentation (`VideoGrid.tsx`, `ScreenShareStage.tsx`) | `platform/frontend` | `TASK-11` | [ ] Pending |
-| `TASK-13` | Implement Meeting Controls & In-Call Device Switcher (`MeetingControls.tsx`) | `platform/frontend` | `TASK-08`, `TASK-09`, `TASK-10` | [ ] Pending |
-| `TASK-14` | Author Unit & Integration Test Suites for Lifecycle, Media, and Network | `platform` | `TASK-01`–`TASK-13` | [ ] Pending |
+| `TASK-01` | Install frontend LiveKit SDK & UI icon dependencies | `platform/frontend` | None | [x] Completed |
+| `TASK-02` | Implement lightweight URL routing & UUID v4 validator (`useRoomRouter`, `uuid.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
+| `TASK-03` | Implement Home View & Meeting Router (`HomeView.tsx`, `MeetingRouter.tsx`) | `platform/frontend` | `TASK-02` | [x] Completed |
+| `TASK-04` | Enhance backend token response with `wsUrl` single source of truth | `platform/backend` | None | [x] Completed |
+| `TASK-05` | Implement local preview & audio level meter hook (`useLocalPreview.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
+| `TASK-06` | Implement audio output device support hook (`useAudioOutputSupport.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
+| `TASK-07` | Implement Pre-Join Lobby View with hardware fallback matrix (`LobbyView.tsx`) | `platform/frontend` | `TASK-02`, `TASK-05`, `TASK-06` | [x] Completed |
+| `TASK-08` | Implement Centralized Idempotent Media Cleanup Coordinator (`mediaCleanup.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
+| `TASK-09` | Implement Screen Share Handler with recursion guard (`useScreenShareHandler.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
+| `TASK-10` | Implement Meeting Room & Connection Manager (`MeetingRoom.tsx`) | `platform/frontend` | `TASK-04`, `TASK-07`, `TASK-08` | [x] Completed |
+| `TASK-11` | Implement Participant Tile with avatar fallback & speaker glow (`ParticipantTile.tsx`) | `platform/frontend` | `TASK-10` | [x] Completed |
+| `TASK-12` | Implement Adaptive Video Grid & Stage Presentation (`VideoGrid.tsx`, `ScreenShareStage.tsx`) | `platform/frontend` | `TASK-11` | [x] Completed |
+| `TASK-13` | Implement Meeting Controls & In-Call Device Switcher (`MeetingControls.tsx`) | `platform/frontend` | `TASK-08`, `TASK-09`, `TASK-10` | [x] Completed |
+| `TASK-14` | Author Unit & Integration Test Suites for Lifecycle, Media, and Network | `platform` | `TASK-01`–`TASK-13` | [x] Completed |
 | `TASK-15` | Execute Critical Multi-Participant Live Verification & Hardware Release Audit | `platform` | `TASK-14` | [ ] Pending |
 
 ---
@@ -303,3 +303,4 @@
   npm run build --prefix platform
   ```
 - **Status:** [ ] Pending
+

@@ -28,6 +28,7 @@ describe('Token Endpoint Integration Test (POST /api/token)', () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
     );
     expect(res.body.expiresIn).toBe(7200);
+    expect(res.body.wsUrl).toBe('wss://test.livekit.cloud');
   });
 
   it('IT-TOK-02: returns HTTP 400 when meetingId is not a UUID v4', async () => {

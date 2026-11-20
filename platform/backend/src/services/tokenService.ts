@@ -7,6 +7,7 @@ export interface TokenResult {
   identity: string;
   room: string;
   expiresIn: number;
+  wsUrl: string;
 }
 
 export async function createMeetingToken(
@@ -49,5 +50,6 @@ export async function createMeetingToken(
     identity,
     room: meetingId,
     expiresIn: ttl,
+    wsUrl: env.LIVEKIT_URL,
   };
 }

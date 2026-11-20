@@ -15,3 +15,4 @@ This steering configuration guides native Kiro Spec-Driven Development for OMEN.
 4. **Backend Single Source of Truth:** `POST /api/token` returns `wsUrl: env.LIVEKIT_URL` along with participant token.
 5. **Idempotent Cleanup:** All media preview and published tracks must be released cleanly via `disconnectAndCleanup()`, extinguishing the webcam light on leave.
 6. **Permissive Fallback:** Never block a user from joining because a camera or microphone is unavailable. Support Audio-Only, Video-Only, and View-Only modes.
+

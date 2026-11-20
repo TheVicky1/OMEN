@@ -246,3 +246,4 @@ If `supported === false`, the speaker selection dropdown in `DeviceSelector.tsx`
 | **WebRTC Latency** | Target $< 250$ms round-trip | Measured under standard broadband ($\le 50$ms jitter, $\le 1\%$ packet loss). Mobile cellular may experience higher variance. |
 | **Audio Quality** | Opus full-band stereo (up to 48kHz) | Automatic Echo Cancellation (AEC) and Noise Suppression enabled via browser constraints. |
 | **Screen Share Quality** | 1080p at 15 FPS (Content-adapted) | Text and high-detail windows prioritized over high frame rate. |
+

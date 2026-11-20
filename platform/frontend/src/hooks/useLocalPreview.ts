@@ -1,0 +1,310 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+
+export interface LocalPreviewState {
+  stream: MediaStream | null;
+  volumeLevel: number;
+  isCameraEnabled: boolean;
+  isMicrophoneEnabled: boolean;
+  selectedCameraId: string;
+  selectedMicrophoneId: string;
+  selectedSpeakerId: string;
+  cameras: MediaDeviceInfo[];
+  microphones: MediaDeviceInfo[];
+  speakers: MediaDeviceInfo[];
+  permissionDenied: { camera: boolean; microphone: boolean };
+  hasHardware: { camera: boolean; microphone: boolean };
+  isLoading: boolean;
+  toggleCamera: () => void;
+  toggleMicrophone: () => void;
+  setCameraDevice: (deviceId: string) => void;
+  setMicrophoneDevice: (deviceId: string) => void;
+  setSpeakerDevice: (deviceId: string) => void;
+  cleanupPreview: () => void;
+}
+
+export function useLocalPreview(): LocalPreviewState {
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [volumeLevel, setVolumeLevel] = useState<number>(0);
+  const [isCameraEnabled, setIsCameraEnabled] = useState<boolean>(true);
+  const [isMicrophoneEnabled, setIsMicrophoneEnabled] = useState<boolean>(true);
+  const [selectedCameraId, setSelectedCameraId] = useState<string>('');
+  const [selectedMicrophoneId, setSelectedMicrophoneId] = useState<string>('');
+  const [selectedSpeakerId, setSelectedSpeakerId] = useState<string>('');
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [microphones, setMicrophones] = useState<MediaDeviceInfo[]>([]);
+  const [speakers, setSpeakers] = useState<MediaDeviceInfo[]>([]);
+  const [permissionDenied, setPermissionDenied] = useState({ camera: false, microphone: false });
+  const [hasHardware, setHasHardware] = useState({ camera: true, microphone: true });
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const isMountedRef = useRef<boolean>(true);
+
+  // Helper to enumerate media devices
+  const updateDeviceList = useCallback(async () => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      if (!isMountedRef.current) return;
+
+      const cams = devices.filter((d) => d.kind === 'videoinput');
+      const mics = devices.filter((d) => d.kind === 'audioinput');
+      const spks = devices.filter((d) => d.kind === 'audiooutput');
+
+      setCameras(cams);
+      setMicrophones(mics);
+      setSpeakers(spks);
+      setHasHardware({ camera: cams.length > 0, microphone: mics.length > 0 });
+
+      if (cams.length > 0 && !selectedCameraId) {
+        setSelectedCameraId(cams[0].deviceId);
+      }
+      if (mics.length > 0 && !selectedMicrophoneId) {
+        setSelectedMicrophoneId(mics[0].deviceId);
+      }
+      if (spks.length > 0 && !selectedSpeakerId) {
+        setSelectedSpeakerId(spks[0].deviceId);
+      }
+    } catch (err) {
+      console.warn('[OMEN:Preview] Failed to enumerate devices:', err);
+    }
+  }, [selectedCameraId, selectedMicrophoneId, selectedSpeakerId]);
+
+  // Teardown audio analysis pipeline
+  const stopAudioAnalysis = useCallback(() => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+      analyserRef.current = null;
+    }
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
+    }
+    setVolumeLevel(0);
+  }, []);
+
+  // Setup Web Audio AnalyserNode for microphone volume metering
+  const setupAudioAnalysis = useCallback((audioTrack: MediaStreamTrack) => {
+    stopAudioAnalysis();
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const audioCtx = new AudioCtx();
+      audioContextRef.current = audioCtx;
+
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.5;
+      analyserRef.current = analyser;
+
+      const tempStream = new MediaStream([audioTrack]);
+      const source = audioCtx.createMediaStreamSource(tempStream);
+      source.connect(analyser);
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      const updateMeter = () => {
+        if (!isMountedRef.current || !analyserRef.current) return;
+        analyserRef.current.getByteFrequencyData(dataArray);
+
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        const average = sum / bufferLength;
+        // Normalize 0-255 to 0-100 percentage
+        const normalized = Math.min(100, Math.round((average / 128) * 100));
+        setVolumeLevel(normalized);
+
+        animationFrameRef.current = requestAnimationFrame(updateMeter);
+      };
+
+      updateMeter();
+    } catch (err) {
+      console.warn('[OMEN:Preview] AudioContext setup failed:', err);
+    }
+  }, [stopAudioAnalysis]);
+
+  // Completely release preview stream and Web Audio
+  const cleanupPreview = useCallback(() => {
+    stopAudioAnalysis();
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => {
+        track.stop();
+      });
+      streamRef.current = null;
+      setStream(null);
+    }
+  }, [stopAudioAnalysis]);
+
+  // Acquire or switch media stream with permissive fallback
+  const initializeMedia = useCallback(async (cameraId?: string, micId?: string) => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+
+    // Stop existing tracks before acquiring new ones
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+    }
+    stopAudioAnalysis();
+
+    const videoConstraints: MediaTrackConstraints | boolean = cameraId
+      ? { deviceId: { exact: cameraId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+      : { width: { ideal: 1280 }, height: { ideal: 720 } };
+
+    const audioConstraints: MediaTrackConstraints | boolean = micId
+      ? { deviceId: { exact: micId }, echoCancellation: true, noiseSuppression: true }
+      : { echoCancellation: true, noiseSuppression: true };
+
+    let newStream: MediaStream | null = null;
+    let camDenied = false;
+    let micDenied = false;
+
+    // 1. Attempt both video and audio
+    try {
+      newStream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: audioConstraints,
+      });
+    } catch (err: unknown) {
+      // 2. Try Video-Only if audio failed or denied
+      try {
+        newStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+        micDenied = true;
+      } catch {
+        camDenied = true;
+        // 3. Try Audio-Only if video failed or denied
+        try {
+          newStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: audioConstraints });
+          micDenied = false;
+        } catch {
+          // Both failed/denied
+          micDenied = true;
+          newStream = null;
+        }
+      }
+    }
+
+    if (!isMountedRef.current) {
+      newStream?.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
+    setPermissionDenied({ camera: camDenied, microphone: micDenied });
+
+    if (newStream) {
+      streamRef.current = newStream;
+      setStream(newStream);
+
+      const videoTrack = newStream.getVideoTracks()[0];
+      const audioTrack = newStream.getAudioTracks()[0];
+
+      if (videoTrack) {
+        videoTrack.enabled = isCameraEnabled;
+      }
+      if (audioTrack) {
+        audioTrack.enabled = isMicrophoneEnabled;
+        setupAudioAnalysis(audioTrack);
+      }
+    } else {
+      streamRef.current = null;
+      setStream(null);
+    }
+
+    await updateDeviceList();
+    setIsLoading(false);
+  }, [isCameraEnabled, isMicrophoneEnabled, setupAudioAnalysis, stopAudioAnalysis, updateDeviceList]);
+
+  // Initial mount lifecycle
+  useEffect(() => {
+    isMountedRef.current = true;
+    initializeMedia();
+
+    const handleDeviceChange = () => {
+      updateDeviceList();
+    };
+
+    navigator.mediaDevices?.addEventListener('devicechange', handleDeviceChange);
+
+    return () => {
+      isMountedRef.current = false;
+      cleanupPreview();
+      navigator.mediaDevices?.removeEventListener('devicechange', handleDeviceChange);
+    };
+  }, [initializeMedia, cleanupPreview, updateDeviceList]);
+
+  // Toggle Camera
+  const toggleCamera = useCallback(() => {
+    if (!streamRef.current) return;
+    const videoTrack = streamRef.current.getVideoTracks()[0];
+    if (videoTrack) {
+      videoTrack.enabled = !isCameraEnabled;
+      setIsCameraEnabled(!isCameraEnabled);
+    }
+  }, [isCameraEnabled]);
+
+  // Toggle Microphone
+  const toggleMicrophone = useCallback(() => {
+    if (!streamRef.current) return;
+    const audioTrack = streamRef.current.getAudioTracks()[0];
+    if (audioTrack) {
+      audioTrack.enabled = !isMicrophoneEnabled;
+      setIsMicrophoneEnabled(!isMicrophoneEnabled);
+      if (isMicrophoneEnabled) {
+        setVolumeLevel(0);
+      }
+    }
+  }, [isMicrophoneEnabled]);
+
+  // Switch Camera Device
+  const setCameraDevice = useCallback((deviceId: string) => {
+    setSelectedCameraId(deviceId);
+    initializeMedia(deviceId, selectedMicrophoneId);
+  }, [initializeMedia, selectedMicrophoneId]);
+
+  // Switch Microphone Device
+  const setMicrophoneDevice = useCallback((deviceId: string) => {
+    setSelectedMicrophoneId(deviceId);
+    initializeMedia(selectedCameraId, deviceId);
+  }, [initializeMedia, selectedCameraId]);
+
+  // Switch Speaker Device
+  const setSpeakerDevice = useCallback((deviceId: string) => {
+    setSelectedSpeakerId(deviceId);
+  }, []);
+
+  return {
+    stream,
+    volumeLevel,
+    isCameraEnabled,
+    isMicrophoneEnabled,
+    selectedCameraId,
+    selectedMicrophoneId,
+    selectedSpeakerId,
+    cameras,
+    microphones,
+    speakers,
+    permissionDenied,
+    hasHardware,
+    isLoading,
+    toggleCamera,
+    toggleMicrophone,
+    setCameraDevice,
+    setMicrophoneDevice,
+    setSpeakerDevice,
+    cleanupPreview,
+  };
+}

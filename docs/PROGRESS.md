@@ -25,13 +25,23 @@
 - [x] Milestone review, 100% test pass rate (21/21 tests), and production build verification
 
 ### Milestone 2: Meeting Room & Core Media Controls
-- [x] Specification: `docs/specs/02-meeting-media-controls/` (Requirements, Design, Tasks, Test Plan authored and ready for review)
-- [ ] User Approval Gate
-- [ ] Lobby / Join screen (display name, camera/mic preview, device selection)
-- [ ] Meeting Room UI: Video grid, participant tiles, active speaker highlight
-- [ ] Control Bar: Mic toggle, camera toggle, screen sharing, meeting disconnect
-- [ ] Media cleanup on exit and hardware state synchronization
-- [ ] Automated and manual verification
+- [x] Specification: `docs/specs/02-meeting-media-controls/` and `.kiro/specs/02-meeting-media-controls/`
+- [x] User Approval Gate
+- [x] TASK-01: Install LiveKit SDK (`@livekit/components-react`, `livekit-client`, `lucide-react`)
+- [x] TASK-02: Implement URL routing & UUID v4 validator (`useRoomRouter`, `uuid.ts`)
+- [x] TASK-03: Implement Home View & Meeting Router (`HomeView.tsx`, `MeetingRouter.tsx`)
+- [x] TASK-04: Enhance backend token response with `wsUrl` single source of truth
+- [x] TASK-05: Implement local preview & audio level meter hook (`useLocalPreview.ts`)
+- [x] TASK-06: Implement audio output device support hook (`useAudioOutputSupport.ts`)
+- [x] TASK-07: Implement Pre-Join Lobby View with hardware fallback matrix (`LobbyView.tsx`)
+- [x] TASK-08: Implement Centralized Idempotent Media Cleanup Coordinator (`mediaCleanup.ts`)
+- [x] TASK-09: Implement Screen Share Handler with recursion guard (`useScreenShareHandler.ts`)
+- [x] TASK-10: Implement Meeting Room & Connection Manager (`MeetingRoom.tsx`)
+- [x] TASK-11: Implement Participant Tile with avatar fallback & speaker glow (`ParticipantTile.tsx`)
+- [x] TASK-12: Implement Adaptive Video Grid & Stage Presentation (`VideoGrid.tsx`, `ScreenShareStage.tsx`)
+- [x] TASK-13: Implement Meeting Controls & In-Call Device Switcher (`MeetingControls.tsx`)
+- [x] TASK-14: Author Unit & Integration Test Suites (40/40 tests passing across 12 suites)
+- [ ] TASK-15: Multi-Participant Live SFU Verification & Polish
 
 ### Milestone 3: Real-Time Collaboration & Scheduling
 - [ ] Specification: `docs/specs/03-collaboration-and-scheduling/`

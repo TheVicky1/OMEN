@@ -11,6 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@livekit/components-react": "^2.9.25",
+    "livekit-client": "^2.24.1",
+    "lucide-react": "^1.77.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

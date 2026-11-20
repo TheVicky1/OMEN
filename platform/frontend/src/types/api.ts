@@ -10,6 +10,7 @@ export interface TokenResponse {
   identity: string;
   room: string;
   expiresIn: number;
+  wsUrl: string;
 }
 
 export interface ApiErrorDetail {
