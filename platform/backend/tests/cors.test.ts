@@ -24,3 +24,4 @@ describe('CORS Production Configuration & Origin Validation', () => {
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
