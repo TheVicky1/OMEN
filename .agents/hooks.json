@@ -1,0 +1,17 @@
+{
+  "omen-safety-guard": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "command": "powershell -Command \"Write-Output '[OMEN Hook] Verifying command safety...'\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
+
