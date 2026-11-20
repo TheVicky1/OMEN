@@ -1,0 +1,34 @@
+{
+  "kind": "neural-interpolated-reference",
+  "atlas": "/cinematic/approved/frames.webp",
+  "width": 358,
+  "height": 358,
+  "columns": 4,
+  "durations": [
+    350,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350
+  ],
+  "productionVideo": null,
+  "referenceVideo": {
+    "mp4": "/cinematic/approved/omen-interpolated.mp4"
+  },
+  "videoMetadata": {
+    "fps": 60,
+    "frames": 252,
+    "duration": 4.2,
+    "width": 358,
+    "height": 358,
+    "audio": "scoped-prototype",
+    "method": "RIFE v4.6 with temporal consistency averaging; stronger shadow-preserving color grade"
+  }
+}

@@ -48,7 +48,6 @@ const STORY_SCENES: StoryScene[] = [
 export function CinematicBackdrop() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [scrollFraction, setScrollFraction] = useState(0);
-  const [eyeGlow, setEyeGlow] = useState(0.25);
 
   useEffect(() => {
     let ticking = false;
@@ -79,14 +78,8 @@ export function CinematicBackdrop() {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // Occasional breathing / sinister pulse of the entity's glowing eyes
-    const eyeInterval = setInterval(() => {
-      setEyeGlow(0.2 + Math.random() * 0.6);
-    }, 4000);
-
     return () => {
       window.removeEventListener("scroll", onScroll);
-      clearInterval(eyeInterval);
     };
   }, []);
 
@@ -130,43 +123,14 @@ export function CinematicBackdrop() {
         );
       })}
 
-      {/* ── Terrifying Glowing Demonic Eyes (Ambient Presence) ── */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-1000 ease-in-out"
-        style={{ opacity: eyeGlow }}
-      >
-        {/* Left Eye */}
-        <div
-          className="absolute left-[44%] top-[34%] h-3.5 w-6 rounded-full"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, #ff0824 0%, #a00412 50%, rgba(20,0,2,0) 80%)",
-            boxShadow:
-              "0 0 25px 6px rgba(255, 12, 36, 0.6), 0 0 50px 15px rgba(180, 0, 20, 0.35)",
-            filter: "blur(0.5px)",
-          }}
-        />
-        {/* Right Eye */}
-        <div
-          className="absolute left-[56%] top-[34%] h-3.5 w-6 rounded-full"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, #ff0824 0%, #a00412 50%, rgba(20,0,2,0) 80%)",
-            boxShadow:
-              "0 0 25px 6px rgba(255, 12, 36, 0.6), 0 0 50px 15px rgba(180, 0, 20, 0.35)",
-            filter: "blur(0.5px)",
-          }}
-        />
-      </div>
-
       {/* ── Deep Chiaroscuro Vignette (Lightens slightly for final jumpscare) ── */}
       <div
         className="absolute inset-0"
         style={{
           background:
             activeIdx === 5
-              ? "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.25) 0%, rgba(3, 4, 7, 0.70) 60%, #030407 100%)"
-              : "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.40) 0%, rgba(3, 4, 7, 0.78) 60%, #030407 100%)",
+              ? "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.22) 0%, rgba(3, 4, 7, 0.65) 60%, #030407 100%)"
+              : "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.38) 0%, rgba(3, 4, 7, 0.76) 60%, #030407 100%)",
           transition: "background 1s ease",
         }}
       />
