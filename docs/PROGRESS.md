@@ -79,3 +79,14 @@
 - Fixed nested eye/skull timers and queued gaze-frame cleanup on unmount, and opposite-side handprint initialization.
 - Added `omen-landing/tests/effect-lifecycle.test.cjs`: 5 tests passed.
 - Merged cleanly into `main` at `ff222e1`.
+
+## Signature Cinematic Opening (Landing Page) — 2026-11-20
+- **Specification & Design**: Authored specification under `docs/specs/05-signature-cinematic-opening/` covering 12-frame source GIF audit, lossless sprite atlas, audio synchronization, and lifecycle safety.
+- **Motion & Color Revision**: Replaced stepped atlas playback with locally rendered RIFE v4.6 neural-interpolated 60 fps H.264 reference video (252 frames, 4.2s, 200,809 bytes) preserving original key poses with enhanced crimson contrast and shadow definition (`docs/specs/05-signature-cinematic-opening/motion-revision/verification.md`).
+- **Placement**: Per product direction, bypassed initial auto-playing page-entry sequence; cinematic relocated to interactive "Trigger Full Possession" action within the Call Simulator (`docs/specs/05-signature-cinematic-opening/possession-relocation/verification.md`).
+- **Verification Evidence**:
+  - *Automated Tests*: 21 node lifecycle and regression tests passing.
+  - *Static Analysis & Build*: Clean `tsc --noEmit` and Vite production build (exit code 0).
+  - *Browser Verification*: Captured desktop, mobile, and portrait playback; verified Esc/skip dismiss, sound mute toggle, visibility pause, and focus restoration without layout shifts.
+- **Outstanding Limitations**: The current asset is an AI-interpolated 358×358 reference prototype (`omen-interpolated.mp4`). True full-resolution continuous-motion 3D CGI footage remains an open production dependency (TASK-10).
+
