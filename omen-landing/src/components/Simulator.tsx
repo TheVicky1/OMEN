@@ -16,7 +16,6 @@ import {
   Zap,
 } from "lucide-react";
 import { playCue } from "../hooks/audio";
-import { jumpscaresAllowed } from "../hooks/fx";
 
 type Msg = { id: number; from: string; text: string; omen?: boolean };
 type ArjunPhase = "live" | "static" | "chair";
@@ -360,7 +359,7 @@ function HangingSkeleton({ active }: { active: boolean }) {
           initial={{ y: "-125%", opacity: 0 }}
           animate={{
             y: ["-125%", "6%", "-2%", "1%", "0%"],
-            rotate: [0, -7, 5, -2, 1, 0],
+            rotate: [0, -6, 4, -2, 1, 0],
             opacity: [0, 1, 0.98, 0.95, 0],
           }}
           exit={{ y: "-125%", opacity: 0, transition: { duration: 0.6 } }}
@@ -369,22 +368,20 @@ function HangingSkeleton({ active }: { active: boolean }) {
             rotate: { duration: 4.8, times: [0, 0.25, 0.48, 0.68, 0.86, 1], ease: "easeInOut" },
             opacity: { duration: 5.1, times: [0, 0.08, 0.72, 0.9, 1] },
           }}
-          className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 z-40 h-[460px] w-[260px] select-none flex flex-col items-center"
+          className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 z-40 h-[460px] w-[210px] select-none flex flex-col items-center"
           style={{ transformOrigin: "50% 0%" }}
         >
-          {/* Frayed Heavy Suspension Rope */}
-          <div className="h-[70px] w-[3.5px] bg-gradient-to-b from-[#3a2c20] via-[#6e5844] to-[#2b1e14] shadow-[0_0_10px_rgba(0,0,0,0.95)]" />
+          {/* Extended Hanging Rope from ceiling */}
+          <div className="h-[25px] w-[3px] bg-gradient-to-b from-[#403328] via-[#6e5844] to-[#3a2c20] shadow-[0_0_8px_rgba(0,0,0,0.9)]" />
 
-          {/* Realistic Blood-Soaked Suspended Skeleton */}
-          <div className="relative -mt-1 w-full h-[380px] overflow-visible">
+          {/* User's Exact Skeleton and Rope (Clean Cutout, Transparent Background) */}
+          <div className="relative -mt-0.5 w-full h-[435px] overflow-visible">
             <img
-              src="/simulator/blood-skeleton.jpg"
-              alt="Suspended Blood Skeleton"
-              className="h-full w-full object-contain filter contrast-130 brightness-110 drop-shadow-[0_12px_40px_rgba(181,43,60,0.85)] mix-blend-screen"
+              src="/simulator/blood-skeleton.png"
+              alt="Hanging Blood Skeleton"
+              className="h-full w-full object-contain filter contrast-125 brightness-105 drop-shadow-[0_12px_36px_rgba(181,43,60,0.85)]"
               loading="eager"
             />
-            {/* Gory red ambiance overlay */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#8F1D2C]/20 to-[#ff122f]/30 mix-blend-color-dodge" />
           </div>
         </motion.div>
       )}
@@ -456,7 +453,6 @@ export function Simulator() {
   const [shadow, setShadow] = useState(false);
   const [possessed, setPossessed] = useState(false);
   const [breach, setBreach] = useState(false);
-  const [scare, setScare] = useState(false);
   const [typing, setTyping] = useState(false);
   const [skeletonActive, setSkeletonActive] = useState(false);
   const [arjun, setArjun] = useState<ArjunPhase>("live");
@@ -516,7 +512,6 @@ export function Simulator() {
     setShadow(false);
     setPossessed(false);
     setBreach(false);
-    setScare(false);
     setTyping(false);
     playCue("release");
     setLog((l) => ["Purged. All effects cleared. Meeting restored.", ...l].slice(0, 4));
@@ -575,13 +570,7 @@ export function Simulator() {
     playScatterVoice();
     later(() => setSkeletonActive(false), 5200);
     playCue("static");
-    later(() => {
-      playCue("screech");
-      if (jumpscaresAllowed()) {
-        setScare(true);
-        later(() => setScare(false), 1500);
-      }
-    }, 700);
+    later(() => playCue("screech"), 700);
     later(() => playCue("breath"), 2300);
     [
       "I AM IN YOUR ROOM.",
@@ -916,46 +905,6 @@ export function Simulator() {
           Simulation · participants are fictional · effects run locally in your browser only
         </p>
       </div>
-
-      {/* Full-Screen Scare Manifestation (Esc or Click to Dismiss) */}
-      <AnimatePresence>
-        {scare && (
-          <motion.div
-            role="presentation"
-            onClick={() => setScare(false)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.6 } }}
-            transition={{ duration: 0.06 }}
-            className="fixed inset-0 z-[95] grid cursor-pointer place-items-center bg-black"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(143, 29, 44, 0.55), #000 75%)",
-              }}
-            />
-            <div aria-hidden className="static-noise absolute inset-0 opacity-30" />
-            <motion.div
-              initial={{ scale: 0.7 }}
-              animate={{ scale: [0.7, 1.35, 1.6] }}
-              transition={{ duration: 1.5, ease: "easeIn" }}
-              className="relative flex items-center justify-center h-[88vh] w-[88vw]"
-            >
-              <img
-                src="/cinematic/cinematic-entity.png"
-                alt="Entity apparition"
-                className="max-h-[85vh] w-auto object-contain contrast-150 brightness-110 filter drop-shadow-[0_0_60px_rgba(255,18,47,0.85)]"
-              />
-            </motion.div>
-            <span className="absolute bottom-6 font-ibm text-[10px] uppercase tracking-[0.3em] text-[#B6AAA3]">
-              Click or press Esc to dismiss
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
