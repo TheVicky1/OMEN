@@ -18,7 +18,7 @@ import { Flashlight } from "./components/Flashlight";
 import { Hud } from "./components/Hud";
 import { Lurker } from "./components/Lurker";
 import { BloodDrip } from "./components/BloodDrip";
-import { GlassBreak } from "./components/GlassBreak";
+import { DramaticSkullFreeze } from "./components/DramaticSkullFreeze";
 import { RealisticHorrorEngine } from "./components/RealisticHorrorEngine";
 import { fx } from "./hooks/fx";
 import { setAmbience } from "./hooks/audio";
@@ -55,7 +55,7 @@ export default function App() {
         <div className="grain relative selection:bg-blood selection:text-white">
           {mode === "full" && <Flashlight />}
           {mode === "full" && <Lurker />}
-          {mode === "full" && <GlassBreak />}
+          {mode === "full" && <DramaticSkullFreeze />}
           <Hud />
           <div
             aria-hidden
