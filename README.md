@@ -1,7 +1,7 @@
 <div id="top"></div>
 
 <div align="center">
-<img src="./omen-logo.png" alt="OMEN Logo" width="100" height="100" />
+<img src="./omen-logo.png" alt="OMEN Logo" width="320" />
 
 # OMEN
 
