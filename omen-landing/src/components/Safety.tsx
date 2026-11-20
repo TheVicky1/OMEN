@@ -1,5 +1,6 @@
 import { Ban, EyeOff, Hand, MonitorOff } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
+import { FlickerText } from "./FlickerText";
 
 const promises = [
   { icon: Hand, t: "You can stop it, always", d: "Leave, stop effects, mute horror audio or enable reduced motion at any time. A director cannot override it." },
@@ -10,12 +11,19 @@ const promises = [
 
 export function Safety() {
   return (
-    <section id="safety" className="relative scroll-mt-24 py-28 md:py-36">
+    <section id="safety" className="relative scroll-mt-24 py-14 md:py-18">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-ink-900/60 to-transparent" />
       <div className="container-x relative">
         <SectionHead
           eyebrow="Safety & consent"
-          title={<>Scary, <span className="italic text-bone-dim">never unsafe.</span></>}
+          title={
+            <>
+              Scary,{" "}
+              <span className="italic text-bone-dim">
+                <FlickerText clean="never unsafe." cursed="NEVER ALONE." trigger="hover" />
+              </span>
+            </>
+          }
           sub="You know the horror is coming. You just don't know when, or who is behind it."
         />
         <div className="grid gap-4 sm:grid-cols-2">

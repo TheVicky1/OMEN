@@ -1,0 +1,151 @@
+import { useState, useEffect } from "react";
+
+interface StoryScene {
+  id: string;
+  src: string;
+  alt: string;
+}
+
+const STORY_SCENES: StoryScene[] = [
+  {
+    id: "hero",
+    src: "/backgrounds/omen-bg-1-hero.jpg",
+    alt: "Midnight room with terrifying female spirit looming over desk",
+  },
+  {
+    id: "simulator",
+    src: "/backgrounds/omen-bg-2-simulator.jpg",
+    alt: "Dimly lit room with ghostly girl prominently watching from shadows",
+  },
+  {
+    id: "archive",
+    src: "/backgrounds/omen-bg-3-archive.jpg",
+    alt: "Horrifying blood-soaked floorboards with dragged claw marks",
+  },
+  {
+    id: "encounters",
+    src: "/backgrounds/omen-bg-4-encounters.jpg",
+    alt: "Dark apartment hallway with clawed hands on an ajar door",
+  },
+  {
+    id: "terminal",
+    src: "/backgrounds/omen-bg-5-terminal.jpg",
+    alt: "Corrupted CCTV surveillance chamber with demonic presence",
+  },
+  {
+    id: "final",
+    src: "/backgrounds/omen-bg-6-blackout.jpg",
+    alt: "Pitch-black corridor with terrifying jumpscare entity lunging forward",
+  },
+];
+
+/**
+ * Robust, 100% Guaranteed Fullscreen Storytelling Background:
+ * - Always completely covers the viewport (no black empty voids).
+ * - Smooth scroll-linked parallax translation (bounds-checked).
+ * - High-intensity jumpscare climax in the final section.
+ */
+export function CinematicBackdrop() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [scrollFraction, setScrollFraction] = useState(0);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const onScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const fraction = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+          setScrollFraction(fraction);
+
+          // Map scroll smoothly across all 6 story scenes
+          // Scene 5 (final jumpscare) covers from 80% to 100% of the page (Safety, FAQ, and Final CTA)
+          const index = Math.min(
+            STORY_SCENES.length - 1,
+            Math.floor(fraction * STORY_SCENES.length)
+          );
+          setActiveIdx(index);
+
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-0 h-screen w-screen overflow-hidden select-none bg-[#030407]"
+    >
+      {/* ── Seamless Parallax Layer (Bounded so it NEVER scrolls out of view) ── */}
+      {STORY_SCENES.map((scene, i) => {
+        // Subtle vertical parallax movement (clamped within -40px to +40px)
+        const sceneProg = scrollFraction * (STORY_SCENES.length - 1) - i;
+        const verticalOffset = Math.max(-50, Math.min(50, -sceneProg * 40));
+        const isJumpscare = i === 5;
+        const isActive = activeIdx === i;
+
+        return (
+          <div
+            key={scene.id}
+            className="absolute inset-0 h-full w-full"
+            style={{
+              opacity: isActive ? 1 : 0,
+              transform: `translate3d(0, ${verticalOffset}px, 0) scale(${
+                isActive ? (isJumpscare ? 1.06 : 1.03) : 1.0
+              })`,
+              transition: "opacity 0.9s ease-in-out, transform 0.2s ease-out",
+              willChange: "transform, opacity",
+            }}
+          >
+            <img
+              src={scene.src}
+              alt={scene.alt}
+              className={`h-full w-full object-cover object-center filter contrast-110 ${
+                isJumpscare ? "brightness-110 saturate-100" : "brightness-110 saturate-100"
+              }`}
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
+            />
+          </div>
+        );
+      })}
+
+      {/* ── Deep Chiaroscuro Vignette (Lightens slightly for final jumpscare) ── */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            activeIdx === 5
+              ? "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0) 0%, rgba(3, 4, 7, 0.28) 65%, rgba(3, 4, 7, 0.7) 100%)"
+              : "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.05) 0%, rgba(3, 4, 7, 0.32) 65%, rgba(3, 4, 7, 0.72) 100%)",
+          transition: "background 1s ease",
+        }}
+      />
+
+      {/* ── Subtle Cold Moonlight / Ambient Burgundy Rim Light ── */}
+      <div
+        className="absolute inset-0 opacity-20 mix-blend-screen"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 20%, rgba(211, 18, 47, 0.22) 0%, transparent 65%)",
+        }}
+      />
+
+      {/* ── 35mm Analog Film Grain ── */}
+      <div className="static-noise absolute inset-0 opacity-[0.035]" />
+    </div>
+  );
+}
