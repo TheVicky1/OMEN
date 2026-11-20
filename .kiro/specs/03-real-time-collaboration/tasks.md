@@ -6,7 +6,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `TASK-01` | Architecture inspection and environment validation | `platform` | None | [x] Completed |
 | `TASK-02` | Milestone 3 Kiro Specification authoring and indexation | `docs/specs/03-*`, `.kiro/specs/03-*` | `TASK-01` | [x] Completed |
-| `TASK-03` | Implement Collaboration Protocol & Zod Validators (`collaborationProtocol.ts`) | `platform/frontend` | `TASK-02` | [ ] Pending |
+| `TASK-03` | Implement Collaboration Protocol & Transport (`collaborationProtocol.ts`, `collaborationTransport.ts`) | `platform/frontend` | `TASK-02` | [ ] Pending |
 | `TASK-04` | Implement Google Calendar URL generator & parser (`calendar.ts`) | `platform/frontend` | `TASK-02` | [ ] Pending |
 | `TASK-05` | Implement Ephemeral In-Meeting Chat hook (`useMeetingChat.ts`) | `platform/frontend` | `TASK-03` | [ ] Pending |
 | `TASK-06` | Implement Floating Emoji Reactions hook (`useMeetingReactions.ts`) | `platform/frontend` | `TASK-03` | [ ] Pending |
@@ -35,10 +35,12 @@
 
 ---
 
-### `TASK-03`: Implement Collaboration Protocol & Zod Validators
-- **Description:** Create `platform/frontend/src/services/collaborationProtocol.ts` with discriminated union for `chat_message` and `emoji_reaction`, versioning, payload encoding/decoding, and strict bounds checking.
+### `TASK-03`: Implement Collaboration Protocol & Transport
+- **Description:** Create `collaborationProtocol.ts` (Zod schemas, versioning, omitting wire identities) and `collaborationTransport.ts` (safe byte encoding/decoding, 16KB payload limit, LiveKit participant identity resolution).
 - **Dependencies:** `TASK-02`
-- **Target File:** `platform/frontend/src/services/collaborationProtocol.ts`
+- **Target Files:**
+  - `platform/frontend/src/services/collaborationProtocol.ts`
+  - `platform/frontend/src/services/collaborationTransport.ts`
 - **Status:** [ ] Pending
 
 ---
@@ -127,3 +129,4 @@
 - **Description:** Update living documentation (`docs/PROJECT.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `DECISIONS.md`, `CHANGELOG.md`) and deliver Milestone 3 engineering report.
 - **Dependencies:** `TASK-12`
 - **Status:** [ ] Pending
+

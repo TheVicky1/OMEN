@@ -42,44 +42,47 @@ The application remains guest-based and strictly ephemeral:
 - **REQ-PROT-04**: Chat messages shall use `reliable: true` (`DataPacket_Kind.RELIABLE`).
 - **REQ-PROT-05**: Emoji reactions shall use `reliable: false` (`DataPacket_Kind.LOSSY`) to prioritize low latency over guaranteed delivery.
 - **REQ-PROT-06**: All incoming packets shall be strictly validated using Zod schemas. Malformed or unrecognized payloads shall be dropped silently without crashing the application.
+- **REQ-PROT-07 (Zero Trust Sender Authority)**: Wire payloads shall omit sender identity and display name entirely. Sender identity and display name must be unconditionally derived from the LiveKit `DataReceived` event's `participant` object (`participant.identity`, `participant.name`).
+- **REQ-PROT-08 (Payload Size Boundary)**: Incoming payloads exceeding 16,384 bytes (16KB) shall be discarded before JSON decoding.
 
 ### 3.2 Chat Functionality (`REQ-CHAT`)
 - **REQ-CHAT-01**: The chat input shall reject empty or whitespace-only messages.
 - **REQ-CHAT-02**: Maximum message length shall be enforced at 500 characters.
-- **REQ-CHAT-03**: The chat message schema shall include:
+- **REQ-CHAT-03**: The chat wire payload schema shall include:
   - `id`: Unique UUID v4 string.
   - `version`: Protocol version number (1).
   - `type`: `'chat_message'`.
-  - `senderIdentity`: LiveKit participant identity.
-  - `senderName`: Display name (1–32 characters).
   - `text`: Message content (1–500 characters).
-  - `timestamp`: Epoch milliseconds integer.
+  - `timestamp`: Epoch milliseconds integer (untrusted advisory).
 - **REQ-CHAT-04**: Messages shall be rendered safely with text escaping (zero `dangerouslySetInnerHTML`).
 - **REQ-CHAT-05**: In-memory message history shall be bounded at a maximum of 200 messages to prevent unbounded memory growth.
 - **REQ-CHAT-06**: Sending messages shall be disabled when the LiveKit room connection state is not `Connected`.
 - **REQ-CHAT-07**: The chat panel toggle in `MeetingControls` shall display an unread message badge when the panel is closed.
+- **REQ-CHAT-08 (Deduplication & Local Echo)**: The sender shall render messages optimistically upon send with clear error state if publishing fails. Incoming messages with duplicate `id` shall be discarded.
+- **REQ-CHAT-09 (No Reconnection Retransmission)**: No queued messages shall be automatically retransmitted after a network reconnection.
+- **REQ-CHAT-10 (Incoming Rate Limiting)**: The client shall enforce an incoming rate limit of at most 10 messages per second per participant to protect against UI freezing.
 
 ### 3.3 Floating Reactions (`REQ-RXN`)
 - **REQ-RXN-01**: The reaction set shall be strictly limited to: `👍`, `👏`, `❤️`, `😂`, `😮`, `🎉`. Any other emoji values received over the wire shall be rejected.
-- **REQ-RXN-02**: The reaction event schema shall include:
+- **REQ-RXN-02**: The reaction wire payload schema shall include:
   - `id`: Unique UUID v4 string.
   - `version`: Protocol version number (1).
   - `type`: `'emoji_reaction'`.
-  - `senderIdentity`: LiveKit participant identity.
-  - `senderName`: Display name.
   - `emoji`: One of the 6 allowed emojis.
   - `timestamp`: Epoch milliseconds integer.
 - **REQ-RXN-03**: Floating reactions shall automatically expire and unmount from DOM after 3.5 seconds.
-- **REQ-RXN-04**: Active floating reactions shall be capped at 30 concurrent DOM elements to avoid GPU/DOM thrashing.
+- **REQ-RXN-04**: Active rendered reactions shall be capped at 30 concurrent DOM elements. Any incoming reactions exceeding this threshold shall be gracefully dropped rather than queued indefinitely.
 - **REQ-RXN-05**: The floating reactions overlay shall be non-interactive (`pointer-events-none`) and render above video tiles but below control modals and toolbars.
+- **REQ-RXN-06**: Timers associated with floating reactions must be fully cleared upon component unmount.
 
 ### 3.4 Google Calendar Scheduling (`REQ-SCHED`)
 - **REQ-SCHED-01**: The scheduling modal shall support input for: Title (default: "OMEN Meeting"), Date (date picker, past dates blocked), Start Time (time picker), Duration (15, 30, 45, 60, 90, 120 minutes), and optional Description.
 - **REQ-SCHED-02**: The generated Google Calendar URL format shall be:
   `https://calendar.google.com/calendar/render?action=TEMPLATE&text=<TITLE>&dates=<START_ISO>/<END_ISO>&details=<DETAILS>&location=<MEETING_URL>`
-- **REQ-SCHED-03**: Dates shall be calculated explicitly in UTC format (`YYYYMMDDTHHmmssZ`) based on user's selected date, time, duration, and local timezone offset.
+- **REQ-SCHED-03 (Accurate UTC Conversion)**: Local dates and times shall be converted to UTC ISO format (`YYYYMMDDTHHmmssZ`) taking into account local timezone offsets and Daylight Saving Time transitions without off-by-one date shifts.
 - **REQ-SCHED-04**: The generated OMEN meeting URL must be a valid UUID v4 room link (`https://<domain>/room/<uuid>`).
-- **REQ-SCHED-05**: The modal shall provide an instant "Copy Invite Details" button that copies formatted invite text to clipboard.
+- **REQ-SCHED-05**: The modal shall provide an instant "Copy Meeting Invite" button that copies formatted invite text to clipboard.
+- **REQ-SCHED-06 (Accurate Intent Copy)**: UI action button shall read "Add to Google Calendar" and explicitly clarify that event creation is finalized on Google's platform, never falsely claiming the event is already saved.
 
 ---
 
@@ -90,3 +93,4 @@ The application remains guest-based and strictly ephemeral:
 - **NFR-PERF-01 (Zero Media Interference)**: Data channel publishing must never block WebRTC audio or video encoding pipelines.
 - **NFR-PERF-02 (Timer & Subscription Cleanup)**: All reaction expiration timers and LiveKit event listeners must be cleaned up on React component unmount or room leave.
 - **NFR-A11Y-01 (Accessibility)**: All emoji triggers and chat controls must have accessible ARIA labels, keyboard focus rings, and screen-reader announcements (`aria-live="polite"` for new chat messages).
+
