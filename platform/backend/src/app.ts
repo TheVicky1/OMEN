@@ -11,13 +11,15 @@ export function createApp(allowedOrigin?: string): Express {
   // Security Headers
   app.use(helmet());
 
-  // Strict CORS: Only allow configured frontend origin
-  const targetOrigin = allowedOrigin || process.env.FRONTEND_URL || 'http://localhost:5173';
+  // Strict CORS: Allow configured frontend origins (supports comma-separated list and local dev ports)
+  const rawOrigins = allowedOrigin || process.env.FRONTEND_URL || 'http://localhost:5173,http://localhost:5174';
+  const allowedOrigins = rawOrigins.split(',').map((o) => o.trim()).filter(Boolean);
+
   app.use(
     cors({
       origin: (requestOrigin, callback) => {
         // Allow requests with no origin (e.g. curl, server-to-server) or matching origin
-        if (!requestOrigin || requestOrigin === targetOrigin) {
+        if (!requestOrigin || allowedOrigins.includes(requestOrigin)) {
           callback(null, true);
         } else {
           callback(null, false);
