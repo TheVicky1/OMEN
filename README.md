@@ -4,7 +4,7 @@
 <img src="./omen-logo.png" alt="OMEN Logo" width="320" />
 
 
-**A Real-Time Video Conferencing Platform with a Hidden Horror Engine.**  
+**A Real-Time Video Conferencing Platform with a Hidden Horror Engine.**
 *The meeting was never private.*
 
 <br />
@@ -20,12 +20,12 @@
 
 <br />
 
-> 🎥 **Video Conferencing Reimagined** — Instant meetings, no accounts, real-time collaboration.  
-> 👻 **The Horror Layer** — Coming in Layer 2 — supernatural meeting effects for those who dare.
+> Video Conferencing Reimagined - Instant meetings, no accounts, real-time collaboration.
+> The Horror Layer - Coming in Layer 2 - supernatural meeting effects for those who dare.
 
 <br />
 
-[Features](#core-features) · [Quick Start](#quick-start) · [Architecture](#architecture) · [Contributing](#contributing) · [Layer 2 Preview](#layer-2-the-horror-experience)
+[Features](#core-features) - [Quick Start](#quick-start) - [Architecture](#architecture) - [Contributing](#contributing) - [Layer 2 Preview](#layer-2-the-horror-experience)
 
 </div>
 
@@ -41,7 +41,7 @@ Most video conferencing platforms are either **too corporate** (complex enterpri
 
 ### The Two-Layer Philosophy
 
-**Layer 1 — Core Conferencing (Current)**
+**Layer 1 - Core Conferencing (Current)**
 - Instant UUID-based meeting creation and joining
 - Guest participation (no accounts, no friction)
 - Real-time audio and video via WebRTC/LiveKit
@@ -49,7 +49,7 @@ Most video conferencing platforms are either **too corporate** (complex enterpri
 - Meeting scheduling with Google Calendar integration
 - Clean, professional interface that works
 
-**Layer 2 — The Horror Experience (Coming Soon)**
+**Layer 2 - The Horror Experience (Coming Soon)**
 - A hidden supernatural layer beneath the meetings
 - Interactive horror effects that participants can trigger
 - Shared supernatural experiences during calls
@@ -71,16 +71,16 @@ Most video conferencing platforms are either **too corporate** (complex enterpri
 
 | Feature | Description | Status |
 | :--- | :--- | :--- |
-| **Instant Meetings** | Create UUID-based meetings with one click. Shareable links instantly. | ✅ Complete |
-| **Guest Participation** | Join with just a display name. No accounts, no friction. | ✅ Complete |
-| **Real-Time Audio/Video** | Crystal-clear WebRTC audio and video via LiveKit Cloud. | ✅ Complete |
-| **Screen Sharing** | Share your screen, window, or browser tab with meeting participants. | ✅ Complete |
-| **Real-Time Chat** | Ephemeral in-meeting chat. Messages vanish when the meeting ends. | ✅ Complete |
-| **Standard Reactions** | Express yourself with conventional reactions (👍 ❤️ 🎉). | ✅ Complete |
-| **Meeting Scheduling** | Schedule meetings with Google Calendar prefilled event URLs. | ✅ Complete |
-| **Device Selection** | Choose your preferred camera and microphone from available options. | ✅ In Progress |
-| **Active Speaker Detection** | Dynamic layout highlighting who's currently speaking. | ✅ In Progress |
-| **Horror Effects Layer** | *Layer 2* — A hidden supernatural experience beneath meetings. | 🔮 Planned |
+| **Instant Meetings** | Create UUID-based meetings with one click. Shareable links instantly. | Complete |
+| **Guest Participation** | Join with just a display name. No accounts, no friction. | Complete |
+| **Real-Time Audio/Video** | Crystal-clear WebRTC audio and video via LiveKit Cloud. | Complete |
+| **Screen Sharing** | Share your screen, window, or browser tab with meeting participants. | Complete |
+| **Real-Time Chat** | Ephemeral in-meeting chat. Messages vanish when the meeting ends. | Complete |
+| **Standard Reactions** | Express yourself with conventional reactions ( thumbs up, heart, party ). | Complete |
+| **Meeting Scheduling** | Schedule meetings with Google Calendar prefilled event URLs. | Complete |
+| **Device Selection** | Choose your preferred camera and microphone from available options. | In Progress |
+| **Active Speaker Detection** | Dynamic layout highlighting who is currently speaking. | In Progress |
+| **Horror Effects Layer** | *Layer 2* - A hidden supernatural experience beneath meetings. | Planned |
 
 ---
 
@@ -142,7 +142,7 @@ VITE_API_URL=http://localhost:3001
 
 Open [http://localhost:5173](http://localhost:5173) in your browser to access OMEN.
 
-### Validation & Build
+### Validation and Build
 
 ```bash
 # Run TypeScript type check
@@ -164,7 +164,7 @@ OMEN enforces a clean separation between frontend and backend:
 +-------------------------------------------------------------+
 |                  Frontend (React + Vite)                    |
 |  - Landing Page          - Meeting Lobby                    |
-|  - Active Meeting UI     - Chat & Reactions Panel           |
+|  - Active Meeting UI     - Chat and Reactions Panel         |
 |  - Device Selection      - Media Preview                    |
 +-------------------------------------------------------------+
                                |
@@ -182,7 +182,7 @@ OMEN enforces a clean separation between frontend and backend:
 +-------------------------------------------------------------+
 |                 LiveKit Cloud Infrastructure                |
 |  - WebRTC SFU              - Data Channels (Chat/Reactions) |
-|  - Adaptive Streaming      - Automatic Reconnection          |
+|  - Adaptive Streaming      - Automatic Reconnection         |
 +-------------------------------------------------------------+
                                |
                   WebRTC Media Streams
@@ -199,7 +199,7 @@ OMEN enforces a clean separation between frontend and backend:
 - **No Database**: Guest-based identity, no persistent user data
 - **Server-Side Tokens**: LiveKit credentials never exposed to frontend
 - **Ephemeral Chat**: Messages exist only during active meeting session
-- **Bearer Links**: Meeting links function as bearer tokens — anyone with the link can join
+- **Bearer Links**: Meeting links function as bearer tokens - anyone with the link can join
 - **Rate Limiting**: Configurable protection against token endpoint abuse
 
 ---
@@ -265,7 +265,7 @@ OMEN/
 
 Contributions are welcomed! OMEN is designed for developers who want to build something interesting, learn real-time communication, or explore WebRTC infrastructure.
 
-### 🌟 Why Contribute to OMEN?
+### Why Contribute to OMEN?
 
 - **Zero Complexity**: No database migrations, no authentication systems, no enterprise bloat.
 - **Real-Time Learning**: Master WebRTC, LiveKit, and data channels with a clean codebase.
@@ -283,11 +283,11 @@ Contributions are welcomed! OMEN is designed for developers who want to build so
 
 ### Current Priorities
 
-- 🔧 **Device Selection**: Camera/microphone picker UI
-- 🎨 **Active Speaker Detection**: Dynamic meeting layout
-- 📱 **Mobile Responsiveness**: Tablet and phone layouts
-- 🧪 **Testing**: Integration tests for chat and reactions
-- 🔮 **Layer 2 Concepts**: Ideas for the horror experience
+- **Device Selection**: Camera/microphone picker UI
+- **Active Speaker Detection**: Dynamic meeting layout
+- **Mobile Responsiveness**: Tablet and phone layouts
+- **Testing**: Integration tests for chat and reactions
+- **Layer 2 Concepts**: Ideas for the horror experience
 
 ### Resources
 
@@ -295,7 +295,7 @@ Contributions are welcomed! OMEN is designed for developers who want to build so
 | :--- | :--- |
 | [Issues](https://github.com/TheVicky1/OMEN/issues) | Find tasks to work on |
 | [Discussions](https://github.com/TheVicky1/OMEN/discussions) | Share ideas and ask questions |
-| [LICENSE](LICENSE) | MIT — free to use and modify |
+| [LICENSE](LICENSE) | MIT - free to use and modify |
 
 ---
 
@@ -303,9 +303,9 @@ Contributions are welcomed! OMEN is designed for developers who want to build so
   <h2>Layer 2: The Horror Experience</h2>
 </div>
 
-> ⚠️ **Layer 2 is not yet implemented. This section describes the planned future experience.**
+> Layer 2 is not yet implemented. This section describes the planned future experience.
 
-Beneath OMEN's professional surface lies a hidden layer — a supernatural meeting engine that can be activated during calls. Participants who know the right triggers can introduce elements of horror into any meeting.
+Beneath OMEN professional surface lies a hidden layer - a supernatural meeting engine that can be activated during calls. Participants who know the right triggers can introduce elements of horror into any meeting.
 
 ### Planned Features
 
@@ -330,7 +330,7 @@ Layer 2 is designed for:
 ---
 
 <div align="center">
-  <h2>Security & Privacy</h2>
+  <h2>Security and Privacy</h2>
 </div>
 
 ### Current Security Model
@@ -343,7 +343,7 @@ Layer 2 is designed for:
 
 ### Important Notes
 
-- Meeting links are **bearer tokens** — anyone with the link can join
+- Meeting links are **bearer tokens** - anyone with the link can join
 - No content moderation for Layer 1 (standard chat only)
 - Layer 2 will have its own security considerations when developed
 
@@ -375,6 +375,6 @@ You are free to use, modify, and distribute this software for any purpose, inclu
 
 **The meeting was never private.**
 
-[⬆ Back to top](#top)
+[Back to top](#top)
 
 </div>
