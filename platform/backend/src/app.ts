@@ -11,11 +11,18 @@ export function createApp(allowedOrigin?: string): Express {
   // Security Headers
   app.use(helmet());
 
-  // Restrict CORS
-  const origin = allowedOrigin || process.env.FRONTEND_URL || 'http://localhost:5173';
+  // Strict CORS: Only allow configured frontend origin
+  const targetOrigin = allowedOrigin || process.env.FRONTEND_URL || 'http://localhost:5173';
   app.use(
     cors({
-      origin,
+      origin: (requestOrigin, callback) => {
+        // Allow requests with no origin (e.g. curl, server-to-server) or matching origin
+        if (!requestOrigin || requestOrigin === targetOrigin) {
+          callback(null, true);
+        } else {
+          callback(null, false);
+        }
+      },
       methods: ['GET', 'POST'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     })

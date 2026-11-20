@@ -94,4 +94,12 @@ describe('Frontend API Client Service', () => {
       expect(apiErr.code).toBe('RATE_LIMIT_EXCEEDED');
     }
   });
+
+  it('UT-FE-05: handles network failures gracefully by propagating network error', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    await expect(
+      checkHealth()
+    ).rejects.toThrow('Failed to fetch');
+  });
 });

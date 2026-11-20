@@ -60,3 +60,15 @@
   - Configure Vite's development server proxy to forward `/api` requests to `http://localhost:3001`.
   - Frontend services use clean relative paths (`/api/token`, `/api/health`).
 - **Consequences:** Frontend code is portable between local development and production reverse proxies.
+
+
+---
+
+## ADR-007: Rate Limiting Scope & Multi-Instance Migration Strategy
+- **Status:** Approved
+- **Context:** `POST /api/token` requires abuse prevention without introducing heavy database or cache infrastructure dependencies during the initial single-instance hackathon deployment.
+- **Decision:**
+  - Implement an in-memory sliding window rate limiter (5 requests/minute per IP) attached exclusively to the `/api/token` route.
+  - Exclude `GET /api/health` from the rate limiter to prevent false positives from container health probes or heartbeat monitors.
+  - Document the scaling limitation: when horizontally scaling backend instances, migrate the storage layer to Redis using `rate-limit-redis`.
+- **Consequences:** Zero infrastructure overhead for single-instance deployments; clear, non-disruptive migration path for distributed production scale.
