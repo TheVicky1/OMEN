@@ -69,6 +69,9 @@ export function PalaceCanvas({ onProgressUpdate, onGatePassed }: PalaceCanvasPro
     // 8. Main Render Loop
     let lastTime = performance.now();
     let animId: number;
+    let lastProgressUpdateTime = -Infinity;
+    let lastReportedProgress = -1;
+    let lastReportedRoom = -1;
 
     const animate = (time: number) => {
       const deltaTime = Math.min(0.1, (time - lastTime) / 1000);
@@ -103,9 +106,19 @@ export function PalaceCanvas({ onProgressUpdate, onGatePassed }: PalaceCanvasPro
         onGatePassed?.();
       }
 
-      // Notify parent of progress and active room index
+      // Keep frame-rate camera updates out of React. Publish meaningful progress
+      // changes at most every 100ms, but report room changes immediately.
       const roomIdx = director.getActiveRoomIndex(director.currentProgress);
-      onProgressUpdate?.(director.currentProgress, roomIdx);
+      const progress = director.currentProgress;
+      const roomChanged = roomIdx !== lastReportedRoom;
+      const progressChanged = Math.abs(progress - lastReportedProgress) >= 0.001;
+      const reachedEndpoint = (progress === 0 || progress === 1) && progress !== lastReportedProgress;
+      if (roomChanged || reachedEndpoint || (progressChanged && time - lastProgressUpdateTime >= 100)) {
+        lastProgressUpdateTime = time;
+        lastReportedProgress = progress;
+        lastReportedRoom = roomIdx;
+        onProgressUpdate?.(progress, roomIdx);
+      }
 
       renderer.render(scene, camera);
       animId = requestAnimationFrame(animate);
