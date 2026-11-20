@@ -400,8 +400,19 @@ body {
   animation: flame-sway-right 0.58s ease-in-out infinite alternate;
 }
 
-/* Atmospheric text hover glow */
-h1:hover, h2:hover, h3:hover, .btn-primary:hover, .btn-ghost:hover {
-  text-shadow: 0 0 20px rgba(255, 80, 30, 0.45), 0 0 40px rgba(211, 18, 47, 0.25);
-  transition: text-shadow 0.35s ease;
+/* Atmospheric text hover glow & Dim Text Lantern Reveal */
+p, .text-ash, .text-dim, .section-subhead {
+  opacity: 0.62;
+  transition: opacity 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+}
+p:hover, .text-ash:hover, .text-dim:hover, .section-subhead:hover,
+*:hover > p, *:hover > .text-ash, *:hover > .text-dim {
+  opacity: 0.95;
+}
+
+h1, h2, h3, h4 {
+  transition: text-shadow 0.35s ease, filter 0.35s ease, color 0.35s ease;
+}
+h1:hover, h2:hover, h3:hover, h4:hover, .btn-primary:hover, .btn-ghost:hover {
+  text-shadow: 0 0 20px rgba(255, 90, 30, 0.45), 0 0 40px rgba(211, 18, 47, 0.25);
 }
