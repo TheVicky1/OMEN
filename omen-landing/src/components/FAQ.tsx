@@ -27,7 +27,7 @@ export function FAQ() {
                   <button
                     onClick={() => setOpen(isOpen ? null : i)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-6 py-6 text-left text-lg tracking-tight transition hover:text-white"
+                    className="flex w-full items-center justify-between gap-6 py-6 text-left text-lg text-bone tracking-tight transition hover:text-white"
                   >
                     {q}
                     <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.3 }} className="text-bone-mute"><Plus size={20} /></motion.span>

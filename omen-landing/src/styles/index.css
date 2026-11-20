@@ -364,3 +364,44 @@ body {
 @media (prefers-reduced-motion: reduce) { .omen-intro-revealing { animation: none; } }
 
 #hero-heading:focus { outline: none; }
+
+/* ── Burning Skull Custom Cursor & Torchlight Interaction ── */
+@media (pointer: fine) {
+  body.burning-skull-cursor-active,
+  body.burning-skull-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Flame tongue animations */
+@keyframes flame-sway-center {
+  0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
+  50% { transform: scale(1.08, 0.94) translateY(-1.5px) rotate(2deg); }
+}
+@keyframes flame-sway-left {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.95, 1.1) rotate(-4deg); }
+}
+@keyframes flame-sway-right {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.96, 1.1) rotate(4deg); }
+}
+
+.flame-tongue-center {
+  transform-origin: 24px 22px;
+  animation: flame-sway-center 0.65s ease-in-out infinite alternate;
+}
+.flame-tongue-left {
+  transform-origin: 18px 23px;
+  animation: flame-sway-left 0.5s ease-in-out infinite alternate;
+}
+.flame-tongue-right {
+  transform-origin: 30px 23px;
+  animation: flame-sway-right 0.58s ease-in-out infinite alternate;
+}
+
+/* Atmospheric text hover glow */
+h1:hover, h2:hover, h3:hover, .btn-primary:hover, .btn-ghost:hover {
+  text-shadow: 0 0 20px rgba(255, 80, 30, 0.45), 0 0 40px rgba(211, 18, 47, 0.25);
+  transition: text-shadow 0.35s ease;
+}
