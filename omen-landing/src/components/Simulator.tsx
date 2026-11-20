@@ -16,7 +16,6 @@ import {
   Zap,
 } from "lucide-react";
 import { playCue } from "../hooks/audio";
-import { FlickerText } from "./FlickerText";
 import { SectionHead } from "./Reveal";
 
 type Msg = { id: number; from: string; text: string; omen?: boolean };
@@ -600,13 +599,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         <SectionHead
           eyebrow="Interactive demo"
           title={<>Be the <span className="chroma italic text-blood-glow">director.</span></>}
-          sub={
-            <FlickerText
-              clean="A simulation of the OMEN meeting room. Haunt Harshita from the director's console. Turn the sound on. Press Esc at any time to purge everything."
-              cursed="THE CALL HAS BEEN INFILTRATED. ESCAPE WILL NOT TERMINATE THE CONNECTION."
-              trigger="both"
-            />
-          }
         />
 
 
@@ -621,7 +613,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         >
           {/* ── Left Column: Meeting Interface (~1044px Wide) ── */}
           <div
-            className={`relative flex min-h-[475px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/65 bg-[#100D11]/95 p-4 shadow-[0_20px_80px_-15px_rgba(0,0,0,0.95),0_0_35px_-8px_rgba(181,43,60,0.35),inset_0_0_24px_rgba(143,29,44,0.18)] backdrop-blur-md transition-[border-color,box-shadow] duration-700 md:p-5 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C] before:to-transparent ${
+            className={`relative flex min-h-[475px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/45 bg-[#060608]/92 p-4 shadow-[0_20px_80px_-15px_rgba(0,0,0,0.95),0_0_35px_-8px_rgba(181,43,60,0.25),inset_0_0_24px_rgba(143,29,44,0.12)] backdrop-blur-md transition-[border-color,box-shadow] duration-700 md:p-5 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C] before:to-transparent ${
               breach
                 ? "!border-[#B52B3C] shadow-[0_0_80px_-10px_rgba(181,43,60,0.55)]"
                 : ""
@@ -747,7 +739,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 <button
                   key={i}
                   type="button"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] bg-[#171116] text-[#B6AAA3] transition hover:border-white/20 hover:text-[#E8DFD4] active:scale-95"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] bg-[#0c0c10] text-[#B6AAA3] transition hover:border-white/20 hover:text-[#E8DFD4] active:scale-95"
                 >
                   <I size={15} />
                 </button>
@@ -792,7 +784,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
           {/* ── Right Column: Director Console (Strictly 340px) ── */}
           <aside
             aria-label="Director console (simulation)"
-            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/65 bg-[#171116]/95 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.35),inset_0_0_20px_rgba(143,29,44,0.16)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
+            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/45 bg-[#060608]/92 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.25),inset_0_0_20px_rgba(143,29,44,0.12)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
               active ? "!border-[#B52B3C] shadow-[0_0_35px_-8px_rgba(181,43,60,0.55)]" : ""
             }`}
           >
@@ -813,7 +805,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                   <button
                     key={label}
                     onClick={fn}
-                    className="group flex h-[44px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#100D11] px-3.5 text-left font-dmsans text-[12.5px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#281219]/50 hover:text-white hover:shadow-[0_0_12px_rgba(181,43,60,0.2)] active:scale-[0.98]"
+                    className="group flex h-[44px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-3.5 text-left font-dmsans text-[12.5px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_12px_rgba(181,43,60,0.2)] active:scale-[0.98]"
                   >
                     <span className="flex items-center gap-2.5">
                       <I size={14} className="text-[#B52B3C] transition-transform group-hover:scale-110" />

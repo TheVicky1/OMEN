@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { jumpscaresAllowed, reducedMotion } from "../hooks/fx";
+import { reducedMotion } from "../hooks/fx";
 import { playCue } from "../hooks/audio";
 import type { EntryMode } from "./Gate";
 
@@ -23,41 +23,10 @@ export function RealisticHorrorEngine({ mode }: { mode: EntryMode | null }) {
   const [lightningFlash, setLightningFlash] = useState(0);
   const [flashOrigin, setFlashOrigin] = useState<number>(50); // percentage X
 
-  // ── Sudden Glitch Spike System ──────────────────────────────────────────────
+  // Sudden glitch spikes disabled to ensure rock-solid, flicker-free browsing
   useEffect(() => {
-    if (reducedMotion() || mode === "calm") return;
-
-    let timer: number;
-
-    const triggerSuddenGlitch = () => {
-      if (!jumpscaresAllowed() || document.hidden) {
-        scheduleNext();
-        return;
-      }
-
-      const types: GlitchType[] = ["screen-rip", "vhs-dropout", "spectral-flash"];
-      const chosen = types[Math.floor(Math.random() * types.length)];
-
-      setActiveGlitch(chosen);
-      playCue("static");
-
-      // Visceral, instantaneous burst: snaps back to normal after 150ms-240ms
-      const duration = chosen === "spectral-flash" ? 90 : 180 + Math.random() * 60;
-      window.setTimeout(() => {
-        setActiveGlitch(null);
-        scheduleNext();
-      }, duration);
-    };
-
-    const scheduleNext = (initial = false) => {
-      const delay = initial ? 7000 : 14000 + Math.random() * 16000;
-      timer = window.setTimeout(triggerSuddenGlitch, delay);
-    };
-
-    scheduleNext(true);
-
-    return () => clearTimeout(timer);
-  }, [mode]);
+    setActiveGlitch(null);
+  }, []);
 
   // ── Hyper-Realistic Atmospheric Lightning System ─────────────────────────────
   useEffect(() => {

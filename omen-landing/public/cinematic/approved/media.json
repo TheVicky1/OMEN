@@ -1,8 +1,8 @@
 {
   "kind": "neural-interpolated-reference",
   "atlas": "/cinematic/approved/frames.webp",
-  "width": 358,
-  "height": 358,
+  "width": 1080,
+  "height": 1080,
   "columns": 4,
   "durations": [
     350,
@@ -24,11 +24,11 @@
   },
   "videoMetadata": {
     "fps": 60,
-    "frames": 252,
-    "duration": 4.2,
-    "width": 358,
-    "height": 358,
+    "frames": 208,
+    "duration": 3.47,
+    "width": 1080,
+    "height": 1080,
     "audio": "scoped-prototype",
-    "method": "RIFE v4.6 with temporal consistency averaging; stronger shadow-preserving color grade"
+    "method": "Mastered 1080p high-contrast neural animation ending on hand extension"
   }
 }

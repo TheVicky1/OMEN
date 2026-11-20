@@ -1,5 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
-import { jumpscaresAllowed } from "../hooks/fx";
+import { useState } from "react";
 import { playCue } from "../hooks/audio";
 
 interface FlickerTextProps {
@@ -23,40 +22,11 @@ export function FlickerText({
   cursed,
   className = "",
   cursedClassName = "text-blood-glow",
-  trigger = "both",
-  intervalMin = 7000,
-  intervalMax = 16000,
+  trigger = "hover",
 }: FlickerTextProps) {
-  const [isGlitching, setIsGlitching] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  const triggerGlitchBurst = useCallback(() => {
-    if (!jumpscaresAllowed() || document.hidden) return;
-    setIsGlitching(true);
-    playCue("static");
-
-    window.setTimeout(() => {
-      setIsGlitching(false);
-    }, 220 + Math.random() * 120);
-  }, []);
-
-  useEffect(() => {
-    if (trigger === "hover") return;
-
-    let timeoutId: number;
-    const scheduleNext = () => {
-      const delay = intervalMin + Math.random() * (intervalMax - intervalMin);
-      timeoutId = window.setTimeout(() => {
-        triggerGlitchBurst();
-        scheduleNext();
-      }, delay);
-    };
-
-    scheduleNext();
-    return () => clearTimeout(timeoutId);
-  }, [trigger, intervalMin, intervalMax, triggerGlitchBurst]);
-
-  const active = isHovered || isGlitching;
+  const active = isHovered;
 
   return (
     <span

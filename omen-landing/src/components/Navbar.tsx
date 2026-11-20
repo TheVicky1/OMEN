@@ -6,7 +6,7 @@ import { isAmbienceOn, setAmbience } from "../hooks/audio";
 
 const navLinks = [
   { href: "#experience", label: "Experience" },
-  { href: "#incidents", label: "Archive" },
+  { href: "#stages", label: "Stages" },
   { href: "#encounters", label: "Encounters" },
   { href: "#safety", label: "Safety" },
   { href: "#faq", label: "FAQ" },

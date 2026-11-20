@@ -3,18 +3,15 @@ import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
 import { Simulator } from "./components/Simulator";
-import { IncidentArchive } from "./components/IncidentArchive";
 import { Scanner } from "./components/Scanner";
 import { Stages } from "./components/Stages";
 import { OmenTerminal } from "./components/OmenTerminal";
 import { DualReality } from "./components/DualReality";
-import { Bento } from "./components/Bento";
 import { Encounters } from "./components/Encounters";
 import { Safety } from "./components/Safety";
 import { FAQ } from "./components/FAQ";
 import { FinalCTA, Footer } from "./components/FinalCTA";
 import { type EntryMode } from "./components/Gate";
-import { Flashlight } from "./components/Flashlight";
 import { AmbientHorrorManager } from "./components/AmbientHorrorManager";
 import { fx } from "./hooks/fx";
 import { isAmbienceOn, setAmbience } from "./hooks/audio";
@@ -66,7 +63,6 @@ export default function App() {
           <CinematicBackdrop />
           <BurningSkullCursor />
           <div aria-hidden className="ambient-bg-glow" />
-          {!intro && mode === "full" && <Flashlight />}
           <div
             aria-hidden
             className="vignette pointer-events-none fixed inset-0 z-[43]"
@@ -80,13 +76,11 @@ export default function App() {
             <Hero active={!intro} />
             <Marquee />
             <Simulator onFullPossession={triggerPossession} />
-            <IncidentArchive />
             <Scanner />
             <Stages />
             <Encounters />
             <OmenTerminal />
             <DualReality />
-            <Bento />
             <Safety />
             <FAQ />
             <FinalCTA />

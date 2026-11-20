@@ -8,7 +8,7 @@ export function Marquee() {
   return (
     <div
       aria-hidden
-      className="relative overflow-hidden border-y border-white/[0.06] py-5"
+      className="relative overflow-hidden py-4 pointer-events-none select-none"
       style={{ maskImage: "linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent)" }}
     >
       <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
