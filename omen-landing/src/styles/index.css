@@ -417,12 +417,24 @@ main h1:hover, main h2:hover, main h3:hover, main h4:hover, main p:hover, main l
   opacity: 0.95;
 }
 
-/* Frameless text panels: no box, just a thin vertical rule and a soft shadow halo for legibility */
+/* Frameless text panels: no box, no lines. A feathered pool of shadow sits behind the copy for legibility */
 .halo-panel {
+  position: relative;
   background: transparent;
   border: 0;
-  border-left: 1px solid rgba(236, 231, 223, 0.22);
+  isolation: isolate;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
 }
-.halo-panel-blood { border-left-color: rgba(211, 18, 47, 0.7); }
+.halo-panel::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(2, 2, 4, 0.62) 0%, rgba(2, 2, 4, 0.35) 55%, transparent 100%);
+  filter: blur(18px);
+}
+.halo-panel-blood::before {
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(30, 2, 6, 0.62) 0%, rgba(20, 2, 4, 0.35) 55%, transparent 100%);
+}
 .halo-panel h3, .halo-panel p, .halo-panel li { text-shadow: inherit; }

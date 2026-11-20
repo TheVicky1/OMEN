@@ -7,7 +7,7 @@ const b = ["Director-only console, checked server-side", "Effects target one con
 
 function Col({ tag, title, items, dark }: { tag: string; title: string; items: string[]; dark?: boolean }) {
   return (
-    <div className={`halo-panel relative h-full py-2 pl-7 pr-4 md:pl-9 ${dark ? "halo-panel-blood" : ""}`}>
+    <div className={`halo-panel relative h-full px-6 py-6 md:px-10 ${dark ? "halo-panel-blood" : ""}`}>
       <p className={`eyebrow mb-4 ${dark ? "!text-blood-glow" : ""}`}>{tag}</p>
       <h3 className="display mb-8 text-4xl md:text-5xl">{title}</h3>
       <ul className="space-y-4">
