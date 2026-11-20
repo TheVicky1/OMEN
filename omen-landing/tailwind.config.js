@@ -31,7 +31,8 @@ export default {
       fontFamily: {
         sans: ['"Geist Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ['"Geist Mono Variable"', "ui-monospace", "monospace"],
-        serif: ['"Instrument Serif"', "ui-serif", "Georgia", "serif"],
+        serif: ['"Cinzel"', '"Instrument Serif"', "ui-serif", "Georgia", "serif"],
+        omen: ['"Syncopate"', '"Cinzel"', "sans-serif"],
         hand: ['"Reenie Beanie"', "cursive"],
         type: ['"Special Elite"', "ui-monospace", "monospace"],
       },

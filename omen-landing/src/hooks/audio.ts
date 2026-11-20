@@ -131,7 +131,7 @@ export function isAmbienceOn() {
   return enabled;
 }
 
-export type Cue = "static" | "whisper" | "breath" | "sting" | "release" | "screech" | "steps" | "knock" | "glass";
+export type Cue = "static" | "whisper" | "breath" | "sting" | "release" | "screech" | "steps" | "knock" | "glass" | "thunder" | "skull_smash" | "blood_splat";
 
 function burst(c: AudioContext, t: number, opts: { type: BiquadFilterType; freq: number; q?: number; peak: number; attack: number; dur: number; pan?: number }) {
   if (!sfx) return;
@@ -226,6 +226,27 @@ export function playCue(cue: Cue) {
         o.start(s);
         o.stop(s + 0.55);
       }
+      break;
+    }
+    case "thunder": {
+      // Violent low-frequency rumble and sharp cracking air-shock
+      thump(c, t, 55, 0.95);
+      burst(c, t, { type: "highpass", freq: 2800, peak: 0.7, attack: 0.005, dur: 0.25 });
+      burst(c, t + 0.05, { type: "bandpass", freq: 220, q: 0.8, peak: 0.8, attack: 0.04, dur: 1.8 });
+      burst(c, t + 0.35, { type: "lowpass", freq: 110, peak: 0.6, attack: 0.1, dur: 2.8 });
+      break;
+    }
+    case "skull_smash": {
+      // Heavy wet bone crunch, high frequency bone splinter snap & dull cranial impact
+      thump(c, t, 120, 0.95);
+      thump(c, t + 0.02, 65, 0.85);
+      burst(c, t, { type: "bandpass", freq: 1800, q: 1.5, peak: 0.75, attack: 0.002, dur: 0.35 });
+      burst(c, t + 0.015, { type: "highpass", freq: 4200, peak: 0.65, attack: 0.003, dur: 0.2 });
+      burst(c, t + 0.05, { type: "lowpass", freq: 350, peak: 0.5, attack: 0.02, dur: 0.45 });
+      break;
+    }
+    case "blood_splat": {
+      burst(c, t, { type: "lowpass", freq: 450, peak: 0.3, attack: 0.004, dur: 0.15 });
       break;
     }
     case "screech": {

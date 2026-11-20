@@ -1,1 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#08080b"/><circle cx="16" cy="16" r="8" fill="none" stroke="#ece7df" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#b3202f"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="ring-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="74%" stop-color="#000000" />
+      <stop offset="84%" stop-color="#800410" />
+      <stop offset="92%" stop-color="#d3122f" />
+      <stop offset="97%" stop-color="#ff3b56" />
+      <stop offset="100%" stop-color="rgba(255,59,86,0)" />
+    </radialGradient>
+    <linearGradient id="dagger-tip" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#ff2e4e" />
+      <stop offset="75%" stop-color="#b30920" />
+      <stop offset="100%" stop-color="#4a0108" />
+    </linearGradient>
+    <filter id="glow-fx" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Circular glowing ring only (completely transparent outside) -->
+  <circle cx="32" cy="32" r="31" fill="url(#ring-halo)" />
+  <circle cx="32" cy="32" r="25.5" fill="#040406" />
+  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#ff2a4b" stroke-width="1.2" opacity="0.85" />
+
+  <!-- Stylized OMEN 'M' with central dagger -->
+  <path d="M 21 21 L 21 36 C 21 29 23 24 30.8 30.5 L 30.8 28 C 26 24 22 22 21 21 Z" fill="#ffffff" />
+  <path d="M 43 21 L 43 36 C 43 29 41 24 33.2 30.5 L 33.2 28 C 38 24 42 22 43 21 Z" fill="#ffffff" />
+  <path d="M 30.4 27.5 Q 32 30.5 33.6 27.5 L 32.7 43 Q 32 49 32 49 Q 32 49 31.3 43 Z" fill="url(#dagger-tip)" filter="url(#glow-fx)" />
+</svg>
