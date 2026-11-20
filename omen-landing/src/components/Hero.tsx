@@ -2,8 +2,6 @@ import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WatchingEyes } from "./WatchingEyes";
-import { RealisticCobwebs } from "./RealisticCobwebs";
-import { OssuaryNiche } from "./OssuarySkulls";
 import { jumpscaresAllowed } from "../hooks/fx";
 import { playCue } from "../hooks/audio";
 
@@ -32,72 +30,64 @@ export function Hero() {
           setAlt(null);
           loop();
         }, 240);
-      }, 10000 + Math.random() * 8000);
+      }, 9000 + Math.random() * 6000);
     };
-    t = window.setTimeout(loop, 6000);
+    t = window.setTimeout(loop, 5000);
     return () => clearTimeout(t);
   }, []);
 
   return (
-    <section
-      id="top"
-      className="relative flex min-h-[96svh] items-center justify-center overflow-hidden pt-28 pb-20"
-    >
-      {/* Gothic Palace Foyer Texture & Stone Pillar Shadow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-20 mix-blend-overlay"
-        style={{
-          backgroundImage: "url('/palace/manor-cemetery.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center 20%",
-        }}
-      />
-
-      {/* Atmospheric Ambient Red Core Glow */}
+    <section id="top" className="relative flex min-h-[92svh] items-center justify-center overflow-hidden pt-24 pb-16">
+      {/* Ambient background glow */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 55% at 50% 38%, rgba(211,18,47,0.18), transparent 75%)",
+            "radial-gradient(ellipse 65% 50% at 50% 40%, rgba(211,18,47,0.18), transparent 72%)",
         }}
       />
       <div aria-hidden className="static-noise pointer-events-none absolute inset-0 opacity-[0.035]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-40"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(230,225,214,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(230,225,214,0.035) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+          maskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="vignette pointer-events-none absolute inset-0"
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 35%, rgba(8,8,13,0.85) 100%)",
+        }}
+      />
 
-      {/* Realistic Dirty Cobwebs in upper palace corners */}
-      <RealisticCobwebs position="top-left" opacity={0.65} />
-      <RealisticCobwebs position="top-right" opacity={0.65} />
-
-      {/* Flanking Stone Wall Ossuary Skull Niches */}
-      <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 hidden xl:block z-10">
-        <OssuaryNiche skullsCount={3} className="w-48 shadow-[0_15px_35px_rgba(0,0,0,0.9)]" />
-      </div>
-      <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden xl:block z-10">
-        <OssuaryNiche skullsCount={3} className="w-48 shadow-[0_15px_35px_rgba(0,0,0,0.9)]" />
-      </div>
-
-      {/* Watching Demonic Eyes in dark upper rafters */}
-      <WatchingEyes className="absolute left-1/2 top-[5%] h-14 w-48 -translate-x-1/2 opacity-70 md:top-[6%] md:h-16 md:w-60" />
+      {/* Atmospheric Watching Eyes in deep upper background */}
+      <WatchingEyes className="absolute left-1/2 top-20 sm:top-24 md:top-28 -translate-x-1/2 z-0" />
 
       <div className="container-x relative z-10 text-center">
-        {/* Palace Chapter Pill */}
+        {/* Hackathon Pill */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.15, ease }}
-          className="mx-auto mb-6 inline-flex items-center gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-4 backdrop-blur-md"
+          className="mx-auto mb-6 inline-flex max-w-[92%] items-center gap-2 sm:gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-3.5 backdrop-blur-md"
         >
-          <span className="rec-dot h-2 w-2 rounded-full bg-blood-glow" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-bone-dim">
-            CHAPTER I: THE GRAND FOYER · KIROWEEN 2026
+          <span className="rec-dot h-2 w-2 rounded-full bg-blood-glow shrink-0" />
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.2em] text-bone-dim truncate">
+            Kiroween 2026 · Interactive Horror Engine
           </span>
         </motion.div>
 
         {/* Main Headline (Proportional, balanced 2-line structure) */}
-        <div className="relative mx-auto max-w-4xl">
+        <div className="relative mx-auto max-w-4xl px-2 sm:px-0">
           <h1
-            className="font-serif text-5xl font-normal leading-[1.06] tracking-[-0.02em] text-bone sm:text-6xl md:text-7xl lg:text-[5.5rem]"
+            className="font-serif text-[1.95rem] xs:text-[2.35rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] font-normal leading-[1.08] tracking-[-0.02em] text-bone break-words"
             style={{ visibility: alt ? "hidden" : "visible" }}
           >
             <span className="block">The meeting was</span>
@@ -116,16 +106,19 @@ export function Hero() {
           )}
         </div>
 
-        {/* Subtitle */}
+        {/* Short, Impactful Editorial Subtitle (Section 13.1) */}
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.45, ease }}
-          className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-bone-dim sm:text-lg md:text-xl"
+          className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-bone-dim sm:text-lg md:text-xl font-normal"
         >
-          A real video meeting platform for friends, trapped inside a haunted palace. One of you
-          secretly directs the demonic possession. Everyone else only knows that{" "}
-          <span className="text-bone font-medium">someone else is in the call.</span>
+          <span className="block text-bone font-medium tracking-wide">
+            A real video call. A hidden director. An uninvited presence.
+          </span>
+          <span className="mt-1.5 block text-sm sm:text-base text-bone-mute">
+            One of you secretly orchestrates the encounter. Everyone else only knows that someone else is in the call.
+          </span>
         </motion.p>
 
         {/* CTA Button Group */}
@@ -139,19 +132,19 @@ export function Hero() {
             Get early access{" "}
             <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
           </a>
-          <a href="#simulator" className="btn-ghost">
-            <Play size={14} /> Walk the corridor
+          <a href="#experience" className="btn-ghost">
+            <Play size={14} /> Try the haunting
           </a>
         </motion.div>
 
-        {/* Palace Tagline */}
+        {/* Tagline details */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.9 }}
           className="mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-bone-mute"
         >
-          Opt-in horror · Zero downloads · Real-time WebRTC
+          Opt-in horror · Zero downloads · Instant guest link
         </motion.p>
       </div>
 

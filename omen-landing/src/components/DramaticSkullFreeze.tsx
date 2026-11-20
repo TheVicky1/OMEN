@@ -17,14 +17,16 @@ export function DramaticSkullFreeze() {
   // Trigger periodically (first at 20s, then every 75-100s)
   useEffect(() => {
     let t: number;
+    let breathTimer: number;
+    let restoreTimer: number;
     const trigger = () => {
       if (jumpscaresAllowed() && !document.hidden) {
         setActive(true);
         playCue("static");
-        window.setTimeout(() => playCue("breath"), 1200);
+        breathTimer = window.setTimeout(() => playCue("breath"), 1200);
 
         // Auto restore after 4.5 seconds
-        window.setTimeout(() => {
+        restoreTimer = window.setTimeout(() => {
           setActive(false);
           scheduleNext();
         }, 4500);
@@ -47,6 +49,8 @@ export function DramaticSkullFreeze() {
 
     return () => {
       clearTimeout(t);
+      clearTimeout(breathTimer);
+      clearTimeout(restoreTimer);
       window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(rafRef.current);
     };

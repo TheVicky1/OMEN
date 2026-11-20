@@ -1,40 +1,41 @@
-import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { jumpscaresAllowed } from "../hooks/fx";
 
 /**
- * Eerie, realistic watching eyes that gaze from the shadows.
- * GPU-accelerated cursor tracking with zero React re-render overhead.
+ * Photorealistic Supernatural Horror Eyes / Presence:
+ * - Based on the authentic cinematic horror reference image.
+ * - Deep crimson glowing demonic pupils emerging from total darkness with natural anatomical textures.
+ * - Seamless 100% borderless radial fade into the dark void.
+ * - Organic slow breathing luminescence, natural irregular blinks, and subtle gaze micro-drift.
+ * - "The Watching Phenomenon": presence slowly shifts between barely-perceptible whisper and menacing gaze.
  */
-export function WatchingEyes({
-  className = "",
-}: {
-  className?: string;
-}) {
+export function WatchingEyes({ className = "" }: { className?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isBlinking, setIsBlinking] = useState(false);
-  const pupilsRef1 = useRef<SVGGElement>(null);
-  const pupilsRef2 = useRef<SVGGElement>(null);
+  const [watchingLevel, setWatchingLevel] = useState<"faint" | "intense">("intense");
 
-  // Smooth pupil tracking following cursor across viewport via direct DOM transform
+  // Subtle biological gaze drift following cursor (strictly bounded to ±3px on GPU)
   useEffect(() => {
     let ticking = false;
+    let frame: number;
     const onMove = (e: MouseEvent) => {
       if (!ticking) {
-        requestAnimationFrame(() => {
-          const cx = window.innerWidth / 2;
-          const cy = window.innerHeight * 0.35;
-          const dx = e.clientX - cx;
-          const dy = e.clientY - cy;
-          const dist = Math.hypot(dx, dy);
-          const maxDist = Math.hypot(cx, cy);
-          const factor = Math.min(1, dist / maxDist);
-          // Max pupil offset 8px horizontally, 4.5px vertically
-          const px = ((dx / (dist || 1)) * 8 * factor).toFixed(2);
-          const py = ((dy / (dist || 1)) * 4.5 * factor).toFixed(2);
+        frame = requestAnimationFrame(() => {
+          const el = containerRef.current;
+          if (el) {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight * 0.25;
+            const dx = e.clientX - cx;
+            const dy = e.clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            const maxDist = Math.hypot(cx, cy) || 1;
+            const factor = Math.min(1, dist / maxDist);
 
-          const tform = `translate3d(${px}px, ${py}px, 0)`;
-          if (pupilsRef1.current) pupilsRef1.current.style.transform = tform;
-          if (pupilsRef2.current) pupilsRef2.current.style.transform = tform;
-
+            // Natural micro-offset: max ±3.5px horizontally, ±2.5px vertically
+            const px = ((dx / (dist || 1)) * 3.5 * factor).toFixed(2);
+            const py = ((dy / (dist || 1)) * 2.5 * factor).toFixed(2);
+            el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+          }
           ticking = false;
         });
         ticking = true;
@@ -42,110 +43,102 @@ export function WatchingEyes({
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  // Irregular natural blinking cycle
+  // Irregular natural blinking cycle (quick 140ms lid droop every 4.5s–9s)
   useEffect(() => {
-    let timer: number;
+    let blinkTimer: number;
     const triggerBlink = () => {
       setIsBlinking(true);
-      window.setTimeout(() => {
+      blinkTimer = window.setTimeout(() => {
         setIsBlinking(false);
-        timer = window.setTimeout(triggerBlink, 3500 + Math.random() * 5000);
-      }, 160);
+        blinkTimer = window.setTimeout(triggerBlink, 4200 + Math.random() * 5200);
+      }, 140);
     };
 
-    timer = window.setTimeout(triggerBlink, 4000);
-    return () => clearTimeout(timer);
+    blinkTimer = window.setTimeout(triggerBlink, 5000);
+    return () => clearTimeout(blinkTimer);
   }, []);
 
+  // The Watching Phenomenon: entity shifts between faint shadow and looming presence
+  useEffect(() => {
+    if (!jumpscaresAllowed()) return;
+    let cycleTimer: number;
+
+    const cycleWatching = () => {
+      setWatchingLevel("intense");
+
+      // Remains intense for 5.5s, then retreats to faint
+      cycleTimer = window.setTimeout(() => {
+        setWatchingLevel("faint");
+        cycleTimer = window.setTimeout(cycleWatching, 10000 + Math.random() * 8000);
+      }, 5500);
+    };
+
+    // Initial delay then cycle
+    cycleTimer = window.setTimeout(cycleWatching, 6000);
+    return () => clearTimeout(cycleTimer);
+  }, []);
+
+  const currentOpacity = isBlinking ? 0.05 : watchingLevel === "intense" ? 0.92 : 0.65;
+
   return (
-    <motion.div
+    <div
       aria-hidden
-      className={`pointer-events-none select-none transition-opacity duration-1000 ${className}`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 0.88 }}
-      transition={{ duration: 2.2, ease: "easeIn" }}
+      style={{
+        opacity: currentOpacity,
+        transition: isBlinking ? "opacity 0.08s ease-out" : "opacity 1.4s ease-in-out",
+      }}
+      className={`pointer-events-none select-none overflow-visible ${className}`}
     >
-      <svg
-        viewBox="0 0 280 100"
-        className="h-full w-full overflow-visible"
-        style={{ filter: "drop-shadow(0 0 16px rgba(211, 18, 47, 0.45))" }}
+      <div
+        ref={containerRef}
+        className="relative mx-auto flex items-center justify-center transition-transform duration-300 ease-out"
+        style={{ willChange: "transform" }}
       >
-        <defs>
-          <radialGradient id="eyeSclera" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f5f0e4" />
-            <stop offset="65%" stopColor="#c5beb0" />
-            <stop offset="88%" stopColor="#7a2a35" />
-            <stop offset="100%" stopColor="#280308" />
-          </radialGradient>
+        {/* Soft Supernatural Ambient Red Core Glow */}
+        <div
+          className="absolute -inset-10 rounded-full blur-2xl transition-opacity duration-1000"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 45% at 50% 50%, rgba(255, 20, 40, 0.4) 0%, rgba(180, 10, 20, 0.2) 40%, transparent 70%)",
+            opacity: watchingLevel === "intense" ? 1.0 : 0.6,
+          }}
+        />
 
-          <radialGradient id="eyeIris" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#020203" />
-            <stop offset="55%" stopColor="#450009" />
-            <stop offset="85%" stopColor="#9e0c1e" />
-            <stop offset="100%" stopColor="#080204" />
-          </radialGradient>
-        </defs>
+        {/* Photorealistic Horror Eyes emerging seamlessly from darkness */}
+        <div
+          className="relative max-w-full"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 65% 55% at 50% 50%, #000 35%, rgba(0,0,0,0.85) 60%, transparent 95%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 65% 55% at 50% 50%, #000 35%, rgba(0,0,0,0.85) 60%, transparent 95%)",
+          }}
+        >
+          <img
+            src="/realistic-horror-presence.png"
+            alt=""
+            className="h-28 w-auto max-w-[380px] object-contain sm:h-32 md:h-36 filter drop-shadow-[0_0_35px_rgba(255,20,40,0.65)]"
+            loading="eager"
+            decoding="async"
+          />
 
-        <g>
-          {[80, 200].map((cx, idx) => (
-            <g key={cx}>
-              {/* Outer Eye Socket Shadow */}
-              <ellipse
-                cx={cx}
-                cy="50"
-                rx="38"
-                ry={isBlinking ? 1 : 18}
-                fill="#050002"
-                className="transition-all duration-150 ease-out"
-              />
-
-              {/* Sclera (Eyeball) */}
-              <ellipse
-                cx={cx}
-                cy="50"
-                rx="34"
-                ry={isBlinking ? 0.5 : 16}
-                fill="url(#eyeSclera)"
-                className="transition-all duration-150 ease-out"
-              />
-
-              {/* Crimson Vascular Sclera Veins */}
-              {!isBlinking && (
-                <g opacity="0.45" stroke="#7e0816" strokeWidth="0.75" fill="none">
-                  <path d={`M ${cx - 30},50 Q ${cx - 20},48 ${cx - 12},50`} />
-                  <path d={`M ${cx + 30},50 Q ${cx + 20},52 ${cx + 12},50`} />
-                  <path d={`M ${cx - 24},44 Q ${cx - 16},47 ${cx - 8},49`} />
-                </g>
-              )}
-
-              {/* Pupil & Iris tracking the visitor via direct GPU transform */}
-              <g
-                ref={idx === 0 ? pupilsRef1 : pupilsRef2}
-                style={{
-                  opacity: isBlinking ? 0 : 1,
-                  willChange: "transform",
-                  transition: "opacity 0.15s ease-out",
-                }}
-              >
-                <circle cx={cx} cy="50" r="10" fill="url(#eyeIris)" />
-                <circle cx={cx} cy="50" r="4.8" fill="#000000" />
-                <circle cx={cx - 3.2} cy="47" r="1.5" fill="rgba(255, 255, 255, 0.95)" />
-              </g>
-
-              {/* Upper Eyelid Shadow Crease */}
-              <path
-                d={`M ${cx - 36},50 Q ${cx},${isBlinking ? 50 : 33} ${cx + 36},50`}
-                stroke="#150004"
-                strokeWidth="2.5"
-                fill="none"
-              />
-            </g>
-          ))}
-        </g>
-      </svg>
-    </motion.div>
+          {/* Glowing Red Pupil Embers (Organic Living Pulse) */}
+          <div
+            className="absolute inset-0 pointer-events-none mix-blend-screen transition-opacity duration-1000"
+            style={{
+              background:
+                "radial-gradient(circle 12px at 43.5% 49.5%, rgba(255,60,75,0.9) 0%, transparent 70%), radial-gradient(circle 12px at 56.5% 49.5%, rgba(255,60,75,0.9) 0%, transparent 70%)",
+              opacity: watchingLevel === "intense" ? 1.0 : 0.7,
+            }}
+          />
+        </div>
+      </div>
+    </div>
   );
 }
