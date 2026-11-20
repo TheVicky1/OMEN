@@ -45,15 +45,15 @@ function GridInjectionVisual() {
   return (
     <Frame label="LIVEKIT SFU · UNAUTHORIZED INJECTION">
       <div className="grid h-full grid-cols-2 gap-1 p-1 bg-black">
-        <div className="relative overflow-hidden rounded bg-[#100D11]">
+        <div className="relative overflow-hidden rounded bg-[#08080c]">
           <img src="/simulator/vicky.jpg" alt="" className="h-full w-full object-cover opacity-85" />
           <span className="absolute bottom-1 left-1 text-[8px] font-ibm text-white/70 bg-black/75 px-1 rounded">Devon</span>
         </div>
-        <div className="relative overflow-hidden rounded bg-[#100D11]">
+        <div className="relative overflow-hidden rounded bg-[#08080c]">
           <img src="/simulator/harshita.jpg" alt="" className="h-full w-full object-cover opacity-85" />
           <span className="absolute bottom-1 left-1 text-[8px] font-ibm text-white/70 bg-black/75 px-1 rounded">Maya</span>
         </div>
-        <div className="relative overflow-hidden rounded bg-[#100D11]">
+        <div className="relative overflow-hidden rounded bg-[#08080c]">
           <img src="/simulator/arjun.jpg" alt="" className="h-full w-full object-cover opacity-85" />
           <span className="absolute bottom-1 left-1 text-[8px] font-ibm text-white/70 bg-black/75 px-1 rounded">Arjun</span>
         </div>
@@ -152,7 +152,10 @@ export function IncidentArchive() {
         <div className="grid gap-4 md:grid-cols-3">
           {files.map((f, i) => (
             <Reveal key={f.n} delay={i * 0.1}>
-              <article onMouseMove={onSpotlightMove} className="spotlight glass group h-full rounded-2xl p-4 transition-transform duration-500 hover:-translate-y-1">
+              <article
+                onMouseMove={onSpotlightMove}
+                className="spotlight group h-full rounded-2xl border border-white/[0.08] bg-[#060608]/85 p-4 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-[#B52B3C]/50 hover:shadow-[0_20px_60px_-15px_rgba(181,43,60,0.25)]"
+              >
                 {f.visual}
                 <div className="px-2 pb-3 pt-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blood-glow">Incident {f.n}</p>

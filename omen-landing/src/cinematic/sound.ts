@@ -16,7 +16,7 @@ export function createIntroSound() {
     if (output && context) { output.gain.cancelScheduledValues(context.currentTime); output.gain.setValueAtTime(on ? 0 : 0.14, context.currentTime); }
   }
   function tick(ms: number) {
-    for (const [at, frequency, duration] of [[350, 90, 0.7], [1050, 65, 0.8], [2100, 48, 0.16], [2450, 110, 0.3], [3850, 42, 0.3]]) {
+    for (const [at, frequency, duration] of [[350, 90, 0.7], [1050, 65, 0.8], [2100, 48, 0.16], [2450, 110, 0.3], [2950, 42, 0.35]]) {
       if (ms < at || crossed.has(at)) continue;
       crossed.add(at);
       if (!enabled || !context || !output || ms - at > 150) continue;
