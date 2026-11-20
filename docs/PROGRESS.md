@@ -25,7 +25,8 @@
 - [x] Milestone review, 100% test pass rate (21/21 tests), and production build verification
 
 ### Milestone 2: Meeting Room & Core Media Controls
-- [ ] Specification: `docs/specs/02-meeting-media-controls/`
+- [x] Specification: `docs/specs/02-meeting-media-controls/` (Requirements, Design, Tasks, Test Plan authored and ready for review)
+- [ ] User Approval Gate
 - [ ] Lobby / Join screen (display name, camera/mic preview, device selection)
 - [ ] Meeting Room UI: Video grid, participant tiles, active speaker highlight
 - [ ] Control Bar: Mic toggle, camera toggle, screen sharing, meeting disconnect
