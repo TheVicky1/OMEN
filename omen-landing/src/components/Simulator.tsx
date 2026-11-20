@@ -368,14 +368,11 @@ function HangingSkeleton({ active }: { active: boolean }) {
             rotate: { duration: 4.8, times: [0, 0.25, 0.48, 0.68, 0.86, 1], ease: "easeInOut" },
             opacity: { duration: 5.1, times: [0, 0.08, 0.72, 0.9, 1] },
           }}
-          className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 z-40 h-[460px] w-[210px] select-none flex flex-col items-center"
+          className="pointer-events-none absolute left-[19%] md:left-[21%] lg:left-[22%] top-0 -translate-x-1/2 z-40 h-[460px] w-[136px] select-none flex flex-col items-center"
           style={{ transformOrigin: "50% 0%" }}
         >
-          {/* Extended Hanging Rope from ceiling */}
-          <div className="h-[25px] w-[3px] bg-gradient-to-b from-[#403328] via-[#6e5844] to-[#3a2c20] shadow-[0_0_8px_rgba(0,0,0,0.9)]" />
-
-          {/* User's Exact Skeleton and Rope (Clean Cutout, Transparent Background) */}
-          <div className="relative -mt-0.5 w-full h-[435px] overflow-visible">
+          {/* User's Exact Skeleton and Rope (Clean Cutout, 100% Artifact-Free) */}
+          <div className="relative w-full h-[460px] overflow-visible">
             <img
               src="/simulator/blood-skeleton.png"
               alt="Hanging Blood Skeleton"

@@ -5,78 +5,129 @@ import { playCue } from "../hooks/audio";
 
 function Frame({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-lg border border-white/[0.07] bg-black">
+    <div className="relative aspect-video overflow-hidden rounded-lg border border-white/[0.08] bg-black shadow-[inset_0_0_20px_rgba(0,0,0,0.9)]">
       {children}
-      <div className="static-noise pointer-events-none absolute inset-0 opacity-[0.12]" />
+      <div className="static-noise pointer-events-none absolute inset-0 opacity-[0.14]" />
       <div className="scanlines pointer-events-none absolute inset-0 opacity-60" />
-      <span className="absolute left-2 top-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-widest text-blood-glow"><i className="rec-dot h-1.5 w-1.5 rounded-full bg-blood-glow" />{label}</span>
+      <span className="absolute left-2 top-2 z-10 flex items-center gap-1.5 font-ibm text-[9px] uppercase tracking-widest text-[#B52B3C] bg-black/80 px-1.5 py-0.5 rounded border border-[#B52B3C]/30">
+        <i className="rec-dot h-1.5 w-1.5 rounded-full bg-[#ff122f]" />
+        {label}
+      </span>
     </div>
   );
 }
 
-function Torso({ x, hand, grin }: { x: number; hand?: "hand" | "hand-delayed"; grin?: boolean }) {
+function WebStreamVisual() {
   return (
-    <g transform={`translate(${x} 0)`}>
-      <circle cx="40" cy="50" r="13" fill="#2a2a2f" />
-      <path d="M12 110C14 82 26 74 40 74C54 74 66 82 68 110Z" fill="#202025" />
-      {hand && (
-        <g className={hand}>
-          <rect x="60" y="48" width="7" height="30" rx="3.5" fill="#2a2a2f" />
-        </g>
-      )}
-      {grin && <path className="grin" d="M31 54Q40 66 49 54" stroke="#ff3050" strokeWidth="1.6" fill="none" />}
-    </g>
-  );
-}
-
-function Mirror() {
-  return (
-    <Frame label="CAM 02 · 017">
-      <svg viewBox="0 0 200 100" className="h-full w-full" preserveAspectRatio="xMidYMax slice">
-        <rect width="200" height="100" fill="#07080b" />
-        <line x1="100" y1="0" x2="100" y2="100" stroke="#ffffff10" />
-        <Torso x={10} hand="hand" />
-        <Torso x={110} hand="hand-delayed" grin />
-      </svg>
-    </Frame>
-  );
-}
-
-function FifthWindow() {
-  return (
-    <Frame label="CAM 04 · 042">
-      <div className="grid h-full grid-cols-2 gap-1 p-1">
-        {[215, 28, 150, 285].map((h) => <div key={h} className="rounded" style={{ background: `linear-gradient(160deg, hsl(${h} 18% 14%), hsl(${h} 20% 5%))` }} />)}
-      </div>
-      <div className="static-noise absolute -right-3 -top-2 h-[46%] w-[46%] rotate-[6deg] border border-blood-glow/60 bg-black opacity-90 shadow-[0_0_20px_rgba(255,48,80,0.5)]">
-        <span className="absolute bottom-1 left-1 font-mono text-[8px] text-blood-glow">[NULL, NULL]</span>
+    <Frame label="WEBRTC · 1080P FEED CORRUPTION">
+      <div className="relative h-full w-full overflow-hidden bg-black">
+        <img
+          src="/simulator/vicky.jpg"
+          alt="Host feed desync"
+          className="h-full w-full object-cover brightness-90 contrast-125"
+        />
+        {/* Desync ghost echo */}
+        <div className="glitch-layer-r absolute inset-0 mix-blend-screen opacity-70">
+          <img src="/simulator/vicky.jpg" alt="" className="h-full w-full object-cover" />
+        </div>
+        {/* Stream Telemetry */}
+        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/85 px-2 py-0.5 font-ibm text-[9.5px] text-[#E8DFD4] border border-white/10">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#B52B3C] animate-pulse" />
+          <span>DEVON (HOST) · DESYNC: +4.2s</span>
+        </div>
       </div>
     </Frame>
   );
 }
 
-function StolenVoice() {
-  const bars = Array.from({ length: 36 }, (_, i) => i);
+function GridInjectionVisual() {
   return (
-    <Frame label="MIC 01 · 089">
-      <div className="flex h-full items-center justify-center gap-[3px] px-5">
-        {bars.map((i) => {
-          const foreign = i >= 20 && i <= 27;
-          const h = 20 + ((i * 37) % 60);
-          return (
-            <i key={i} className={`wave-bar w-[3px] rounded-full ${foreign ? "bg-blood-glow" : "bg-bone-dim/60"}`} style={{ height: `${h}%`, animationDelay: `${(i % 9) * 0.12}s`, animationDuration: foreign ? "0.5s" : "1.4s" }} />
-          );
-        })}
+    <Frame label="LIVEKIT SFU · UNAUTHORIZED INJECTION">
+      <div className="grid h-full grid-cols-2 gap-1 p-1 bg-black">
+        <div className="relative overflow-hidden rounded bg-[#100D11]">
+          <img src="/simulator/vicky.jpg" alt="" className="h-full w-full object-cover opacity-85" />
+          <span className="absolute bottom-1 left-1 text-[8px] font-ibm text-white/70 bg-black/75 px-1 rounded">Devon</span>
+        </div>
+        <div className="relative overflow-hidden rounded bg-[#100D11]">
+          <img src="/simulator/harshita.jpg" alt="" className="h-full w-full object-cover opacity-85" />
+          <span className="absolute bottom-1 left-1 text-[8px] font-ibm text-white/70 bg-black/75 px-1 rounded">Maya</span>
+        </div>
+        <div className="relative overflow-hidden rounded bg-[#100D11]">
+          <img src="/simulator/arjun.jpg" alt="" className="h-full w-full object-cover opacity-85" />
+          <span className="absolute bottom-1 left-1 text-[8px] font-ibm text-white/70 bg-black/75 px-1 rounded">Arjun</span>
+        </div>
+        <div className="relative overflow-hidden rounded border border-[#B52B3C] bg-[#1a080d] shadow-[inset_0_0_12px_rgba(181,43,60,0.6)]">
+          <img src="/simulator/omen-entity.jpg" alt="OMEN injected" className="h-full w-full object-cover brightness-105 contrast-130" />
+          <span className="absolute bottom-1 left-1 text-[7.5px] font-ibm text-[#ff122f] bg-black/90 px-1 rounded border border-[#ff122f]/40 font-bold">
+            [OMEN · SFU TRACK]
+          </span>
+        </div>
       </div>
-      <span className="absolute bottom-2 right-2 font-mono text-[9px] uppercase tracking-widest text-blood-glow">▒▒▒▒ unknown voice · 00:07</span>
+    </Frame>
+  );
+}
+
+function SubsonicVoiceVisual() {
+  const bars = Array.from({ length: 32 }, (_, i) => i);
+  return (
+    <Frame label="OPUS 48KHZ · MUTED MIC INTERCEPTION">
+      <div className="flex h-full flex-col justify-between p-3 bg-black">
+        <div className="flex items-center justify-between text-[10px] font-ibm text-[#B6AAA3]">
+          <span className="flex items-center gap-1.5 text-[#B52B3C]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff122f] animate-ping" />
+            LIVE AUDIO STREAM // 28.4 Hz
+          </span>
+          <span className="text-white/60">OPUS · STEREO</span>
+        </div>
+        <div className="flex h-16 items-center justify-center gap-[3px] px-2">
+          {bars.map((i) => {
+            const anomaly = i >= 12 && i <= 20;
+            const h = 25 + ((i * 47) % 65);
+            return (
+              <i
+                key={i}
+                className={`w-[4px] rounded-full transition-all ${
+                  anomaly
+                    ? "bg-[#ff122f] shadow-[0_0_8px_#ff122f] animate-pulse"
+                    : "bg-[#8F1D2C]/40"
+                }`}
+                style={{
+                  height: `${h}%`,
+                  animationDelay: `${(i % 8) * 0.1}s`,
+                }}
+              />
+            );
+          })}
+        </div>
+        <div className="flex items-center justify-between font-ibm text-[9.5px]">
+          <span className="text-white/50">ACTIVE MIC: MAYA (MUTED)</span>
+          <span className="text-[#B52B3C] tracking-wider uppercase font-semibold">"SCATTER."</span>
+        </div>
+      </div>
     </Frame>
   );
 }
 
 const files = [
-  { n: "017", title: "The Mirror Delay", body: "A participant raised her hand. Her reflection stayed motionless for four seconds, then grinned.", visual: <Mirror /> },
-  { n: "042", title: "The Fifth Window", body: "A four-person call grew an impossible fifth tile, anchored at coordinates [NULL, NULL].", visual: <FifthWindow /> },
-  { n: "089", title: "The Stolen Voice", body: "One microphone captured a voice that nobody in the room recognised. It said a name.", visual: <StolenVoice />, play: true },
+  {
+    n: "01",
+    title: "WebRTC Feed Corruption",
+    body: "During an encrypted peer-to-peer call, the host's 1080p video stream desynchronized. The video feed locked while physical silhouettes continued shifting in the background.",
+    visual: <WebStreamVisual />,
+  },
+  {
+    n: "02",
+    title: "Phantom SFU Track Injection",
+    body: "A three-party conference room automatically allocated an unauthorized fourth video tile. The entity joined without a guest token, bypassing WebRTC authentication.",
+    visual: <GridInjectionVisual />,
+  },
+  {
+    n: "03",
+    title: "Subsonic Audio Interception",
+    body: "Real-time noise filtering bypassed. Opus audio streams captured an uninvited 28.4Hz subsonic vocal frequency murmuring through hardware-muted participant microphones.",
+    visual: <SubsonicVoiceVisual />,
+    play: true,
+  },
 ];
 
 export function IncidentArchive() {
@@ -95,8 +146,8 @@ export function IncidentArchive() {
                 {f.visual}
                 <div className="px-2 pb-3 pt-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blood-glow">Incident {f.n}</p>
-                  <h3 className="display mb-2 mt-2 text-3xl">{f.title}</h3>
-                  <p className="text-[14.5px] leading-relaxed text-bone-dim">{f.body}</p>
+                  <h3 className="display mb-2 mt-2 text-2xl font-semibold tracking-tight text-[#E8DFD4]">{f.title}</h3>
+                  <p className="text-[14px] leading-relaxed text-bone-dim">{f.body}</p>
                   {f.play && (
                     <button onClick={() => playCue("whisper")} className="mt-4 inline-flex items-center gap-2 rounded-full border border-blood-glow/40 px-4 py-1.5 font-mono text-[10px] uppercase tracking-widest text-blood-glow transition hover:bg-blood/30">
                       <Play size={11} /> Play recording
