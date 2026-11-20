@@ -1,27 +1,28 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 0 — Engineering Operating System & Workspace Setup
-- **Status:** In Progress
-- **Target:** Establish Antigravity workspace intelligence, rules, documentation, directory boundaries, and specification templates before writing code.
+## Current Milestone: Milestone 2 — Meeting Room & Core Media Controls
+- **Status:** Milestone 1 Complete. Ready for Milestone 2 Specification.
+- **Target:** Lobby / Join screen, camera & microphone preview, adaptive video grid, control bar, and media track lifecycle management.
 
 ---
 
 ## Roadmap & Milestones
 
-### Milestone 0: Workspace & Engineering Operating System (Current)
+### Milestone 0: Workspace & Engineering Operating System
 - [x] Repository boundary inspection and git safety verification
 - [x] Antigravity workspace configuration (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `.agents/agents/`, `.agents/hooks.json`)
 - [x] Living documentation system (`docs/PROJECT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `PROGRESS.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`)
 - [x] Spec-driven development template system (`docs/specs/`)
 - [x] Scaffolding `platform/` boundary directory
-- [ ] Explicit user sign-off on Milestone 0
+- [x] Explicit user sign-off and push to GitHub `main`
 
-### Milestone 1: Platform Foundation & Token Service
-- [ ] Specification: `docs/specs/01-platform-foundation/`
-- [ ] Setup `platform/` directory structure with Vite + React + Tailwind + TypeScript
-- [ ] Setup lightweight token server (Node.js + Express + `livekit-server-sdk` + Zod)
-- [ ] Implement and verify token signing endpoint and schema tests
-- [ ] Milestone review and test verification
+### Milestone 1: Platform Foundation & Secure LiveKit Token Service
+- [x] Specification: `docs/specs/01-platform-foundation/` (Requirements, Design, Tasks, Test Plan authored and audited)
+- [x] User Approval Gate
+- [x] Setup `platform/` workspace directory structure with React 19 + Vite 6 + Tailwind CSS 3.4
+- [x] Setup lightweight token server (Node.js + Express + `livekit-server-sdk` + Zod)
+- [x] Implement and verify `POST /api/token` and `GET /api/health` with offline JWT decoding tests
+- [x] Milestone review, 100% test pass rate (21/21 tests), and production build verification
 
 ### Milestone 2: Meeting Room & Core Media Controls
 - [ ] Specification: `docs/specs/02-meeting-media-controls/`
