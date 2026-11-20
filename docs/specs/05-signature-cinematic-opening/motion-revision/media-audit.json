@@ -1,0 +1,31 @@
+{
+  "kind": "RIFE-neural-interpolated-reference",
+  "fps": 60.0,
+  "frames": 252,
+  "duration_seconds": 4.2,
+  "dimensions": [
+    358,
+    358
+  ],
+  "bytes": 200809,
+  "raw_unique_character_frames": 211,
+  "key_pose_timestamps_seconds": [
+    0.0,
+    0.35,
+    0.7,
+    1.05,
+    1.4,
+    1.75,
+    2.1,
+    2.45,
+    2.8,
+    3.15,
+    3.5
+  ],
+  "key_pose_pixel_match": true,
+  "source_sha256": "fe9b7c23f437be282ff3976833d8cf8cfa756fa6fc744c9ef8c847245e63e0d4",
+  "video_sha256": "34a1d3a4058ecf1ae3c511703553ae3c9525b41c48b4a4760c54fabb70769292",
+  "model": "rife-v4.6",
+  "temporal_averaging": true,
+  "original_resolution_preserved": true
+}

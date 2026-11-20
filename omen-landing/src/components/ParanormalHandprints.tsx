@@ -66,13 +66,9 @@ export function ParanormalHandprints() {
     []
   );
 
-  // Initialize with 1 or 2 faint ambient handprints in peripheral space
+  // Transient paranormal manifestations: start empty, appear organically during paranormal events
   useEffect(() => {
     if (!jumpscaresAllowed()) return;
-
-    const first = createHandprint();
-    const initial = [first, createHandprint(first.side)];
-    setHandprints(initial);
 
     let cycleTimer: number;
 
@@ -85,20 +81,26 @@ export function ParanormalHandprints() {
       setHandprints((prev) => {
         // If an item is hovered, protect it from disappearing
         const unhovered = prev.filter((hp) => !hoveredIds.current.has(hp.id));
-        if (unhovered.length === 0) return prev;
+        if (unhovered.length > 2) {
+          // Fade out oldest unhovered
+          const remaining = prev.filter((hp) => hp.id !== unhovered[0].id);
+          return remaining;
+        }
 
-        // Replace one unhovered handprint with a new one in another position
-        const toRemove = unhovered[0];
-        const remaining = prev.filter((hp) => hp.id !== toRemove.id);
-        const newInstance = createHandprint(remaining[0]?.side);
-        return [...remaining, newInstance];
+        // Occasionally manifest a fresh handprint
+        if (prev.length < 2) {
+          const newInstance = createHandprint(prev[0]?.side);
+          return [...prev, newInstance];
+        }
+
+        return prev;
       });
 
-      // Randomized lifecycle cycle between 20s and 34s
-      cycleTimer = window.setTimeout(runLifecycle, 22000 + Math.random() * 12000);
+      // Randomized lifecycle cycle between 14s and 28s
+      cycleTimer = window.setTimeout(runLifecycle, 14000 + Math.random() * 14000);
     };
 
-    cycleTimer = window.setTimeout(runLifecycle, 18000);
+    cycleTimer = window.setTimeout(runLifecycle, 12000);
     return () => clearTimeout(cycleTimer);
   }, [createHandprint]);
 

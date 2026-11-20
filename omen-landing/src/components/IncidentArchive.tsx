@@ -2,6 +2,7 @@ import { Play } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
 import { onSpotlightMove } from "../hooks/useSpotlight";
 import { playCue } from "../hooks/audio";
+import { FlickerText } from "./FlickerText";
 
 function Frame({ children, label }: { children: React.ReactNode; label: string }) {
   return (
@@ -74,9 +75,28 @@ function StolenVoice() {
 }
 
 const files = [
-  { n: "017", title: "The Mirror Delay", body: "A participant raised her hand. Her reflection stayed motionless for four seconds, then grinned.", visual: <Mirror /> },
-  { n: "042", title: "The Fifth Window", body: "A four-person call grew an impossible fifth tile, anchored at coordinates [NULL, NULL].", visual: <FifthWindow /> },
-  { n: "089", title: "The Stolen Voice", body: "One microphone captured a voice that nobody in the room recognised. It said a name.", visual: <StolenVoice />, play: true },
+  {
+    n: "017",
+    cleanTitle: "The Mirror Delay",
+    cursedTitle: "NOT HER REFLECTION",
+    body: "A participant raised her hand. Her reflection stayed motionless for four seconds, then grinned.",
+    visual: <Mirror />,
+  },
+  {
+    n: "042",
+    cleanTitle: "The Fifth Window",
+    cursedTitle: "THEY NEVER LEFT",
+    body: "A four-person call grew an impossible fifth tile, anchored at coordinates [NULL, NULL].",
+    visual: <FifthWindow />,
+  },
+  {
+    n: "089",
+    cleanTitle: "The Stolen Voice",
+    cursedTitle: "IT SPOKE YOUR NAME",
+    body: "One microphone captured a voice that nobody in the room recognised. It said a name.",
+    visual: <StolenVoice />,
+    play: true,
+  },
 ];
 
 export function IncidentArchive() {
@@ -86,7 +106,13 @@ export function IncidentArchive() {
         <SectionHead
           eyebrow="Black box recordings"
           title={<>The incident <span className="chroma italic text-blood-glow">archive.</span></>}
-          sub="Case files recovered from OMEN sessions. Three of them you would not want to be in."
+          sub={
+            <FlickerText
+              clean="Case files recovered from OMEN sessions. Three of them you would not want to be in."
+              cursed="RECORDING TIMESTAMP OVERWRITTEN. UNIDENTIFIED PRESENCE DETECTED."
+              trigger="both"
+            />
+          }
         />
         <div className="grid gap-4 md:grid-cols-3">
           {files.map((f, i) => (
@@ -95,7 +121,9 @@ export function IncidentArchive() {
                 {f.visual}
                 <div className="px-2 pb-3 pt-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blood-glow">Incident {f.n}</p>
-                  <h3 className="display mb-2 mt-2 text-3xl">{f.title}</h3>
+                  <h3 className="display mb-2 mt-2 text-3xl">
+                    <FlickerText clean={f.cleanTitle} cursed={f.cursedTitle} trigger="hover" />
+                  </h3>
                   <p className="text-[14.5px] leading-relaxed text-bone-dim">{f.body}</p>
                   {f.play && (
                     <button onClick={() => playCue("whisper")} className="mt-4 inline-flex items-center gap-2 rounded-full border border-blood-glow/40 px-4 py-1.5 font-mono text-[10px] uppercase tracking-widest text-blood-glow transition hover:bg-blood/30">

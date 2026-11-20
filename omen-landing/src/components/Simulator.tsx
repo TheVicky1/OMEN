@@ -5,7 +5,7 @@ import { SectionHead } from "./Reveal";
 import { Face } from "./Face";
 import { ShadowFigure } from "./ShadowFigure";
 import { playCue } from "../hooks/audio";
-import { jumpscaresAllowed } from "../hooks/fx";
+import { FlickerText } from "./FlickerText";
 
 type Msg = { id: number; from: string; text: string; omen?: boolean };
 type ArjunPhase = "live" | "static" | "chair";
@@ -107,13 +107,12 @@ function OmenTile({ breach }: { breach: boolean }) {
   );
 }
 
-export function Simulator() {
+export function Simulator({ onFullPossession }: { onFullPossession: () => void }) {
   const [glitch, setGlitch] = useState(false);
   const [omen, setOmen] = useState(false);
   const [shadow, setShadow] = useState(false);
   const [possessed, setPossessed] = useState(false);
   const [breach, setBreach] = useState(false);
-  const [scare, setScare] = useState(false);
   const [typing, setTyping] = useState(false);
   const [arjun, setArjun] = useState<ArjunPhase>("live");
   const [log, setLog] = useState<string[]>(["Session idle. Eligible targets: 2"]);
@@ -147,7 +146,7 @@ export function Simulator() {
   const release = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    setGlitch(false); setOmen(false); setShadow(false); setPossessed(false); setBreach(false); setScare(false); setTyping(false);
+    setGlitch(false); setOmen(false); setShadow(false); setPossessed(false); setBreach(false); setTyping(false);
     playCue("release");
     setLog((l) => ["Purged. All effects cleared. Meeting restored.", ...l].slice(0, 4));
   }, []);
@@ -169,19 +168,11 @@ export function Simulator() {
     later(() => { setTyping(false); say("I have been here the whole time."); }, 4200);
   };
 
-  // ── FULL POSSESSION: bounded, one-shot sequence; auto-restores after 14s ──
+  // The explicit possession action owns cinematic playback; no entry-page scare.
   const fullPossession = () => {
     release();
-    note("▲ FULL POSSESSION → Harshita");
-    setBreach(true); setOmen(true); playCue("static");
-    later(() => {
-      playCue("screech");
-      if (jumpscaresAllowed()) { setScare(true); later(() => setScare(false), 1500); }
-    }, 700);
-    later(() => playCue("breath"), 2300);
-    ["I AM IN YOUR ROOM.", "I AM IN YOUR ROOM.", "I AM IN YOUR ROOM.", "LOOK UP.", "I AM IN YOUR ROOM."].forEach((s, i) => later(() => say(s), 1300 + i * 900));
-    later(() => playCue("knock"), 6500);
-    later(release, 14000);
+    note("▲ FULL POSSESSION — cinematic encounter");
+    onFullPossession();
   };
 
   const controls: { label: string; icon: typeof Zap; fn: () => void }[] = [
@@ -199,7 +190,13 @@ export function Simulator() {
         <SectionHead
           eyebrow="Interactive demo"
           title={<>Be the <span className="chroma italic text-blood-glow">director.</span></>}
-          sub="A simulation of the OMEN meeting room. Haunt Harshita from the director's console. Turn the sound on. Press Esc at any time to purge everything."
+          sub={
+            <FlickerText
+              clean="A simulation of the OMEN meeting room. Haunt Harshita from the director's console. Turn the sound on. Press Esc at any time to purge everything."
+              cursed="THE CALL HAS BEEN INFILTRATED. ESCAPE WILL NOT TERMINATE THE CONNECTION."
+              trigger="both"
+            />
+          }
         />
 
         <motion.div
@@ -286,25 +283,6 @@ export function Simulator() {
         <p className="mt-5 text-center font-mono text-[11px] text-bone-mute">Simulation · participants are fictional · effects run locally in your browser only</p>
       </div>
 
-      {/* Full-screen manifestation: one fade-in, one hold, one fade-out. Click or Esc dismisses. */}
-      <AnimatePresence>
-        {scare && (
-          <motion.div
-            role="presentation"
-            onClick={() => setScare(false)}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.6 } }}
-            transition={{ duration: 0.06 }}
-            className="fixed inset-0 z-[95] grid cursor-pointer place-items-center bg-black"
-          >
-            <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, rgba(211,18,47,0.45), #000 72%)" }} />
-            <div aria-hidden className="static-noise absolute inset-0 opacity-30" />
-            <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1.25 }} transition={{ duration: 1.5, ease: "easeIn" }} className="face-jitter relative h-[88vh] w-[88vw]">
-              <Face className="h-full w-full contrast-150" />
-            </motion.div>
-            <span className="absolute bottom-6 font-mono text-[10px] uppercase tracking-[0.3em] text-bone-mute">Click or press Esc to dismiss</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

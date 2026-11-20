@@ -72,3 +72,30 @@
 - Added `omen-landing/tests/effect-lifecycle.test.cjs`: 5 tests failed on original PR HEAD (exit 1), then all 5 passed with fixes (exit 0).
 - Isolated PR HEAD plus these fixes: `npm run build` passed (`tsc --noEmit && vite build`, exit 0).
 - Shared workspace contains ongoing intro/navbar/audio changes; its earlier build failed on unused declarations. Existing App.tsx whitespace also causes full-workspace `git diff --check` to fail. These unrelated edits were preserved.
+
+## Signature cinematic opening — 2026-11-20
+- Audited approved GIF: 358×358, twelve 350 ms frames, 4.2 s, 363,571 bytes; original unchanged. Reviewed all frames.
+- Drafted four specs under docs/specs/05-signature-cinematic-opening with contact sheet and frame metadata. Awaiting technical approval; no production code changes.
+- Current disconnected opening uses scaled PNGs. Preserved four pre-existing landing source edits.
+- FFmpeg/Blender unavailable; Canva video guide blocked by plan/trial restriction. Final continuous-motion video remains an external dependency; exact reference prototype proposed.
+- Baseline: node lifecycle suite 5/5 passed (exit 0); typecheck TS6133 unused AnimatePresence (exit 2). Browser and build success not claimed.
+
+## Signature cinematic opening — approved implementation checkpoint
+- User explicitly approved the technical specification and landing reconstruction. TASK-02–07 implemented; TASK-09 automated checks/build/diff review complete.
+- Exact source GIF preserved; lossless 286,624-byte atlas verified pixel-for-pixel across all twelve decoded frames. No unrelated images or CSS character zoom remain in active opening playback.
+- Added single-clock canvas playback and native production-video adapter, scoped original prototype sound, skip/Escape/mute/replay, storage safety, watchdogs, visibility pause, reduced-motion bypass and cleanup.
+- Coordinated hero reveal/inert content, delayed ambient effects, grid-centered navbar and sound synchronization.
+- 18 node tests pass; typecheck/build and targeted browser verification recorded in docs/specs/05-signature-cinematic-opening/verification.md.
+- TASK-08 remains partial: broader engine/network/performance coverage pending. TASK-10 remains blocked on genuine continuous-motion video; source is still a 12-frame prototype, not smooth production animation.
+
+## Signature cinematic — smoothness/color correction
+- User rejected sparse GIF cadence and requested smooth video-like motion, stronger depth and vibrant color.
+- Replaced default atlas playback with a locally rendered RIFE v4.6 neural-interpolated 60 fps H.264 reference video: 252 frames, 4.2 s, 200,809 bytes; eleven original character key poses retained at exact timestamps, original GIF unchanged.
+- Rejected conventional flow/CPU trials with visual artifacts. GPU RIFE output reviewed across head and hand progression; strengthened midtone visibility, saturation and crimson definition.
+- Browser verified full video through hero reveal, portrait composition, sound/skip and cleanup. 21 tests pass and production build/typecheck pass, exit 0. Detailed evidence: docs/specs/05-signature-cinematic-opening/motion-revision/verification.md.
+- Apparent foreground depth is clearer; this remains an interpolated 358×358 reference, not newly authored true-3D/full-resolution footage.
+
+## Cinematic relocated to simulator possession action
+- Per explicit user request, removed initial landing animation and hero replay control. The page opens immediately to its hero.
+- Trigger full possession now directly launches the existing smooth cinematic, replacing its old timed/static-face scare. Completion/skip preserve simulator position and return focus to that button; sound preferences and cleanup remain supported.
+- Browser verified fresh entry, direct launch, skip and full completion. Added auto-start regression; evidence: docs/specs/05-signature-cinematic-opening/possession-relocation/verification.md.

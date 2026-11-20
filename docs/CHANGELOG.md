@@ -33,3 +33,19 @@ All notable changes, architectural decisions, and development milestones are doc
   - Implemented in-memory sliding window rate limiting (5 req/min per IP) on `/api/token`.
   - Authored 21 automated Vitest unit and integration tests (100% offline pass rate, including genuine JWT claim decoding).
   - Production builds verified cleanly for both packages.
+
+## 2026-11-20 — Approved signature cinematic reference integration
+- Replaced the static eye/face/hand PNG attack path with exact approved GIF frames in a lossless atlas, original source preserved.
+- Connected entry, skip/Escape, mute, replay, session policy, reduced motion, visibility pause/resume, bounded failure recovery, scoped prototype sound and cleanup to one playback lifecycle.
+- Prepared production MP4/WebM adapter; actual continuous-motion production video remains required.
+- Coordinated hidden/inert landing content, corruption-to-hero reveal, delayed ambient effects, grid navigation and focus/scroll restoration. Corrected ambient cue muting and navbar sound synchronization.
+- Verified 18 automated checks, typechecking/build, full browser playback captures, mobile/menu/desktop layouts and missing-video recovery. See specification verification.md for evidence and explicit coverage limitations.
+
+## 2026-11-20 — Smooth video and more intense cinematic color
+- Replaced default 12-frame held-pose playback with a 60 fps RIFE-interpolated H.264 derivative, maintaining approved entity identity, original key-pose timing and the final corruption cut.
+- Added stronger shadow-preserving exposure, saturation and red definition to reveal the approaching hand and facial detail.
+- Reference-video audio follows media time; future production masters retain embedded audio. Added regressions; 21 tests and production build/typecheck pass. Actual desktop/portrait browser playback and cleanup verified.
+
+## 2026-11-20 — Possession button placement
+- Removed cinematic playback from landing entry and the hero replay action.
+- Trigger full possession now immediately plays the smooth video; completion/skip return to the simulator without a top-of-page jump. Preserved skip, mute, reduced-motion and failure handling.

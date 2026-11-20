@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
 import { useEffect, useState } from "react";
-import { WatchingEyes } from "./WatchingEyes";
+import { FlickerText } from "./FlickerText";
 import { jumpscaresAllowed } from "../hooks/fx";
 import { playCue } from "../hooks/audio";
 
@@ -14,11 +14,12 @@ const alts = [
   "WHO IS IN YOUR ROOM?",
 ];
 
-export function Hero() {
+export function Hero({ active = true }: { active?: boolean }) {
   const [alt, setAlt] = useState<string | null>(null);
 
   // Subtle rare corruption glitch (one-shot, non-intrusive)
   useEffect(() => {
+    if (!active) { setAlt(null); return; }
     if (!jumpscaresAllowed()) return;
     let t: number;
     let i = 0;
@@ -34,10 +35,10 @@ export function Hero() {
     };
     t = window.setTimeout(loop, 5000);
     return () => clearTimeout(t);
-  }, []);
+  }, [active]);
 
   return (
-    <section id="top" className="relative flex min-h-[92svh] items-center justify-center overflow-hidden pt-24 pb-16">
+    <section id="top" className="relative flex min-h-[100svh] items-center justify-center overflow-hidden pt-24 pb-16">
       {/* Ambient background glow */}
       <div
         aria-hidden
@@ -67,26 +68,27 @@ export function Hero() {
         }}
       />
 
-      {/* Atmospheric Watching Eyes in deep upper background */}
-      <WatchingEyes className="absolute left-1/2 top-20 sm:top-24 md:top-28 -translate-x-1/2 z-0" />
-
       <div className="container-x relative z-10 text-center">
         {/* Hackathon Pill */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.15, ease }}
-          className="mx-auto mb-6 inline-flex max-w-[92%] items-center gap-2 sm:gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-3.5 backdrop-blur-md"
+          className="mx-auto mb-6 inline-flex max-w-[92%] items-center gap-2 sm:gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-3.5 backdrop-blur-md cursor-pointer"
         >
-          <span className="rec-dot h-2 w-2 rounded-full bg-blood-glow shrink-0" />
+          <span className="rec-dot h-2 w-2 rounded-full bg-blood-glow shrink-0 animate-pulse" />
           <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.2em] text-bone-dim truncate">
-            Kiroween 2026 · Interactive Horror Engine
+            <FlickerText
+              clean="Kiroween 2026 · Interactive Horror Engine"
+              cursed="ENTITY DETECTED // 4 IN CALL, 5 PRESENT"
+              trigger="both"
+            />
           </span>
         </motion.div>
 
         {/* Main Headline (Proportional, balanced 2-line structure) */}
         <div className="relative mx-auto max-w-4xl px-2 sm:px-0">
-          <h1
+          <h1 id="hero-heading" tabIndex={-1}
             className="font-serif text-[1.95rem] xs:text-[2.35rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] font-normal leading-[1.08] tracking-[-0.02em] text-bone break-words"
             style={{ visibility: alt ? "hidden" : "visible" }}
           >
@@ -114,7 +116,11 @@ export function Hero() {
           className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-bone-dim sm:text-lg md:text-xl font-normal"
         >
           <span className="block text-bone font-medium tracking-wide">
-            A real video call. A hidden director. An uninvited presence.
+            <FlickerText
+              clean="A real video call. A hidden director. An uninvited presence."
+              cursed="ONE OF YOU SUMMONED HER. NO ONE CAN LEAVE."
+              trigger="both"
+            />
           </span>
           <span className="mt-1.5 block text-sm sm:text-base text-bone-mute">
             One of you secretly orchestrates the encounter. Everyone else only knows that someone else is in the call.

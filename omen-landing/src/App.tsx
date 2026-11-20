@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
@@ -13,39 +13,39 @@ import { Encounters } from "./components/Encounters";
 import { Safety } from "./components/Safety";
 import { FAQ } from "./components/FAQ";
 import { FinalCTA, Footer } from "./components/FinalCTA";
+import { type EntryMode } from "./components/Gate";
 import { Flashlight } from "./components/Flashlight";
 import { AmbientHorrorManager } from "./components/AmbientHorrorManager";
-import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
 import { fx } from "./hooks/fx";
-import { setAmbience } from "./hooks/audio";
+import { isAmbienceOn, setAmbience } from "./hooks/audio";
+import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
+import { CinematicBackdrop } from "./components/CinematicBackdrop";
 
 export default function App() {
-  const [replayIntro, setReplayIntro] = useState(false);
-  const [mode, setMode] = useState<"full" | "calm" | null>(() => {
-    if (typeof window !== "undefined") {
-      const p = new URLSearchParams(window.location.search).get("mode");
-      if (p === "full" || p === "calm") return p;
-      if (sessionStorage.getItem("omen_intro_played") === "true") return "full";
-    }
-    return null;
-  });
-
-  const onIntroComplete = () => {
-    fx.calm = false;
-    setAmbience(true);
-    setMode("full");
-    setReplayIntro(false);
+  const [mode] = useState<EntryMode>(() => new URLSearchParams(window.location.search).get('mode') === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'full' : 'calm');
+  const [intro, setIntro] = useState(false);
+  const [revealing, setRevealing] = useState(false);
+  const soundBefore = useRef(false);
+  const possessionButton = useRef<HTMLElement | null>(null);
+  const finishPossession = (_calm: boolean, sound: boolean) => {
+    setIntro(false);
+    setRevealing(false);
+    setAmbience(sound);
   };
-
-  const onIntroSkip = () => {
-    fx.calm = true;
-    setMode("calm");
-    setReplayIntro(false);
+  const triggerPossession = () => {
+    if (intro) return;
+    possessionButton.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    soundBefore.current = isAmbienceOn();
+    setAmbience(false);
+    setRevealing(false);
+    setIntro(true);
   };
-
-  const triggerReplay = () => {
-    setReplayIntro(true);
-  };
+  useEffect(() => {
+    fx.calm = mode === 'calm';
+  }, [mode]);
+  useEffect(() => {
+    if (!intro) possessionButton.current?.focus({ preventScroll: true });
+  }, [intro]);
 
   // The tab itself gets uneasy when you leave.
   useEffect(() => {
@@ -57,27 +57,14 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = mode && !replayIntro ? "" : "hidden";
-  }, [mode, replayIntro]);
-
   return (
     <>
-      <AmbientHorrorManager mode={mode} />
-      
-      {/* ── FLAGSHIP FULL-VIEWPORT CINEMATIC OPENING SEQUENCE ── */}
-      {(!mode || replayIntro) && (
-        <OmenOpeningSequence
-          onComplete={onIntroComplete}
-          onSkip={onIntroSkip}
-          forceReplay={replayIntro}
-        />
-      )}
-
-      {mode && (
-        <div className="grain relative selection:bg-blood selection:text-white min-h-screen">
+      {!intro && <AmbientHorrorManager mode={mode} />}
+      {intro && <OmenOpeningSequence onComplete={finishPossession} onReveal={() => setRevealing(true)} autoStart initialSound={soundBefore.current} />}
+        <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
+          <CinematicBackdrop />
           <div aria-hidden className="ambient-bg-glow" />
-          {mode === "full" && <Flashlight />}
+          {!intro && mode === "full" && <Flashlight />}
           <div
             aria-hidden
             className="vignette pointer-events-none fixed inset-0 z-[43]"
@@ -86,11 +73,11 @@ export default function App() {
                 "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.75) 100%)",
             }}
           />
-          <Navbar onReplayIntro={triggerReplay} />
+          <Navbar />
           <main>
-            <Hero />
+            <Hero active={!intro} />
             <Marquee />
-            <Simulator />
+            <Simulator onFullPossession={triggerPossession} />
             <IncidentArchive />
             <Scanner />
             <Stages />
@@ -104,7 +91,6 @@ export default function App() {
           </main>
           <Footer />
         </div>
-      )}
     </>
   );
 }

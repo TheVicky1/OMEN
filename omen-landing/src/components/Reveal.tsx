@@ -18,7 +18,7 @@ export function Reveal({ children, delay = 0, y = 28, className }: Props) {
   );
 }
 
-export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
+export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mx-auto mb-14 max-w-3xl text-center">
       <Reveal>

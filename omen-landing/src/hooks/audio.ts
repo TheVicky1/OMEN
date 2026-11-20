@@ -17,7 +17,7 @@ function ensure(): AudioContext | null {
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
-    ctx = new Ctor();
+    try { ctx = new Ctor(); } catch { return null; }
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18;
     comp.ratio.value = 8;
@@ -108,10 +108,13 @@ function stopHeartbeat() {
 }
 
 export function setAmbience(on: boolean): boolean {
+  if (!on && !ctx) return true;
   const c = ensure();
   if (!c || !drone) return false;
   enabled = on;
-  void c.resume();
+  if (sfx) sfx.gain.setValueAtTime(on ? 0.85 : 0, c.currentTime);
+  window.dispatchEvent(new Event("omen-sound-change"));
+  void c.resume().catch(() => {});
   const t = c.currentTime;
   drone.gain.cancelScheduledValues(t);
   drone.gain.setTargetAtTime(on ? 0.3 : 0, t, on ? 1.4 : 0.3);
@@ -131,7 +134,7 @@ export function isAmbienceOn() {
   return enabled;
 }
 
-export type Cue = "static" | "whisper" | "breath" | "sting" | "release" | "screech" | "steps" | "knock" | "glass" | "thunder" | "skull_smash" | "blood_splat" | "opening_lunge" | "opening_corrupt";
+export type Cue = "static" | "whisper" | "breath" | "sting" | "release" | "screech" | "steps" | "knock" | "glass" | "thunder" | "skull_smash" | "blood_splat";
 
 function burst(c: AudioContext, t: number, opts: { type: BiquadFilterType; freq: number; q?: number; peak: number; attack: number; dur: number; pan?: number }) {
   if (!sfx) return;
@@ -269,22 +272,6 @@ export function playCue(cue: Cue) {
       o1.start(t); o2.start(t); o1.stop(t + 1.6); o2.stop(t + 1.6);
       thump(c, t, 90, 0.9);
       burst(c, t, { type: "bandpass", freq: 4200, q: 0.8, peak: 0.35, attack: 0.02, dur: 1.2 });
-      break;
-    }
-    case "opening_lunge": {
-      // Powerful visceral sub-bass impact with sudden high spectral ripping screech
-      thump(c, t, 48, 1.0);
-      thump(c, t + 0.04, 38, 0.85);
-      burst(c, t, { type: "lowpass", freq: 280, peak: 0.9, attack: 0.005, dur: 0.8 });
-      burst(c, t, { type: "bandpass", freq: 3600, q: 2.0, peak: 0.7, attack: 0.01, dur: 0.6 });
-      burst(c, t + 0.08, { type: "highpass", freq: 4800, peak: 0.5, attack: 0.005, dur: 0.4 });
-      break;
-    }
-    case "opening_corrupt": {
-      // Analog magnetic tape rip & CRT degauss burst
-      thump(c, t, 120, 0.7);
-      burst(c, t, { type: "bandpass", freq: 2400, q: 0.4, peak: 0.65, attack: 0.002, dur: 0.45 });
-      burst(c, t + 0.05, { type: "highpass", freq: 5200, peak: 0.45, attack: 0.001, dur: 0.35 });
       break;
     }
   }

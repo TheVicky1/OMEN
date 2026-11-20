@@ -29,7 +29,6 @@
 - **Consequences:** Prevents merge collisions, dependency conflicts, and accidental regressions.
 
 
-
 ---
 
 ## ADR-004: Strict UUID v4 Meeting Identifiers & crypto.randomUUID() Participant Identities
@@ -61,7 +60,6 @@
   - Frontend services use clean relative paths (`/api/token`, `/api/health`).
 - **Consequences:** Frontend code is portable between local development and production reverse proxies.
 
-
 ---
 
 ## ADR-007: Rate Limiting Scope & Multi-Instance Migration Strategy
@@ -72,3 +70,20 @@
   - Exclude `GET /api/health` from the rate limiter to prevent false positives from container health probes or heartbeat monitors.
   - Document the scaling limitation: when horizontally scaling backend instances, migrate the storage layer to Redis using `rate-limit-redis`.
 - **Consequences:** Zero infrastructure overhead for single-instance deployments; clear, non-disruptive migration path for distributed production scale.
+
+---
+
+## ADR-008: Approved-reference landing cinematic playback — 2026-11-20
+- **Status:** Implemented following explicit user technical approval in chat.
+- **Scope:** User explicitly authorized this landing reconstruction; platform and root configurations remain untouched.
+- **Decision:** Use one lossless atlas of the exact approved twelve GIF frames with a cancellable visible-time canvas clock for the prototype. Use browser-native HTML video with media time/events when a production master is configured. Share state, entry, skip, mute, reveal, watchdog and cleanup paths. No new production dependencies or rendering frameworks.
+- **Tests:** Extend the existing node:test/TypeScript VM test approach to reducers and actual component lifecycle. No new test dependency required; existing TypeScript transpilation remains in the harness.
+- **Consequence:** Faithful reference integration is complete, but sparse source motion cannot meet continuous cinematic production acceptance. A new master is an explicit external dependency. A browser media adapter swap does not require orchestration changes.
+
+---
+
+## ADR-009: Offline neural interpolation for the user-requested motion correction
+- **Status:** Implemented following the user's explicit smoothness/intensity correction.
+- **Decision:** Generate reference-preserving intermediate motion offline using official RIFE v4.6 inference with temporal averaging; encode a small browser-native H.264 file through installed OpenCV. Use a distinct referenceVideo manifest field so interpolated reference media is never confused with a production master.
+- **Alternatives:** Conventional DIS/DeepFlow output was rejected for hand artifacts; the tested portable CPU path was rejected for corrupted output. Local GPU inference produced the selected reviewable derivative.
+- **Consequences:** No neural browser dependency, unchanged source/key-pose timing, stronger reference color and smoother presentation. The derivative remains limited by source detail and inferred anatomy; it does not supply a new 3D rig or production-resolution master.

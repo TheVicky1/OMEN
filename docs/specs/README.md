@@ -21,3 +21,6 @@ Standard specification templates are maintained in:
 - [tasks.md](file:///c:/Users/Vicky%20Patel/Desktop/1st%20Year/OMEN/docs/specs/templates/tasks.md)
 - [test-plan.md](file:///c:/Users/Vicky%20Patel/Desktop/1st%20Year/OMEN/docs/specs/templates/test-plan.md)
 
+
+## Landing opening reconstruction
+- `05-signature-cinematic-opening`: Approved; reference prototype implemented. Exact GIF audit, faithful playback, hero/nav reveal and external production video dependency.
