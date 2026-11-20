@@ -88,7 +88,7 @@ export function BurningSkullCursor() {
           ["--ly" as string]: "40vh",
           ["--lr" as string]: "250px",
           background:
-            "radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(2,2,4,0) 0%, rgba(2,2,4,0.16) 35%, rgba(2,2,4,0.55) 65%, rgba(2,2,4,0.78) 100%)",
+            "radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(2,2,4,0) 0%, rgba(2,2,4,0.08) 35%, rgba(2,2,4,0.3) 65%, rgba(2,2,4,0.5) 100%)",
         }}
       />
       {/* ── Fiery Ambient Light Emitter (Illuminates Nearby Elements) ── */}

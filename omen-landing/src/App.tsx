@@ -72,7 +72,7 @@ export default function App() {
             className="vignette pointer-events-none fixed inset-0 z-[43]"
             style={{
               background:
-                "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.75) 100%)",
+                "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.45) 100%)",
             }}
           />
           <Navbar />

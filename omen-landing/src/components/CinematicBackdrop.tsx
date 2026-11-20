@@ -101,7 +101,7 @@ export function CinematicBackdrop() {
             key={scene.id}
             className="absolute inset-0 h-full w-full"
             style={{
-              opacity: isActive ? (isJumpscare ? 0.88 : 0.72) : 0,
+              opacity: isActive ? 1 : 0,
               transform: `translate3d(0, ${verticalOffset}px, 0) scale(${
                 isActive ? (isJumpscare ? 1.06 : 1.03) : 1.0
               })`,
@@ -112,8 +112,8 @@ export function CinematicBackdrop() {
             <img
               src={scene.src}
               alt={scene.alt}
-              className={`h-full w-full object-cover object-center filter contrast-125 ${
-                isJumpscare ? "brightness-105 saturate-95" : "brightness-95 saturate-85"
+              className={`h-full w-full object-cover object-center filter contrast-110 ${
+                isJumpscare ? "brightness-110 saturate-100" : "brightness-110 saturate-100"
               }`}
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
@@ -129,8 +129,8 @@ export function CinematicBackdrop() {
         style={{
           background:
             activeIdx === 5
-              ? "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.22) 0%, rgba(3, 4, 7, 0.65) 60%, #030407 100%)"
-              : "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.38) 0%, rgba(3, 4, 7, 0.76) 60%, #030407 100%)",
+              ? "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0) 0%, rgba(3, 4, 7, 0.28) 65%, rgba(3, 4, 7, 0.7) 100%)"
+              : "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.05) 0%, rgba(3, 4, 7, 0.32) 65%, rgba(3, 4, 7, 0.72) 100%)",
           transition: "background 1s ease",
         }}
       />
