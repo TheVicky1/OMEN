@@ -4,6 +4,7 @@ import { Eye, Ghost, Hand, MessageSquare, Mic, MonitorUp, PhoneOff, RotateCcw, R
 import { SectionHead } from "./Reveal";
 import { Face } from "./Face";
 import { ShadowFigure } from "./ShadowFigure";
+import { RealisticCobwebs } from "./RealisticCobwebs";
 import { playCue } from "../hooks/audio";
 import { jumpscaresAllowed } from "../hooks/fx";
 
@@ -193,14 +194,58 @@ export function Simulator() {
   ];
 
   return (
-    <section id="experience" className="relative scroll-mt-24 py-28 md:py-40">
+    <section id="simulator" className="relative scroll-mt-24 py-28 md:py-40">
+      <RealisticCobwebs position="top-right" opacity={0.6} />
+      <RealisticCobwebs position="bottom-left" opacity={0.5} />
+
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/3 h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(211,18,47,0.18),transparent_65%)]" />
+
       <div className="container-x relative">
+        <div className="mb-8 flex items-center justify-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-blood-glow">
+            CHAPTER II // THE WHISPERING CORRIDOR
+          </span>
+        </div>
+
         <SectionHead
-          eyebrow="Interactive demo"
-          title={<>Be the <span className="chroma italic text-blood-glow">director.</span></>}
-          sub="A simulation of the OMEN meeting room. Haunt Harshita from the director's console. Turn the sound on. Press Esc at any time to purge everything."
+          eyebrow="Interactive Possession Simulator"
+          title={<>The Witch in the <span className="chroma italic text-blood-glow">Wardrobe.</span></>}
+          sub="As you walk through the long hallway, an ancient wardrobe looms in the dark. Test the Director console to control the haunting. Turn sound on. Press Esc at any time to purge."
         />
+
+        {/* The Wardrobe Witch Showcase Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1 }}
+          className="mx-auto mb-8 max-w-4xl overflow-hidden rounded-2xl border border-blood-glow/30 bg-black/80 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
+        >
+          <div className="grid items-center gap-6 md:grid-cols-[220px_1fr]">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-white/10">
+              <img
+                src="/palace/witch-wardrobe.jpg"
+                alt="The Wardrobe Witch"
+                className="h-full w-full object-cover filter contrast-125 brightness-90 hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+              <span className="absolute bottom-2 left-2 font-mono text-[10px] uppercase tracking-wider text-blood-glow">
+                PERCHED // WARDROBE
+              </span>
+            </div>
+            <div className="space-y-3 text-left">
+              <div className="font-mono text-xs uppercase tracking-[0.2em] text-bone-mute">
+                Entity Manifestation · Case 404
+              </div>
+              <h3 className="font-serif text-2xl text-bone">
+                "She waits atop the heavy oak, watching the meeting unfold."
+              </h3>
+              <p className="font-sans text-sm text-bone-dim leading-relaxed">
+                In OMEN, the director triggers environmental disruptions: sound desyncs, flickering feeds, and shadowy figures crossing the camera. Use the private console below to test each live paranormal effect.
+              </p>
+            </div>
+          </div>
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 60, rotateX: 8 }}

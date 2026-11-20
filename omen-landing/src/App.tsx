@@ -16,6 +16,7 @@ import { FinalCTA, Footer } from "./components/FinalCTA";
 import { Gate, type EntryMode } from "./components/Gate";
 import { Flashlight } from "./components/Flashlight";
 import { Hud } from "./components/Hud";
+import { PalaceHUD } from "./components/PalaceHUD";
 import { Lurker } from "./components/Lurker";
 import { BloodDrip } from "./components/BloodDrip";
 import { DramaticSkullFreeze } from "./components/DramaticSkullFreeze";
@@ -58,6 +59,7 @@ export default function App() {
           {mode === "full" && <Lurker />}
           {mode === "full" && <DramaticSkullFreeze />}
           <Hud />
+          <PalaceHUD />
           <div
             aria-hidden
             className="vignette pointer-events-none fixed inset-0 z-[44]"

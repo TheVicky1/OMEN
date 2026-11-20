@@ -5,12 +5,11 @@ import { Logo } from "./Logo";
 import { isAmbienceOn, setAmbience } from "../hooks/audio";
 
 const links = [
-  { href: "#experience", label: "Experience" },
-  { href: "#incidents", label: "Archive" },
-  { href: "#scanner", label: "Scan" },
-  { href: "#stages", label: "Possession" },
-  { href: "#encounters", label: "Encounters" },
-  { href: "#safety", label: "Safety" },
+  { href: "#simulator", label: "Corridor" },
+  { href: "#archive", label: "Portraits" },
+  { href: "#encounters", label: "Nursery" },
+  { href: "#terminal", label: "Crypt" },
+  { href: "#safety", label: "Wards" },
   { href: "#faq", label: "FAQ" },
 ];
 
