@@ -38,3 +38,4 @@ export function ScreenShareStage({ screenTrack, cameraTracks }: ScreenShareStage
     </div>
   );
 }
+

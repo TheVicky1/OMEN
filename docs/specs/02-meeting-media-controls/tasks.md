@@ -4,8 +4,8 @@
 
 | Task ID | Description | Target Component | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-01` | Install frontend LiveKit SDK & UI icon dependencies | `platform/frontend` | None | [x] Completed |
-| `TASK-02` | Implement lightweight URL routing & UUID v4 validator (`useRoomRouter`, `uuid.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
+| `TASK-01` | Install frontend LiveKit SDK & UI icon dependencies (validated against dependency tree) | `platform/frontend` | None | [x] Completed |
+| `TASK-02` | Implement lightweight URL routing & UUID v4 validator (`useRoomRouter`, `uuid.ts`) | `platform/frontend` | None | [x] Completed |
 | `TASK-03` | Implement Home View & Meeting Router (`HomeView.tsx`, `MeetingRouter.tsx`) | `platform/frontend` | `TASK-02` | [x] Completed |
 | `TASK-04` | Enhance backend token response with `wsUrl` single source of truth | `platform/backend` | None | [x] Completed |
 | `TASK-05` | Implement local preview & audio level meter hook (`useLocalPreview.ts`) | `platform/frontend` | `TASK-01` | [x] Completed |
@@ -25,37 +25,38 @@
 ## Detailed Task Breakdown
 
 ### `TASK-01`: Install Frontend LiveKit SDK & UI Icon Dependencies
-- **Description:** Install official `@livekit/components-react`, `livekit-client`, and `lucide-react` into `platform/frontend`.
+- **Description:** Install official `@livekit/components-react`, `livekit-client`, and `lucide-react` into `platform/frontend`. Validate dependency tree resolution and compatibility without blind version pinning (version floors: `lucide-react >= 0.468.0`, LiveKit v2.x). Verify actual SDK export signatures during implementation.
 - **Target Files:**
   - `platform/frontend/package.json`
 - **Dependencies:** None
 - **Acceptance Criteria:**
-  - [ ] `@livekit/components-react` (v2.x), `livekit-client` (v2.x), and `lucide-react` (v0.468+) listed in `dependencies`.
-  - [ ] Workspace clean install succeeds without dependency conflicts.
+  - [x] `@livekit/components-react` (v2.x), `livekit-client` (v2.x), and `lucide-react` (v0.468+) listed in `dependencies`.
+  - [x] Workspace clean install succeeds without dependency conflicts or peer-resolution failures.
+  - [x] SDK API surface verified against TypeScript strict types.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform
   ```
-- **Status:** [ ] Pending
+- **Status:** [x] Completed
 
 ---
 
 ### `TASK-02`: Implement URL Routing & UUID v4 Validator (`useRoomRouter`, `uuid.ts`)
-- **Description:** Create custom routing hook observing `window.location.pathname`. Validates `/room/:meetingId` against strict UUID v4 format. Provides navigation helpers (`joinRoom`, `leaveRoom`) using HTML5 History API.
+- **Description:** Create custom routing hook observing `window.location.pathname`. Validates `/room/:meetingId` against strict UUID v4 format. Provides navigation helpers (`joinRoom`, `leaveRoom`) using HTML5 History API. Completely decoupled from WebRTC / LiveKit dependencies.
 - **Target Files:**
   - `platform/frontend/src/hooks/useRoomRouter.ts`
   - `platform/frontend/src/utils/uuid.ts`
-- **Dependencies:** `TASK-01`
+- **Dependencies:** None (decoupled from LiveKit SDK)
 - **Acceptance Criteria:**
-  - [ ] Extracts `meetingId` from `/room/<uuid>` or `/<uuid>`.
-  - [ ] Validates UUID v4 format; rejects invalid strings (e.g. `test-room`, SQL characters).
-  - [ ] `navigateToRoom(id)` updates URL without full page reload.
-  - [ ] `navigateToHome()` resets route to `/`.
+  - [x] Extracts `meetingId` from `/room/<uuid>` or `/<uuid>`.
+  - [x] Validates UUID v4 format; rejects invalid strings (e.g. `test-room`, SQL characters).
+  - [x] `navigateToRoom(id)` updates URL without full page reload.
+  - [x] `navigateToHome()` resets route to `/`.
 - **Verification Command:**
   ```bash
   npm run test --prefix platform/frontend
   ```
-- **Status:** [ ] Pending
+- **Status:** [x] Completed
 
 ---
 

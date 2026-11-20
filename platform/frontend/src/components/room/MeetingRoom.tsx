@@ -3,7 +3,7 @@ import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
 import type { Room } from 'livekit-client';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { requestMeetingToken } from '../../services/api.js';
-import { mediaCleanupCoordinator } from '../../services/mediaCleanup.js';
+import { createMediaCleanupCoordinator } from '../../services/mediaCleanup.js';
 import type { JoinMeetingConfig } from '../lobby/LobbyView.js';
 import { VideoGrid } from './VideoGrid.js';
 import { MeetingControls } from './MeetingControls.js';
@@ -22,6 +22,8 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   const [isLoadingToken, setIsLoadingToken] = useState<boolean>(true);
 
   const roomRef = useRef<Room | null>(null);
+  // Session-scoped cleanup coordinator to prevent cross-meeting state leakage
+  const cleanupCoordinatorRef = useRef(createMediaCleanupCoordinator());
 
   // Fetch LiveKit Token & wsUrl from Backend Single Source of Truth
   const acquireToken = useCallback(async () => {
@@ -41,31 +43,35 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   }, [meetingId, config.participantName]);
 
   useEffect(() => {
-    mediaCleanupCoordinator.reset();
+    cleanupCoordinatorRef.current.reset();
     acquireToken();
   }, [acquireToken]);
 
-  // Centralized Exit Handler
-  const handleLeave = useCallback(() => {
-    mediaCleanupCoordinator.disconnectAndCleanup({
+  // Centralized Exit Handler: coordinates async teardown before routing away
+  const handleLeave = useCallback(async () => {
+    await cleanupCoordinatorRef.current.disconnectAndCleanup({
       room: roomRef.current,
     });
     onLeave();
   }, [onLeave]);
 
-  // Handle window unload (closing tab or refreshing)
+  // Handle window unload and unmount
   useEffect(() => {
+    // 1. Synchronous emergency stop on browser unload
     const handleBeforeUnload = () => {
-      mediaCleanupCoordinator.disconnectAndCleanup({
+      cleanupCoordinatorRef.current.emergencySyncCleanup({
         room: roomRef.current,
       });
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', handleBeforeUnload);
 
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      mediaCleanupCoordinator.disconnectAndCleanup({
+      window.removeEventListener('pagehide', handleBeforeUnload);
+      // 2. Normal React lifecycle unmount cleanup
+      cleanupCoordinatorRef.current.disconnectAndCleanup({
         room: roomRef.current,
       });
     };
@@ -113,7 +119,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
           </button>
           <button
             type="button"
-            onClick={onLeave}
+            onClick={handleLeave}
             className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-medium transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />

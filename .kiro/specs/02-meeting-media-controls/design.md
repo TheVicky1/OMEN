@@ -97,7 +97,9 @@ export async function createMeetingToken(...): Promise<TokenResult> {
 
 ## 4. Centralized, Idempotent Media Cleanup (`mediaCleanup.ts`)
 
-A conferencing client handles 7 distinct resources that must be cleaned up properly. We define a single, centralized cleanup coordinator with an idempotency lock:
+A conferencing client handles 7 distinct resources that must be cleaned up properly. Rather than relying on a fragile global singleton, we provide a session-scoped factory (`createMediaCleanupCoordinator()`) and clearly distinguish between:
+1. **Full Asynchronous Lifecycle Cleanup (`disconnectAndCleanup`)**: Coordinated during normal React component unmount or explicit user leave. Awaits all `unpublishTrack()` Promises and `audioContext.close()` to ensure clean WebRTC state transitions without leaked server publications.
+2. **Emergency Synchronous Hardware Release (`emergencySyncCleanup`)**: Executed immediately on `window.beforeunload` and `pagehide`. Browsers do not await asynchronous Promises during page unloads; therefore, this method synchronously halts all underlying `MediaStreamTrack` hardware feeds (`track.stop()`), guaranteeing that camera and microphone indicator lights extinguish immediately even if the user closes the tab abruptly.
 
 ```typescript
 export interface CleanupResources {
@@ -111,7 +113,11 @@ export interface CleanupResources {
 export class MediaCleanupCoordinator {
   private isDisposed = false;
 
-  public disconnectAndCleanup(resources: CleanupResources): void {
+  /**
+   * Complete asynchronous lifecycle teardown.
+   * Awaits track unpublishing and Web Audio termination.
+   */
+  public async disconnectAndCleanup(resources: CleanupResources): Promise<void> {
     if (this.isDisposed) return;
     this.isDisposed = true;
 
@@ -128,29 +134,59 @@ export class MediaCleanupCoordinator {
         resources.analyserNode.disconnect();
       }
       if (resources.audioContext && resources.audioContext.state !== 'closed') {
-        resources.audioContext.close().catch(() => {});
+        await resources.audioContext.close().catch(() => {});
       }
 
       // 3. LiveKit Published Tracks & Room Connection
       if (resources.room) {
-        // Unpublish and stop camera, mic, and screen-sharing tracks
+        const unpublishPromises: Promise<void>[] = [];
         resources.room.localParticipant.trackPublications.forEach((publication) => {
           if (publication.track) {
             publication.track.stop();
-            resources.room?.localParticipant.unpublishTrack(publication.track);
+            unpublishPromises.push(
+              resources.room!.localParticipant.unpublishTrack(publication.track).catch(() => {})
+            );
           }
         });
 
-        // 4. Disconnect WebRTC session
+        // Await all unpublish operations before disconnecting
+        await Promise.allSettled(unpublishPromises);
+
+        // 4. Disconnect WebRTC room session
         resources.room.disconnect();
       }
 
       // 5. Registered Window/Event Listeners
       if (resources.listeners) {
-        resources.listeners.forEach((unregister) => unregister());
+        resources.listeners.forEach((unregister) => {
+          try {
+            unregister();
+          } catch {}
+        });
       }
     } catch (err) {
       console.warn('[OMEN:Cleanup] Non-fatal error during cleanup:', err);
+    }
+  }
+
+  /**
+   * Emergency synchronous track release for beforeunload/pagehide.
+   * Guarantees camera/mic hardware LEDs turn off immediately without awaiting async promises.
+   */
+  public emergencySyncCleanup(resources: CleanupResources): void {
+    if (this.isDisposed) return;
+
+    if (resources.previewStream) {
+      resources.previewStream.getTracks().forEach((t) => t.stop());
+    }
+
+    if (resources.room) {
+      resources.room.localParticipant.trackPublications.forEach((pub) => {
+        if (pub.track) {
+          pub.track.stop();
+        }
+      });
+      resources.room.disconnect();
     }
   }
 
@@ -158,16 +194,34 @@ export class MediaCleanupCoordinator {
     this.isDisposed = false;
   }
 }
+
+export function createMediaCleanupCoordinator(): MediaCleanupCoordinator {
+  return new MediaCleanupCoordinator();
+}
 ```
 
 ### Idempotency Guarantee:
-Calling `disconnectAndCleanup()` consecutively (e.g. user clicks "Leave Meeting", React component unmounts, and `window.beforeunload` triggers) is completely safe. The `isDisposed` guard executes the tear-down once and ignores redundant invocations.
+Calling `disconnectAndCleanup()` or `emergencySyncCleanup()` consecutively (e.g. user clicks "Leave Meeting", React component unmounts, and `window.beforeunload` triggers) is completely safe. The `isDisposed` guard executes the tear-down once and ignores redundant invocations.
 
 ---
 
 ## 5. Screen-Sharing Cancellation & State Machine
 
-### Implementation Guard:
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Starting: User clicks "Share Screen"
+    Starting --> Sharing: getDisplayMedia success & track published
+    Starting --> Idle: User cancels browser picker (NotAllowedError)
+    
+    Sharing --> Stopping: User clicks "Stop Sharing" in OMEN
+    Sharing --> Stopping: User clicks browser native "Stop sharing"
+    Sharing --> Stopping: Presenter disconnects or leaves call
+    
+    Stopping --> Idle: Track stopped & unpublished (guard prevents recursion)
+```
+
+### Implementation Guard & Audio Fallback:
 ```typescript
 export function useScreenShareHandler(localParticipant?: LocalParticipant) {
   const [isSharing, setIsSharing] = useState(false);
@@ -187,28 +241,41 @@ export function useScreenShareHandler(localParticipant?: LocalParticipant) {
     }
   }, [localParticipant, isSharing]);
 
+  const handleNativeTrackEnded = useCallback(() => {
+    // Unblock any in-progress transition so native browser cancellation is not dropped
+    isTransitioning.current = false;
+    stopScreenShare();
+  }, [stopScreenShare]);
+
   const startScreenShare = useCallback(async () => {
     if (!localParticipant || isTransitioning.current || isSharing) return;
     isTransitioning.current = true;
 
     try {
-      const publication = await localParticipant.setScreenShareEnabled(true, { audio: true });
+      // Graceful system audio fallback: try with audio, fallback to video-only if unsupported/denied
+      let publication;
+      try {
+        publication = await localParticipant.setScreenShareEnabled(true, { audio: true });
+      } catch (audioErr) {
+        console.warn('[OMEN:ScreenShare] Screen audio capture unavailable, falling back to video-only:', audioErr);
+        publication = await localParticipant.setScreenShareEnabled(true, { audio: false });
+      }
+
       if (publication && publication.track) {
-        publication.track.mediaStreamTrack.onended = () => {
-          stopScreenShare();
-        };
+        // Intercept native browser "Stop sharing" button
+        publication.track.mediaStreamTrack.onended = handleNativeTrackEnded;
         setIsSharing(true);
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'NotAllowedError') {
-        // Normal user cancellation in window picker
+        // User cancelled picker -> ignore without error
       } else {
         console.error('[OMEN:ScreenShare] Failed to start screen share:', err);
       }
     } finally {
       isTransitioning.current = false;
     }
-  }, [localParticipant, isSharing, stopScreenShare]);
+  }, [localParticipant, isSharing, handleNativeTrackEnded]);
 
   return { isSharing, startScreenShare, stopScreenShare };
 }
@@ -235,6 +302,12 @@ export function useAudioOutputSupport(): boolean {
 ```
 If `supported === false`, the speaker selection dropdown in `DeviceSelector.tsx` and `DeviceSettingsModal.tsx` is rendered in a disabled state with a clear tooltip: `"Speaker selection not supported by your browser (system default active)"`.
 
+### Permission & Hardware Fallback Matrix:
+- **`Camera Denied`**: Sets `initialVideo: false`. Allows user to enter meeting with mic active.
+- **`Microphone Denied`**: Sets `initialAudio: false`. Allows user to enter meeting with camera active.
+- **`Both Denied`**: Sets both to `false`. Allows user to enter meeting as a viewer/listener.
+- **`No Devices Found`**: Automatically disables toggles and enables "Join as Viewer" button.
+
 ---
 
 ## 7. Performance Targets vs Guaranteed Requirements
@@ -246,4 +319,26 @@ If `supported === false`, the speaker selection dropdown in `DeviceSelector.tsx`
 | **WebRTC Latency** | Target $< 250$ms round-trip | Measured under standard broadband ($\le 50$ms jitter, $\le 1\%$ packet loss). Mobile cellular may experience higher variance. |
 | **Audio Quality** | Opus full-band stereo (up to 48kHz) | Automatic Echo Cancellation (AEC) and Noise Suppression enabled via browser constraints. |
 | **Screen Share Quality** | 1080p at 15 FPS (Content-adapted) | Text and high-detail windows prioritized over high frame rate. |
+
+---
+
+## 8. Layout Engine Geometry & Dynamic Math
+
+- **$N = 1$**: Single centered tile (100% height, max-w-4xl, aspect-video).
+- **$N = 2$**: 2 columns side-by-side on desktop (`grid-cols-2`); 2 rows stacked on mobile (`grid-rows-2`).
+- **$N \in [3, 4]$**: Balanced 2x2 grid (`grid-cols-2 grid-rows-2`).
+- **$N \in [5, 6]$**: 3x2 grid (`grid-cols-3 grid-rows-2`).
+- **$N \in [7, 12]$**: 4x3 auto-fit grid (`grid-cols-4 grid-rows-3`).
+- **Screen Share Stage Mode**:
+  - Main Stage: $\ge 75\%$ viewport, `object-contain` for presentation legibility.
+  - Participant Strip: Scrollable horizontal filmstrip along the bottom or vertical sidebar along the right.
+
+---
+
+## 9. Session Storage & Display Name Privacy
+
+To balance UX convenience (retaining guest display name across lobby re-entries) with privacy in shared browser environments:
+- **Storage Scope**: `sessionStorage.getItem('omen_display_name')` is strictly tab- and session-scoped. It is automatically discarded when the browser tab is closed.
+- **Explicit Erasure**: The Lobby view provides a one-click "Clear" button adjacent to the input field, allowing users to wipe cached identity immediately.
+- **No Long-Term Tracking**: No identifying information is written to `localStorage`, persistent cookies, or indexedDB.
 

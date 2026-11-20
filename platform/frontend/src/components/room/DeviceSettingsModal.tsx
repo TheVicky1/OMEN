@@ -165,3 +165,4 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
     </div>
   );
 }
+

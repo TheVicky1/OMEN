@@ -131,3 +131,4 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
     </div>
   );
 }
+

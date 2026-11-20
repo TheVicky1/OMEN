@@ -144,9 +144,23 @@ export function LobbyView({ meetingId, onJoinMeeting, onBackToHome }: LobbyViewP
           {/* Form */}
           <form onSubmit={handleJoinSubmit} className="space-y-4">
             <div>
-              <label htmlFor="display-name-input" className="block text-xs font-mono text-neutral-400 mb-1.5">
-                Your Display Name
-              </label>
+              <div className="flex justify-between items-center mb-1.5">
+                <label htmlFor="display-name-input" className="block text-xs font-mono text-neutral-400">
+                  Your Display Name
+                </label>
+                {displayName && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDisplayName('');
+                      sessionStorage.removeItem('omen_display_name');
+                    }}
+                    className="text-[11px] font-mono text-neutral-500 hover:text-neutral-300 transition-colors cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
               <div className="flex items-center space-x-2 bg-[#14141e] border border-[#2a2a3e] focus-within:border-[#e50914] rounded-xl px-3 py-2.5">
                 <User className="w-4 h-4 text-neutral-500 shrink-0" />
                 <input
@@ -206,3 +220,4 @@ export function LobbyView({ meetingId, onJoinMeeting, onBackToHome }: LobbyViewP
     </div>
   );
 }
+

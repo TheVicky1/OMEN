@@ -4,7 +4,7 @@ import type { LocalParticipant } from 'livekit-client';
 export interface ScreenShareHandlerResult {
   isSharing: boolean;
   isTransitioning: boolean;
-  startScreenShare: () => Promise<void>;
+  startScreenShare: (captureAudio?: boolean) => Promise<void>;
   stopScreenShare: () => Promise<void>;
 }
 
@@ -14,7 +14,7 @@ export function useScreenShareHandler(localParticipant?: LocalParticipant | null
   const isTransitioningRef = useRef<boolean>(false);
 
   const stopScreenShare = useCallback(async () => {
-    if (!localParticipant || isTransitioningRef.current || !isSharing) {
+    if (!localParticipant || isTransitioningRef.current) {
       return;
     }
     isTransitioningRef.current = true;
@@ -29,28 +29,59 @@ export function useScreenShareHandler(localParticipant?: LocalParticipant | null
       isTransitioningRef.current = false;
       setIsTransitioning(false);
     }
-  }, [localParticipant, isSharing]);
+  }, [localParticipant]);
 
-  const startScreenShare = useCallback(async () => {
+  // Dedicated uninhibited teardown for native browser "Stop sharing" event
+  const handleNativeTrackEnded = useCallback(async () => {
+    // Reset any transition lock so native onended is never blocked
+    isTransitioningRef.current = false;
+    setIsTransitioning(false);
+    setIsSharing(false);
+
+    if (localParticipant) {
+      try {
+        await localParticipant.setScreenShareEnabled(false);
+      } catch (err) {
+        console.warn('[OMEN:ScreenShare] Error in native onended cleanup:', err);
+      }
+    }
+  }, [localParticipant]);
+
+  const startScreenShare = useCallback(async (captureAudio: boolean = true) => {
     if (!localParticipant || isTransitioningRef.current || isSharing) {
       return;
     }
     isTransitioningRef.current = true;
     setIsTransitioning(true);
 
+    let publication;
+
     try {
-      const publication = await localParticipant.setScreenShareEnabled(true, { audio: true });
+      // 1. Attempt screen sharing with audio if requested
+      try {
+        publication = await localParticipant.setScreenShareEnabled(true, { audio: captureAudio });
+      } catch (audioErr) {
+        // 2. If capture failed and audio was requested, gracefully retry without audio capture
+        // (handles browsers/OS without system audio support like macOS window share)
+        if (captureAudio) {
+          console.warn('[OMEN:ScreenShare] Audio capture unsupported on this source; retrying video-only:', audioErr);
+          publication = await localParticipant.setScreenShareEnabled(true, { audio: false });
+        } else {
+          throw audioErr;
+        }
+      }
+
       if (publication && publication.track) {
-        // Intercept native browser "Stop sharing" floating bar
+        // Wire native browser floating bar cancellation without deadlock
         publication.track.mediaStreamTrack.onended = () => {
-          stopScreenShare();
+          handleNativeTrackEnded();
         };
         setIsSharing(true);
       }
     } catch (err: unknown) {
-      // User cancelled browser window picker -> ignore without error
+      // User cancelled browser window picker -> normal cancellation, not a failure
       if (err instanceof Error && err.name === 'NotAllowedError') {
-        // Normal cancellation
+        // Normal user cancellation
       } else {
         console.error('[OMEN:ScreenShare] Failed to start screen share:', err);
       }
@@ -58,7 +89,7 @@ export function useScreenShareHandler(localParticipant?: LocalParticipant | null
       isTransitioningRef.current = false;
       setIsTransitioning(false);
     }
-  }, [localParticipant, isSharing, stopScreenShare]);
+  }, [localParticipant, isSharing, handleNativeTrackEnded]);
 
   return {
     isSharing,

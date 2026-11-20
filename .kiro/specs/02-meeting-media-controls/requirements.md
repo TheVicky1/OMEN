@@ -130,3 +130,11 @@ Milestone 2 addresses this by implementing the complete Layer 1 conferencing eng
 - [ ] Multiple calls to `disconnectAndCleanup()` execute safely without exceptions.
 - [ ] Closing tab or refreshing terminates room session cleanly without ghost participants.
 
+---
+
+## 7. Dependencies & Priority
+
+- **Priority:** CRITICAL (Core Layer 1 Engine)
+- **Dependencies:** 
+  - Milestone 1 Platform Foundation & LiveKit Token Service (`01-platform-foundation`).
+  - Active LiveKit Cloud credentials configured in backend `.env` (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).

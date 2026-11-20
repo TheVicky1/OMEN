@@ -22,3 +22,4 @@ export function useAudioOutputSupport(): boolean {
 
   return isSupported;
 }
+

@@ -63,3 +63,4 @@ export function ParticipantTile({ trackRef }: ParticipantTileProps) {
     </div>
   );
 }
+
