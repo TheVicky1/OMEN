@@ -48,3 +48,15 @@
 - **Ephemeral Rooms:** Rooms instantiate on participant arrival and tear down upon departure.
 - **Environment Isolation:** LiveKit API secrets exist solely on the server side.
 
+
+
+## Production Deployment & Scaling Architecture
+
+### 1. API Routing in Production vs. Development
+- **Development:** Vite's development server proxy routes `/api` directly to `http://localhost:3001`, enabling developers to write relative `fetch('/api/...')` calls with zero CORS friction.
+- **Production (Unified Domain / Reverse Proxy):** If frontend static assets and the backend API are fronted by NGINX, Cloudflare, or a unified platform (e.g. Docker container serving client assets with an Express fallback), all API requests remain relative (`/api/...`) with zero CORS overhead.
+- **Production (Split Domains):** If the frontend (e.g., Vercel) and backend (e.g., Render/Railway) reside on distinct origins, `VITE_API_URL` is set to the backend domain (`https://api.omen.video`). Express CORS middleware dynamically validates the incoming `Origin` against `FRONTEND_URL`, rejecting or omitting CORS reflection for unauthorized origins.
+
+### 2. Rate Limiting Scaling Strategy
+- **Current Architecture (Single-Instance):** `express-rate-limit` utilizes an in-memory sliding window limiter (5 requests per minute per IP on `POST /api/token`). This incurs zero latency and requires no third-party infrastructure.
+- **Distributed Scaling Path:** In-memory rate limiting is node-local and not synchronized across horizontally scaled backend processes. When deploying multiple backend instances behind a round-robin load balancer, the limiter should be transitioned to a shared store via `rate-limit-redis` without altering the endpoint API contract.

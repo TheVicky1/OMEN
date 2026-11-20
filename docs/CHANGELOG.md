@@ -21,3 +21,15 @@ All notable changes, architectural decisions, and development milestones are doc
 ### Fixed — PR #7 effect lifecycle — 2026-11-20
 - Cancel nested WatchingEyes and DramaticSkullFreeze timers and pending gaze animation frames on teardown.
 - Initialize peripheral handprints on opposite sides. Added five deterministic regression tests; verified isolated PR TypeScript and production build.
+- **Milestone 1: Platform Foundation & Secure LiveKit Token Service**
+  - Scaffolded `platform/` workspace with standard npm workspaces coordinating `frontend` and `backend`.
+  - Initialized `platform/frontend` with React 19, Vite 6, Tailwind CSS 3.4, TypeScript strict mode, and a Vite dev proxy for `/api`.
+  - Implemented typed frontend API client with AbortSignal support and structured error mapping (`ApiError`).
+  - Initialized `platform/backend` with Node.js, Express, TypeScript strict mode, and Zod fail-fast environment validation.
+  - Implemented `GET /api/health` with dynamic package version derivation and zero infrastructure leakages.
+  - Implemented `POST /api/token` with strict UUID v4 meeting ID validation and 1–32 char display name bounds.
+  - Implemented participant identity generation using cryptographically secure `crypto.randomUUID()`.
+  - Implemented explicit LiveKit VideoGrant permissions (`roomJoin`, `canPublish`, `canSubscribe`, `canPublishData`, and explicit false for all admin flags) with 2-hour TTL.
+  - Implemented in-memory sliding window rate limiting (5 req/min per IP) on `/api/token`.
+  - Authored 21 automated Vitest unit and integration tests (100% offline pass rate, including genuine JWT claim decoding).
+  - Production builds verified cleanly for both packages.

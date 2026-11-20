@@ -1,0 +1,52 @@
+name: OMEN Platform CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'platform/**'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'platform/**'
+      - '.github/workflows/**'
+
+jobs:
+  platform-ci:
+    name: Platform CI (Typecheck, Test & Build)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: platform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: platform/package-lock.json
+
+      - name: Install dependencies (clean install with fallback)
+        run: npm ci || npm install
+
+      - name: TypeScript Static Analysis & Typecheck
+        run: npm run typecheck
+
+      - name: Run Test Suites (Unit & Integration)
+        run: npm run test
+        env:
+          NODE_ENV: test
+          PORT: 3001
+          FRONTEND_URL: http://localhost:5173
+          LIVEKIT_API_KEY: devkey
+          LIVEKIT_API_SECRET: secretsecretsecretsecretsecretsecret
+          LIVEKIT_URL: wss://omen-ci.livekit.cloud
+
+      - name: Production Build (Frontend & Backend)
+        run: npm run build

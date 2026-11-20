@@ -1,0 +1,21 @@
+# PR Auto-Labeler Configuration
+frontend:
+  - changed-files:
+      - any-glob-to-any-file: 'platform/frontend/**'
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file: 'platform/backend/**'
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: 'docs/**'
+      - any-glob-to-any-file: '*.md'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
+
+landing:
+  - changed-files:
+      - any-glob-to-any-file: 'omen-landing/**'

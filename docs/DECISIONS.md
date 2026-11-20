@@ -28,3 +28,47 @@
 - **Decision:** Restrict all conferencing platform engineering, backend token services, and tests to the `platform/` directory. `omen-landing/` remains protected and untouched.
 - **Consequences:** Prevents merge collisions, dependency conflicts, and accidental regressions.
 
+
+
+---
+
+## ADR-004: Strict UUID v4 Meeting Identifiers & crypto.randomUUID() Participant Identities
+- **Status:** Approved
+- **Context:** Predictable meeting identification and secure participant identification are essential to prevent room collision, URL routing bugs, and participant spoofing.
+- **Decision:**
+  - All meeting IDs are strictly validated as **UUID v4** format via Zod (`z.string().uuid()`).
+  - Participant identities are generated exclusively on the server using `crypto.randomUUID()`. Clients cannot supply or override their participant ID. Display names (1–32 characters) are attached to token metadata.
+- **Consequences:** Clean, standardized UUID routing across Milestone 1 token issuance and Milestone 2 URL handling; zero identity spoofing risks.
+
+---
+
+## ADR-005: Explicit VideoGrant Permissions & Database-less Room Lifecycle
+- **Status:** Approved
+- **Context:** LiveKit SDK permissions can default to open publishing if omitted. Furthermore, database-less architecture requires clarity on how rooms instantiate and persist.
+- **Decision:**
+  - Explicitly define all VideoGrant permissions on token creation (`roomJoin: true`, `room: meetingId`, `canPublish: true`, `canSubscribe: true`, `canPublishData: true`, and all admin flags set to `false`).
+  - No separate LiveKit room-creation administrative API calls. LiveKit automatically creates the room upon first participant join with a valid token.
+  - Token TTL is 2 hours; token expiration governs the initial connection attempt. Connected participants are not severed merely by token TTL expiry.
+- **Consequences:** Zero privilege escalation risks; minimal backend architecture with no database dependencies.
+
+---
+
+## ADR-006: Relative API Architecture with Vite Development Proxy
+- **Status:** Approved
+- **Context:** Hardcoding `http://localhost:3001` across frontend components creates deployment fragility and CORS friction.
+- **Decision:**
+  - Configure Vite's development server proxy to forward `/api` requests to `http://localhost:3001`.
+  - Frontend services use clean relative paths (`/api/token`, `/api/health`).
+- **Consequences:** Frontend code is portable between local development and production reverse proxies.
+
+
+---
+
+## ADR-007: Rate Limiting Scope & Multi-Instance Migration Strategy
+- **Status:** Approved
+- **Context:** `POST /api/token` requires abuse prevention without introducing heavy database or cache infrastructure dependencies during the initial single-instance hackathon deployment.
+- **Decision:**
+  - Implement an in-memory sliding window rate limiter (5 requests/minute per IP) attached exclusively to the `/api/token` route.
+  - Exclude `GET /api/health` from the rate limiter to prevent false positives from container health probes or heartbeat monitors.
+  - Document the scaling limitation: when horizontally scaling backend instances, migrate the storage layer to Redis using `rate-limit-redis`.
+- **Consequences:** Zero infrastructure overhead for single-instance deployments; clear, non-disruptive migration path for distributed production scale.
