@@ -49,7 +49,7 @@ export function Navbar() {
         <ul className="hidden items-center gap-7 md:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="text-[13px] text-bone-dim transition hover:text-bone">
+              <a href={l.href} className="font-omen text-[11px] uppercase tracking-[0.16em] text-bone-dim transition hover:text-bone">
                 {l.label}
               </a>
             </li>

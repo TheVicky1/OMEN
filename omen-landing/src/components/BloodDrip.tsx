@@ -1,10 +1,16 @@
 import { motion } from "framer-motion";
 
+// Exactly 25% reduced frequency: 9 carefully spaced drips (reduced from 12)
 const drips = [
-  { x: 4, w: 5, h: 70, d: 0 }, { x: 11, w: 3, h: 38, d: 0.5 }, { x: 19, w: 6, h: 110, d: 0.2 },
-  { x: 27, w: 3, h: 52, d: 0.8 }, { x: 36, w: 4, h: 84, d: 0.35 }, { x: 44, w: 3, h: 30, d: 1 },
-  { x: 53, w: 6, h: 124, d: 0.1 }, { x: 61, w: 3, h: 46, d: 0.7 }, { x: 69, w: 5, h: 92, d: 0.45 },
-  { x: 78, w: 3, h: 60, d: 0.9 }, { x: 86, w: 6, h: 100, d: 0.25 }, { x: 94, w: 4, h: 44, d: 0.6 },
+  { x: 6, w: 5, h: 75, d: 0 },
+  { x: 16, w: 3, h: 45, d: 0.5 },
+  { x: 28, w: 6, h: 115, d: 0.2 },
+  { x: 39, w: 4, h: 80, d: 0.8 },
+  { x: 51, w: 6, h: 125, d: 0.1 },
+  { x: 63, w: 3, h: 50, d: 0.65 },
+  { x: 74, w: 5, h: 95, d: 0.35 },
+  { x: 85, w: 6, h: 105, d: 0.25 },
+  { x: 94, w: 4, h: 48, d: 0.6 },
 ];
 
 /** Blood running down from the section above; drips grow once when scrolled into view. */

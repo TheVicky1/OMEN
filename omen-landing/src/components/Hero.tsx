@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WatchingEyes } from "./WatchingEyes";
+import { OmenTypography } from "./OmenTypography";
 import { jumpscaresAllowed } from "../hooks/fx";
 import { playCue } from "../hooks/audio";
 
@@ -44,17 +45,26 @@ export function Hero() {
       />
       <div aria-hidden className="vignette pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.9) 100%)" }} />
 
-      <WatchingEyes idleMs={3000} className="absolute left-1/2 top-[22%] h-20 w-60 -translate-x-1/2 md:h-28 md:w-80" />
+      <WatchingEyes className="absolute left-1/2 top-[9%] h-16 w-56 -translate-x-1/2 opacity-80 md:top-[11%] md:h-20 md:w-72" />
 
       <div className="container-x relative z-10 text-center">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2, ease }}
-          className="mx-auto mb-9 inline-flex items-center gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-4"
+          className="mx-auto mb-7 inline-flex items-center gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-4"
         >
           <span className="rec-dot h-2 w-2 rounded-full bg-blood-glow" />
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone-dim">Kiroween 2026 · Something is watching</span>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, filter: "blur(6px)" }}
+          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+          transition={{ duration: 1.2, delay: 0.3, ease }}
+          className="mx-auto mb-6 flex justify-center"
+        >
+          <OmenTypography className="max-w-[280px] md:max-w-[360px]" />
         </motion.div>
 
         <div className="relative">
