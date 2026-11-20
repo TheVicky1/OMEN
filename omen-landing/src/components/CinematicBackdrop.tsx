@@ -35,23 +35,17 @@ const STORY_SCENES: StoryScene[] = [
   {
     id: "terminal",
     src: "/backgrounds/omen-bg-5-terminal.jpg",
-    alt: "Concrete surveillance bunker with multiple glowing monitors",
+    alt: "Corrupted CCTV surveillance chamber with demonic presence",
     targetSection: "terminal",
   },
   {
     id: "final",
     src: "/backgrounds/omen-bg-6-blackout.jpg",
-    alt: "Pitch black office with entity visible in the monitor reflection",
+    alt: "Pitch-black corridor with terrifying jumpscare entity lunging forward",
     targetSection: "join",
   },
 ];
 
-/**
- * High-Performance SpookBnB-inspired Storytelling Background:
- * - Physically scrolls up as the visitor scrolls through the narrative (parallax vertical motion).
- * - Smoothly crossfades between 6 refined cinematic horror environments.
- * - Deep chiaroscuro vignette ensures perfect text contrast and reading legibility.
- */
 export function CinematicBackdrop() {
   const [scrollFraction, setScrollFraction] = useState(0);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -88,8 +82,8 @@ export function CinematicBackdrop() {
 
     // Occasional breathing / sinister pulse of the entity's glowing eyes in darkness
     const eyeInterval = setInterval(() => {
-      setEyeGlow(0.15 + Math.random() * 0.55);
-    }, 4500);
+      setEyeGlow(0.18 + Math.random() * 0.58);
+    }, 4000);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -104,7 +98,7 @@ export function CinematicBackdrop() {
     >
       {/* ── Scrollable Parallax Container (Moves smoothly upwards as user scrolls) ── */}
       <div
-        className="absolute -top-[5vh] left-0 right-0 h-[115vh] w-full"
+        className="absolute -top-[6vh] left-0 right-0 h-[116vh] w-full"
         style={{
           transform: `translate3d(0, ${-scrollY * 0.12}px, 0)`,
           willChange: "transform",
@@ -112,28 +106,33 @@ export function CinematicBackdrop() {
       >
         {/* ── Sequential Storytelling Environments ── */}
         {STORY_SCENES.map((scene, i) => {
-          // Calculate relative position of this scene to the current scroll fraction
+          // Relative progress of this scene to the current scroll fraction
           const sceneProg = scrollFraction * (STORY_SCENES.length - 1) - i;
-          // Scene scrolls upwards by up to 140px as user scrolls through it
-          const verticalOffset = -sceneProg * 110;
+          // Scene scrolls upwards by up to 130px as user scrolls through it
+          const verticalOffset = -sceneProg * 120;
+          // Final jumpscare scene (i === 5) has high intensity (0.85 opacity) for dramatic jumpscare impact
+          const isJumpscare = i === 5;
+          const sceneOpacity = activeIdx === i ? (isJumpscare ? 0.85 : 0.72) : 0;
 
           return (
             <div
               key={scene.id}
               className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
               style={{
-                opacity: activeIdx === i ? 0.72 : 0,
+                opacity: sceneOpacity,
                 transform: `translate3d(0, ${verticalOffset}px, 0) scale(${
-                  activeIdx === i ? 1.03 : 1.0
+                  activeIdx === i ? (isJumpscare ? 1.05 : 1.03) : 1.0
                 })`,
-                transition: "opacity 1.2s ease-in-out, transform 0.2s ease-out",
+                transition: "opacity 1.1s ease-in-out, transform 0.25s ease-out",
                 willChange: "transform, opacity",
               }}
             >
               <img
                 src={scene.src}
                 alt={scene.alt}
-                className="h-full w-full object-cover object-center filter contrast-125 brightness-95 saturate-85"
+                className={`h-full w-full object-cover object-center filter contrast-125 ${
+                  isJumpscare ? "brightness-105 saturate-95" : "brightness-95 saturate-85"
+                }`}
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = "none";
                 }}
@@ -172,12 +171,15 @@ export function CinematicBackdrop() {
         </div>
       </div>
 
-      {/* ── Deep Chiaroscuro Atmospheric Vignette (Balanced for Storytelling & Contrast) ── */}
+      {/* ── Deep Chiaroscuro Atmospheric Vignette ── */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.42) 0%, rgba(3, 4, 7, 0.78) 60%, #030407 100%)",
+            activeIdx === 5
+              ? "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.28) 0%, rgba(3, 4, 7, 0.72) 60%, #030407 100%)"
+              : "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(4, 5, 8, 0.42) 0%, rgba(3, 4, 7, 0.78) 60%, #030407 100%)",
+          transition: "background 1s ease",
         }}
       />
 

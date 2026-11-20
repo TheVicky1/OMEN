@@ -14,7 +14,7 @@ import { Safety } from "./components/Safety";
 import { FAQ } from "./components/FAQ";
 import { FinalCTA, Footer } from "./components/FinalCTA";
 import { type EntryMode } from "./components/Gate";
-import { BurningSkullCursor } from "./components/BurningSkullCursor";
+import { Flashlight } from "./components/Flashlight";
 import { AmbientHorrorManager } from "./components/AmbientHorrorManager";
 import { fx } from "./hooks/fx";
 import { isAmbienceOn, setAmbience } from "./hooks/audio";
@@ -64,7 +64,7 @@ export default function App() {
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <CinematicBackdrop />
           <div aria-hidden className="ambient-bg-glow" />
-          {!intro && <BurningSkullCursor />}
+          {!intro && mode === "full" && <Flashlight />}
           <div
             aria-hidden
             className="vignette pointer-events-none fixed inset-0 z-[43]"
