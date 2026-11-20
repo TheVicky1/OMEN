@@ -1,23 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { reducedMotion } from "../hooks/fx";
+import { jumpscaresAllowed, reducedMotion } from "../hooks/fx";
+import { playCue } from "../hooks/audio";
 import type { EntryMode } from "./Gate";
 
-// ── Types ───────────────────────────────────────────────────────────────────
-
-interface StickyDrip {
-  x: number;
-  y: number;
-  vy: number;
-  headRadius: number;
-  tailLength: number;
-  maxTailLength: number;
-  stage: "pooling" | "stretching" | "sliding";
-  holdFrames: number;
-  alpha: number;
-  wobble: number;
-  wobbleSpeed: number;
-  trailPoints: { x: number; y: number; w: number }[];
-}
+type GlitchType = "screen-rip" | "vhs-dropout" | "spectral-flash" | null;
 
 interface LightningBolt {
   segments: { x1: number; y1: number; x2: number; y2: number; width: number }[];
@@ -25,10 +11,89 @@ interface LightningBolt {
   strikeX: number;
 }
 
+/**
+ * High-Performance Atmospheric & Sudden Glitch Engine:
+ * - ZERO continuous canvas loops when idle (0% CPU/GPU overhead during normal browsing).
+ * - Delivers visceral, heart-stopping SUDDEN GLITCHES (screen rip, VHS tracking dropout, spectral flash)
+ *   that strike unpredictably throughout the session for 140ms–240ms, then snap instantly back to buttery smooth 60–120 FPS.
+ * - Distant thunderstorm lightning bursts that animate on-demand only.
+ */
 export function RealisticHorrorEngine({ mode }: { mode: EntryMode | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [activeGlitch, setActiveGlitch] = useState<GlitchType>(null);
   const [lightningFlash, setLightningFlash] = useState(0);
 
+  // ── Sudden Glitch Spike System ──────────────────────────────────────────────
+  useEffect(() => {
+    if (reducedMotion() || mode === "calm") return;
+
+    let timer: number;
+
+    const triggerSuddenGlitch = () => {
+      if (!jumpscaresAllowed() || document.hidden) {
+        scheduleNext();
+        return;
+      }
+
+      const types: GlitchType[] = ["screen-rip", "vhs-dropout", "spectral-flash"];
+      const chosen = types[Math.floor(Math.random() * types.length)];
+
+      setActiveGlitch(chosen);
+      playCue("static");
+
+      // Visceral, instantaneous burst: snaps back to normal after 150ms-240ms
+      const duration = chosen === "spectral-flash" ? 90 : 180 + Math.random() * 60;
+      window.setTimeout(() => {
+        setActiveGlitch(null);
+        scheduleNext();
+      }, duration);
+    };
+
+    const scheduleNext = (initial = false) => {
+      // Fires unpredictably every 12s to 24s (or 8s on initial entry)
+      const delay = initial ? 7000 : 12000 + Math.random() * 14000;
+      timer = window.setTimeout(triggerSuddenGlitch, delay);
+    };
+
+    scheduleNext(true);
+
+    // Interactive Trigger: Fast scrolling has a rare chance to cause a sudden micro-desync
+    let lastScrollY = window.scrollY;
+    let lastScrollTime = performance.now();
+    let scrollGlitchCooldown = false;
+
+    const onScroll = () => {
+      if (scrollGlitchCooldown || !jumpscaresAllowed()) return;
+      const now = performance.now();
+      const deltaY = Math.abs(window.scrollY - lastScrollY);
+      const deltaTime = now - lastScrollTime;
+
+      if (deltaTime > 0) {
+        const velocity = deltaY / deltaTime; // px per ms
+        if (velocity > 2.8 && Math.random() < 0.22) {
+          scrollGlitchCooldown = true;
+          setActiveGlitch("screen-rip");
+          playCue("static");
+          window.setTimeout(() => setActiveGlitch(null), 140);
+          window.setTimeout(() => {
+            scrollGlitchCooldown = false;
+          }, 15000); // 15s cooldown on scroll glitches
+        }
+      }
+
+      lastScrollY = window.scrollY;
+      lastScrollTime = now;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [mode]);
+
+  // ── Atmospheric Lightning (On-Demand Rendering Only) ────────────────────────
   useEffect(() => {
     if (reducedMotion() || mode === "calm") return;
 
@@ -37,54 +102,16 @@ export function RealisticHorrorEngine({ mode }: { mode: EntryMode | null }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    let stormTimer: number;
     let animId: number;
-    let W = (canvas.width = window.innerWidth);
-    let H = (canvas.height = window.innerHeight);
 
-    const onResize = () => {
+    const resize = () => {
       if (!canvas) return;
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     };
-    window.addEventListener("resize", onResize, { passive: true });
-
-    // ── Realistic Liquid Blood Drip System (Controlled & Natural) ───────────
-    const drips: StickyDrip[] = [];
-
-    const createDrip = (atTop = true): StickyDrip => {
-      const startX = W * (0.04 + Math.random() * 0.92);
-      const isShortBead = Math.random() < 0.45;
-      const isStream = Math.random() < 0.22;
-      const maxLen = isShortBead
-        ? 28 + Math.random() * 55
-        : isStream
-          ? 220 + Math.random() * 320
-          : 90 + Math.random() * 140;
-
-      return {
-        x: startX,
-        y: atTop ? 0 : Math.random() * (H * 0.3),
-        vy: 0.25 + Math.random() * 0.65,
-        headRadius: 2.4 + Math.random() * 2.6,
-        tailLength: 0,
-        maxTailLength: maxLen,
-        stage: "pooling",
-        holdFrames: Math.floor(60 + Math.random() * 160),
-        alpha: 0.82 + Math.random() * 0.16,
-        wobble: 0,
-        wobbleSpeed: 0.02 + Math.random() * 0.035,
-        trailPoints: [{ x: startX, y: 0, w: 2.2 + Math.random() * 2.2 }],
-      };
-    };
-
-    const initialCount = Math.min(10, Math.floor(W / 180));
-    for (let i = 0; i < initialCount; i++) {
-      drips.push(createDrip(false));
-    }
-
-    // ── Distant Thunderstorm Sheet Lightning System ─────────────────────────
-    let lightningBolts: LightningBolt[] = [];
-    let stormTimeout: number;
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
 
     const generateLightningBranch = (
       x1: number,
@@ -95,200 +122,134 @@ export function RealisticHorrorEngine({ mode }: { mode: EntryMode | null }) {
       displace: number,
       segments: { x1: number; y1: number; x2: number; y2: number; width: number }[]
     ) => {
-      if (displace < 7) {
-        segments.push({ x1, y1, x2, y2, width: Math.max(0.8, thickness) });
+      if (displace < 9) {
+        segments.push({ x1, y1, x2, y2, width: Math.max(1, thickness) });
       } else {
         const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
         const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
         generateLightningBranch(x1, y1, midX, midY, thickness, displace / 2, segments);
         generateLightningBranch(midX, midY, x2, y2, thickness, displace / 2, segments);
-
-        if (Math.random() < 0.28 && displace > 16) {
-          const forkAngle = (Math.random() - 0.5) * 1.1;
-          const len = displace * 1.5;
-          const bx = midX + Math.sin(forkAngle) * len;
-          const by = midY + Math.cos(forkAngle) * len;
-          generateLightningBranch(midX, midY, bx, by, thickness * 0.5, displace / 2.2, segments);
-        }
       }
     };
 
-    const scheduleNextLightning = () => {
-      const delay = 18000 + Math.random() * 24000;
-      stormTimeout = window.setTimeout(() => {
-        triggerAtmosphericLightning();
-        scheduleNextLightning();
-      }, delay);
-    };
+    const fireLightningBolt = () => {
+      if (document.hidden) {
+        scheduleStorm();
+        return;
+      }
 
-    const triggerAtmosphericLightning = () => {
-      if (document.hidden) return;
+      const W = canvas.width;
+      const H = canvas.height;
       const strikeX = W * (0.2 + Math.random() * 0.6);
       const segments: { x1: number; y1: number; x2: number; y2: number; width: number }[] = [];
-      generateLightningBranch(strikeX, 0, strikeX + (Math.random() - 0.5) * 160, H * 0.55, 2.5, 90, segments);
+      generateLightningBranch(strikeX, 0, strikeX + (Math.random() - 0.5) * 180, H * 0.5, 2.2, 85, segments);
 
-      lightningBolts.push({
-        segments,
-        alpha: 0.72,
-        strikeX,
-      });
+      const bolt: LightningBolt = { segments, alpha: 0.85, strikeX };
 
-      setLightningFlash(0.24);
-      window.setTimeout(() => setLightningFlash(0.06), 70);
-      window.setTimeout(() => setLightningFlash(0.18), 120);
-      window.setTimeout(() => setLightningFlash(0), 320);
-    };
+      setLightningFlash(0.2);
+      window.setTimeout(() => setLightningFlash(0.05), 60);
+      window.setTimeout(() => setLightningFlash(0.15), 110);
+      window.setTimeout(() => setLightningFlash(0), 280);
 
-    const initialLightTimeout = window.setTimeout(triggerAtmosphericLightning, 8000);
-    scheduleNextLightning();
+      // Render only while bolt is active (6-8 frames), then stop rAF completely
+      const renderBolt = () => {
+        ctx.clearRect(0, 0, W, H);
+        bolt.alpha -= 0.08;
 
-    // ── Main Simulation Render Loop ─────────────────────────────────────────
-    const render = () => {
-      ctx.clearRect(0, 0, W, H);
-
-      // 1. Distant Storm Sheet Lightning
-      if (lightningBolts.length > 0) {
-        ctx.save();
-        for (let i = lightningBolts.length - 1; i >= 0; i--) {
-          const b = lightningBolts[i];
-          b.alpha -= 0.035;
-
-          const flashGrad = ctx.createRadialGradient(b.strikeX, 0, 10, b.strikeX, H * 0.35, W * 0.65);
-          flashGrad.addColorStop(0, `rgba(185, 215, 255, ${b.alpha * 0.18})`);
-          flashGrad.addColorStop(0.5, `rgba(140, 175, 235, ${b.alpha * 0.08})`);
-          flashGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = flashGrad;
-          ctx.fillRect(0, 0, W, H);
-
-          ctx.shadowColor = "rgba(180, 220, 255, 0.9)";
-          ctx.shadowBlur = 14;
-          ctx.strokeStyle = `rgba(235, 245, 255, ${b.alpha})`;
+        if (bolt.alpha > 0) {
+          ctx.strokeStyle = `rgba(235, 245, 255, ${bolt.alpha})`;
+          ctx.lineWidth = 2;
           ctx.lineCap = "round";
 
-          for (const seg of b.segments) {
-            ctx.lineWidth = seg.width;
+          for (const seg of bolt.segments) {
             ctx.beginPath();
             ctx.moveTo(seg.x1, seg.y1);
             ctx.lineTo(seg.x2, seg.y2);
             ctx.stroke();
           }
 
-          if (b.alpha <= 0) lightningBolts.splice(i, 1);
+          animId = requestAnimationFrame(renderBolt);
+        } else {
+          ctx.clearRect(0, 0, W, H);
+          scheduleStorm();
         }
-        ctx.restore();
-      }
+      };
 
-      // 2. Realistic Liquid Blood Drips
-      for (let i = drips.length - 1; i >= 0; i--) {
-        const d = drips[i];
-        d.wobble += d.wobbleSpeed;
-
-        if (d.stage === "pooling") {
-          d.holdFrames--;
-          if (d.holdFrames <= 0) d.stage = "stretching";
-        } else if (d.stage === "stretching") {
-          d.tailLength += d.vy * 0.85;
-          d.y += d.vy * 0.85;
-          const wobbleX = d.x + Math.sin(d.wobble) * 0.8;
-          d.trailPoints.push({ x: wobbleX, y: d.y, w: Math.max(1.2, d.headRadius * 0.75) });
-
-          if (d.tailLength >= d.maxTailLength * 0.45) d.stage = "sliding";
-        } else if (d.stage === "sliding") {
-          d.y += d.vy * 1.15;
-          d.tailLength += d.vy * 1.15;
-          const wobbleX = d.x + Math.sin(d.wobble) * 1.2;
-          d.trailPoints.push({ x: wobbleX, y: d.y, w: Math.max(1.0, d.headRadius * 0.6) });
-
-          if (d.tailLength >= d.maxTailLength) {
-            d.alpha -= 0.0035;
-          }
-        }
-
-        // Render arterial blood stream
-        if (d.trailPoints.length > 1) {
-          ctx.save();
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-
-          ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
-          ctx.shadowBlur = 4;
-          ctx.shadowOffsetY = 2;
-
-          for (let p = 0; p < d.trailPoints.length - 1; p++) {
-            const p1 = d.trailPoints[p];
-            const p2 = d.trailPoints[p + 1];
-            const streamAlpha = d.alpha * (p / d.trailPoints.length * 0.4 + 0.6);
-
-            ctx.strokeStyle = `rgba(100, 4, 12, ${streamAlpha})`;
-            ctx.lineWidth = p1.w + 1.2;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(50, 0, 4, ${streamAlpha})`;
-            ctx.lineWidth = Math.max(0.6, p1.w * 0.55);
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-          }
-
-          const headX = d.trailPoints[d.trailPoints.length - 1].x;
-          const headY = d.trailPoints[d.trailPoints.length - 1].y;
-
-          const dropGrad = ctx.createRadialGradient(
-            headX - d.headRadius * 0.28,
-            headY - d.headRadius * 0.28,
-            d.headRadius * 0.12,
-            headX,
-            headY,
-            d.headRadius
-          );
-          dropGrad.addColorStop(0, `rgba(180, 16, 28, ${d.alpha})`);
-          dropGrad.addColorStop(0.55, `rgba(90, 4, 10, ${d.alpha})`);
-          dropGrad.addColorStop(1, `rgba(35, 0, 2, ${d.alpha})`);
-
-          ctx.fillStyle = dropGrad;
-          ctx.beginPath();
-          ctx.arc(headX, headY, d.headRadius, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.restore();
-        }
-
-        if (d.alpha <= 0 || d.y > H + 50) {
-          drips.splice(i, 1);
-          if (Math.random() < 0.65) drips.push(createDrip(true));
-        }
-      }
-
-      animId = requestAnimationFrame(render);
+      renderBolt();
     };
 
-    animId = requestAnimationFrame(render);
+    const scheduleStorm = () => {
+      const delay = 24000 + Math.random() * 28000;
+      stormTimer = window.setTimeout(fireLightningBolt, delay);
+    };
+
+    stormTimer = window.setTimeout(fireLightningBolt, 14000);
 
     return () => {
+      clearTimeout(stormTimer);
       cancelAnimationFrame(animId);
-      window.removeEventListener("resize", onResize);
-      clearTimeout(initialLightTimeout);
-      clearTimeout(stormTimeout);
+      window.removeEventListener("resize", resize);
     };
   }, [mode]);
 
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-[105] overflow-hidden"
-    >
-      <canvas ref={canvasRef} className="h-full w-full object-cover" />
+    <>
+      {/* On-Demand Distant Lightning Canvas */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[42]"
+        style={{ mixBlendMode: "screen" }}
+      />
 
+      {/* Atmospheric Ambient Sky Flash */}
       {lightningFlash > 0 && (
         <div
-          className="pointer-events-none absolute inset-0 bg-white transition-opacity duration-100"
-          style={{ opacity: lightningFlash }}
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-[43] transition-opacity duration-75"
+          style={{
+            backgroundColor: `rgba(180, 215, 255, ${lightningFlash})`,
+            mixBlendMode: "screen",
+          }}
         />
       )}
-    </div>
+
+      {/* ── Sudden Glitch Overlays (Visceral, Short Duration, Zero Idle Cost) ── */}
+      {activeGlitch === "screen-rip" && (
+        <div
+          aria-hidden
+          className="glitch-spike-tear pointer-events-none fixed inset-0 z-[105] overflow-hidden"
+        >
+          {/* Chromatic aberration bands */}
+          <div
+            className="absolute inset-0 opacity-80"
+            style={{
+              background:
+                "linear-gradient(rgba(255,48,80,0.15), rgba(0,255,240,0.12), rgba(255,48,80,0.15))",
+              mixBlendMode: "color-dodge",
+            }}
+          />
+          <div className="scanlines absolute inset-0 opacity-85" />
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 rounded bg-blood px-3 py-1 font-mono text-[11px] font-bold tracking-[0.25em] text-white shadow-[0_0_20px_#ff3050]">
+            SIGNAL LOSS // SECTOR_666
+          </div>
+        </div>
+      )}
+
+      {activeGlitch === "vhs-dropout" && (
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-[105] overflow-hidden">
+          <div className="vhs-tracking-bar absolute inset-x-0 h-28 bg-white/10 backdrop-invert" />
+          <div className="static-noise absolute inset-0 opacity-25" />
+          <div className="scanlines absolute inset-0 opacity-70" />
+        </div>
+      )}
+
+      {activeGlitch === "spectral-flash" && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-[105] bg-white/15 mix-blend-difference"
+        />
+      )}
+    </>
   );
 }

@@ -53,6 +53,7 @@ export default function App() {
         <Gate onEnter={enter} />
       ) : (
         <div className="grain relative selection:bg-blood selection:text-white">
+          <div aria-hidden className="ambient-bg-glow" />
           {mode === "full" && <Flashlight />}
           {mode === "full" && <Lurker />}
           {mode === "full" && <DramaticSkullFreeze />}
