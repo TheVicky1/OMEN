@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { LiveKitRoom, RoomAudioRenderer, useRoomContext } from '@livekit/components-react';
-import type { Room } from 'livekit-client';
+import type { Room, Participant } from 'livekit-client';
+import { RoomEvent, ConnectionQuality, DisconnectReason, ConnectionErrorReason } from 'livekit-client';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
-import { requestMeetingToken } from '../../services/api.js';
+import { requestMeetingToken, ApiError } from '../../services/api.js';
 import { createMediaCleanupCoordinator } from '../../services/mediaCleanup.js';
 import type { JoinMeetingConfig } from '../lobby/LobbyView.js';
 import { VideoGrid } from './VideoGrid.js';
@@ -10,9 +11,10 @@ import { MeetingControls } from './MeetingControls.js';
 import { RoomConnectionManager } from './RoomConnectionManager.js';
 import { useMeetingChat } from '../../hooks/useMeetingChat.js';
 import { useMeetingReactions } from '../../hooks/useMeetingReactions.js';
-import { ChatPanel } from '../chat/ChatPanel.js';
+import { MeetingSidebar, type SidebarTab } from '../chat/MeetingSidebar.js';
 import { FloatingReactionsOverlay } from '../reactions/FloatingReactionsOverlay.js';
 import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
+import { RoomFullModal } from './RoomFullModal.js';
 
 function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
   const room = useRoomContext();
@@ -61,13 +63,63 @@ function MeetingContent({
   const {
     messages,
     unreadCount,
-    isChatOpen,
-    toggleChat,
     closeChat,
+    openChat,
     sendMessage,
     retryMessage,
     canSend: canSendChat,
   } = useMeetingChat({ room, localParticipantName: participantName });
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('chat');
+  const chatTriggerRef = useRef<HTMLButtonElement>(null);
+  const peopleTriggerRef = useRef<HTMLButtonElement>(null);
+  const [activeTriggerRef, setActiveTriggerRef] = useState<React.RefObject<HTMLButtonElement | null>>(chatTriggerRef);
+
+  const handleToggleChat = useCallback(() => {
+    setActiveTriggerRef(chatTriggerRef);
+    if (!isSidebarOpen) {
+      setIsSidebarOpen(true);
+      setSidebarTab('chat');
+      openChat();
+    } else if (sidebarTab === 'chat') {
+      setIsSidebarOpen(false);
+      closeChat();
+    } else {
+      setSidebarTab('chat');
+      openChat();
+    }
+  }, [isSidebarOpen, sidebarTab, openChat, closeChat]);
+
+  const handleTogglePeople = useCallback(() => {
+    setActiveTriggerRef(peopleTriggerRef);
+    if (!isSidebarOpen) {
+      setIsSidebarOpen(true);
+      setSidebarTab('people');
+      closeChat();
+    } else if (sidebarTab === 'people') {
+      setIsSidebarOpen(false);
+    } else {
+      setSidebarTab('people');
+      closeChat();
+    }
+  }, [isSidebarOpen, sidebarTab, closeChat]);
+
+  const handleTabChange = useCallback((tab: SidebarTab) => {
+    setSidebarTab(tab);
+    if (tab === 'chat') {
+      setActiveTriggerRef(chatTriggerRef);
+      openChat();
+    } else {
+      setActiveTriggerRef(peopleTriggerRef);
+      closeChat();
+    }
+  }, [openChat, closeChat]);
+
+  const handleCloseSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+    closeChat();
+  }, [closeChat]);
 
   const {
     activeReactions,
@@ -75,8 +127,70 @@ function MeetingContent({
     canSend: canSendReaction,
   } = useMeetingReactions({ room, localParticipantName: participantName });
 
+  // Local network degradation warning monitor (M5-FR-006)
+  const [showNetworkWarning, setShowNetworkWarning] = useState(false);
+  const networkWarningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!room) return;
+
+    const checkLocalQuality = (quality: ConnectionQuality) => {
+      if (quality === ConnectionQuality.Poor || quality === ConnectionQuality.Lost) {
+        if (!networkWarningTimerRef.current) {
+          networkWarningTimerRef.current = setTimeout(() => {
+            setShowNetworkWarning(true);
+          }, 5000);
+        }
+      } else {
+        if (networkWarningTimerRef.current) {
+          clearTimeout(networkWarningTimerRef.current);
+          networkWarningTimerRef.current = null;
+        }
+        setShowNetworkWarning(false);
+      }
+    };
+
+    const handleQualityChange = (quality: ConnectionQuality, p: Participant) => {
+      if (p === room.localParticipant) {
+        checkLocalQuality(quality);
+      }
+    };
+
+    room.on(RoomEvent.ConnectionQualityChanged, handleQualityChange);
+    if (room.localParticipant) {
+      checkLocalQuality(room.localParticipant.connectionQuality);
+    }
+
+    return () => {
+      room.off(RoomEvent.ConnectionQualityChanged, handleQualityChange);
+      if (networkWarningTimerRef.current) {
+        clearTimeout(networkWarningTimerRef.current);
+        networkWarningTimerRef.current = null;
+      }
+    };
+  }, [room]);
+
   return (
     <>
+      {/* Non-blocking local network warning banner (M5-FR-006) */}
+      {showNetworkWarning && (
+        <div
+          role="alert"
+          className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-amber-950/90 border border-amber-600/60 text-amber-200 px-4 py-2 rounded-xl text-xs font-mono flex items-center space-x-2 backdrop-blur-md shadow-xl animate-fadeIn max-w-[90vw]"
+        >
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+          <span>Your network connection is unstable. Video quality has been adjusted automatically.</span>
+          <button
+            type="button"
+            onClick={() => setShowNetworkWarning(false)}
+            aria-label="Dismiss network warning"
+            className="p-1 text-amber-300 hover:text-white rounded-lg transition-colors cursor-pointer ml-1"
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      )}
+
       {/* Floating Reactions Overlay (pointer-events-none, z-40) */}
       <FloatingReactionsOverlay activeReactions={activeReactions} />
 
@@ -87,22 +201,30 @@ function MeetingContent({
         </StageErrorBoundary>
       </main>
 
-      {/* Ephemeral Chat Drawer (z-50) */}
-      <ChatPanel
-        isOpen={isChatOpen}
-        onClose={closeChat}
+      {/* Unified Meeting Sidebar (Chat & People) */}
+      <MeetingSidebar
+        isOpen={isSidebarOpen}
+        onClose={handleCloseSidebar}
+        activeTab={sidebarTab}
+        onTabChange={handleTabChange}
+        triggerRef={activeTriggerRef}
         messages={messages}
         onSendMessage={sendMessage}
         onRetryMessage={retryMessage}
         canSend={canSendChat}
+        unreadCount={unreadCount}
       />
 
       {/* Floating Bottom Control Bar */}
       <MeetingControls
         onLeaveMeeting={onLeave}
         unreadChatCount={unreadCount}
-        isChatOpen={isChatOpen}
-        onToggleChat={toggleChat}
+        isChatOpen={isSidebarOpen && sidebarTab === 'chat'}
+        onToggleChat={handleToggleChat}
+        isPeopleOpen={isSidebarOpen && sidebarTab === 'people'}
+        onTogglePeople={handleTogglePeople}
+        chatTriggerRef={chatTriggerRef}
+        peopleTriggerRef={peopleTriggerRef}
         onSendReaction={sendReaction}
         canSendReaction={canSendReaction}
         meetingId={meetingId}
@@ -122,6 +244,8 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   const [wsUrl, setWsUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoadingToken, setIsLoadingToken] = useState<boolean>(true);
+  const [isRoomFull, setIsRoomFull] = useState<boolean>(false);
+  const [isRetryingJoin, setIsRetryingJoin] = useState<boolean>(false);
 
   const roomRef = useRef<Room | null>(null);
   // Session-scoped cleanup coordinator to prevent cross-meeting state leakage
@@ -131,16 +255,30 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   const acquireToken = useCallback(async () => {
     setIsLoadingToken(true);
     setError(null);
+    setIsRoomFull(false);
 
     try {
       const res = await requestMeetingToken(meetingId, config.participantName);
       setToken(res.token);
       setWsUrl(res.wsUrl || (import.meta.env?.VITE_LIVEKIT_URL as string) || '');
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to obtain meeting token';
-      setError(message);
+      const isCapacity =
+        (err instanceof ApiError && (err.status === 403 || err.code === 'ROOM_AT_CAPACITY')) ||
+        (typeof err === 'object' &&
+          err !== null &&
+          (('status' in err && (err as { status: unknown }).status === 403) ||
+            ('code' in err && (err as { code: unknown }).code === 'ROOM_AT_CAPACITY')));
+
+      if (isCapacity) {
+        setIsRoomFull(true);
+        setError('ROOM_AT_CAPACITY');
+      } else {
+        const message = err instanceof Error ? err.message : 'Failed to obtain meeting token';
+        setError(message);
+      }
     } finally {
       setIsLoadingToken(false);
+      setIsRetryingJoin(false);
     }
   }, [meetingId, config.participantName]);
 
@@ -161,6 +299,13 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   const handleRejoin = useCallback(() => {
     cleanupCoordinatorRef.current.reset();
     acquireToken();
+  }, [acquireToken]);
+
+  // User-initiated bounded retry for capacity rejection (TASK-506)
+  const handleRetryCapacityJoin = useCallback(async () => {
+    setIsRetryingJoin(true);
+    cleanupCoordinatorRef.current.reset();
+    await acquireToken();
   }, [acquireToken]);
 
   // Handle window unload and unmount
@@ -198,6 +343,20 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
             Requesting token from backend service...
           </p>
         </div>
+      </div>
+    );
+  }
+
+  // Dedicated Room Capacity Rejection State (TASK-506)
+  if (isRoomFull) {
+    return (
+      <div className="min-h-screen bg-[#050507] text-white flex flex-col items-center justify-center p-6">
+        <RoomFullModal
+          isOpen={true}
+          onRetry={handleRetryCapacityJoin}
+          onLeave={handleLeave}
+          isRetrying={isRetryingJoin}
+        />
       </div>
     );
   }
@@ -245,11 +404,24 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       connect={true}
       video={config.initialCamera}
       audio={config.initialMicrophone}
-      onDisconnected={() => {
+      onDisconnected={(reason?: DisconnectReason) => {
         roomRef.current = null;
+        if (reason === DisconnectReason.USER_REJECTED) {
+          setIsRoomFull(true);
+          setError('ROOM_AT_CAPACITY');
+        }
       }}
       onError={(err: Error) => {
         console.error('[OMEN:Room] LiveKit room error:', err);
+        const msg = err.message || '';
+        const isCapacityError =
+          /capacity|room is full|max participants/i.test(msg) ||
+          ('reason' in err && (err as { reason: number }).reason === ConnectionErrorReason.NotAllowed && /capacity|full/i.test(msg));
+
+        if (isCapacityError) {
+          setIsRoomFull(true);
+          setError('ROOM_AT_CAPACITY');
+        }
       }}
       className="w-screen h-screen bg-[#050507] flex flex-col overflow-hidden relative selection:bg-[#e50914] selection:text-white"
     >

@@ -27,7 +27,7 @@ describe('Token Endpoint Integration Test (POST /api/token)', () => {
     expect(res.body.identity).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
     );
-    expect(res.body.expiresIn).toBe(7200);
+    expect(res.body.expiresIn).toBe(60); // 60s Join Window coupled to reservation TTL
     expect(res.body.wsUrl).toBe('wss://test.livekit.cloud');
   });
 

@@ -203,11 +203,11 @@ export function LobbyView({ meetingId, onJoinMeeting, onBackToHome }: LobbyViewP
             {/* Join Action Button */}
             <button
               type="submit"
-              disabled={!displayName.trim()}
+              disabled={!displayName.trim() || preview.isLoading}
               className="w-full py-3.5 px-6 rounded-xl bg-[#e50914] hover:bg-[#c80812] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm transition-all shadow-lg shadow-[#e50914]/20 flex items-center justify-center space-x-2 cursor-pointer mt-4"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Join Meeting</span>
+              <span>{preview.isLoading ? 'Detecting devices...' : 'Join Meeting'}</span>
             </button>
           </form>
         </div>

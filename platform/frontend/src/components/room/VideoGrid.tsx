@@ -5,9 +5,15 @@ import { ParticipantTile } from './ParticipantTile.js';
 import { ScreenShareStage } from './ScreenShareStage.js';
 
 export function VideoGrid() {
-  const tracks = useTracks([Track.Source.Camera, Track.Source.ScreenShare], {
-    onlySubscribed: false,
-  });
+  const tracks = useTracks(
+    [
+      { source: Track.Source.Camera, withPlaceholder: true },
+      { source: Track.Source.ScreenShare, withPlaceholder: false },
+    ],
+    {
+      onlySubscribed: false,
+    }
+  );
 
   const screenShareTrack = tracks.find(
     (t) => t.source === Track.Source.ScreenShare && t.publication && !t.publication.isMuted

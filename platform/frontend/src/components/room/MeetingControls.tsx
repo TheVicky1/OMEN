@@ -31,6 +31,10 @@ interface MeetingControlsProps {
   unreadChatCount?: number;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
+  isPeopleOpen?: boolean;
+  onTogglePeople?: () => void;
+  chatTriggerRef?: React.RefObject<HTMLButtonElement | null>;
+  peopleTriggerRef?: React.RefObject<HTMLButtonElement | null>;
   onSendReaction?: (emoji: AllowedEmoji) => void;
   canSendReaction?: boolean;
   meetingId?: string;
@@ -41,6 +45,10 @@ export function MeetingControls({
   unreadChatCount = 0,
   isChatOpen = false,
   onToggleChat,
+  isPeopleOpen = false,
+  onTogglePeople,
+  chatTriggerRef,
+  peopleTriggerRef,
   onSendReaction,
   canSendReaction = true,
   meetingId,
@@ -225,6 +233,7 @@ export function MeetingControls({
 
           {/* In-Meeting Chat Toggle Button */}
           <button
+            ref={chatTriggerRef}
             type="button"
             onClick={onToggleChat}
             title={isChatOpen ? 'Close Chat' : 'Open Chat'}
@@ -271,11 +280,23 @@ export function MeetingControls({
           </button>
         </div>
 
-        {/* Right: Participant Count */}
-        <div className="flex items-center space-x-2 text-xs font-mono text-neutral-400 bg-[#12121c] border border-[#232336] px-3 py-2 rounded-xl shrink-0">
-          <Users className="w-4 h-4 text-neutral-500" />
+        {/* Right: Participant Count / People Toggle */}
+        <button
+          ref={peopleTriggerRef}
+          type="button"
+          onClick={onTogglePeople}
+          title={isPeopleOpen ? 'Close People list' : 'View People in meeting'}
+          aria-label={isPeopleOpen ? 'Close people roster' : `View ${participants.length} people in meeting`}
+          aria-pressed={isPeopleOpen}
+          className={`flex items-center space-x-2 text-xs font-mono px-3 py-2 rounded-xl shrink-0 transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+            isPeopleOpen
+              ? 'bg-rose-600/90 text-white border-rose-500/80 shadow-sm shadow-rose-950'
+              : 'bg-[#12121c] border-[#232336] text-neutral-400 hover:text-white hover:bg-neutral-800/80'
+          }`}
+        >
+          <Users className="w-4 h-4 text-neutral-400" />
           <span>{participants.length}</span>
-        </div>
+        </button>
       </footer>
 
       {/* Screen reader live announcements */}

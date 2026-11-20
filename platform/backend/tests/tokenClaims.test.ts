@@ -42,7 +42,7 @@ describe('Offline LiveKit Token Claims, Signature & Permissions Verification', (
 
     expect(result.token).toBeDefined();
     expect(result.room).toBe(meetingId);
-    expect(result.expiresIn).toBe(7200);
+    expect(result.expiresIn).toBe(60); // 60s Join Window coupled to reservation TTL
 
     // Decode JWT payload
     const parts = result.token.split('.');
@@ -84,6 +84,6 @@ describe('Offline LiveKit Token Claims, Signature & Permissions Verification', (
     // UT-CLAIM-07: Expiration calculation (LiveKit AccessToken sets exp and nbf)
     expect(payload.exp).toBeDefined();
     expect(payload.nbf).toBeDefined();
-    expect(payload.exp - payload.nbf).toBe(7200);
+    expect(payload.exp - payload.nbf).toBe(60); // 60s Join Window coupled to reservation TTL
   });
 });

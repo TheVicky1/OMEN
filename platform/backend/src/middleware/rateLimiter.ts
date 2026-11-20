@@ -2,7 +2,7 @@ import rateLimit from 'express-rate-limit';
 
 export const tokenRateLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute window
-  max: () => (process.env.RATE_LIMIT_MAX ? parseInt(process.env.RATE_LIMIT_MAX, 10) : 5), // Dynamic limit with fallback
+  max: () => (process.env.RATE_LIMIT_MAX ? parseInt(process.env.RATE_LIMIT_MAX, 10) : 100), // Dynamic limit with fallback
   standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
   legacyHeaders: false, // Disable `X-RateLimit-*` headers
   message: {

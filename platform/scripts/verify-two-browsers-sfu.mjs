@@ -4,6 +4,12 @@ import crypto from 'node:crypto';
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const BASE_URL = 'http://localhost:5173';
 
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
 async function runTwoBrowserLiveVerification() {
   const meetingId = crypto.randomUUID();
   console.log(`\n======================================================`);
@@ -235,10 +241,40 @@ async function runTwoBrowserLiveVerification() {
     console.log('✓ Alice received Bob\'s exact reply.');
 
     // Close chat drawers
-    await page1.click('button[aria-label="Close chat"]');
-    await page2.click('button[aria-label="Close chat"]');
+    await page1.click('button[aria-label*="Close chat"]');
+    await page2.click('button[aria-label*="Close chat"]');
     console.log('✓ Closed chat panels to resume video focus.');
     console.log('✓ VERIFIED: Bidirectional in-meeting ephemeral chat operating over reliable data channels.');
+
+    // -------------------------------------------------------------
+    // Item 6a-2: Unified MeetingSidebar People Tab & Connection Quality Verification (M5)
+    // -------------------------------------------------------------
+    console.log('\n[Step 6a-2] Verifying Unified MeetingSidebar People Tab & Roster Details...');
+    // Alice opens People roster via bottom control bar button
+    const alicePeopleBtn = page1.locator('button[aria-label*="people in meeting" i]');
+    await alicePeopleBtn.click();
+    await page1.waitForSelector('aside[role="region"][aria-label="Meeting People"]', { timeout: 5000 });
+    console.log('✓ Alice opened MeetingSidebar on People tab.');
+
+    // Verify Bob is listed in Alice's People roster
+    await page1.waitForSelector('#panel-people >> text=Bob', { timeout: 5000 });
+    console.log('✓ Bob is verified present in Alice\'s People roster.');
+
+    // Verify Alice sees herself with "You" badge
+    await page1.waitForSelector('#panel-people span:has-text("You")', { timeout: 5000 });
+    console.log('✓ Alice sees self-identity with "(You)" indicator.');
+
+    // Verify Connection Quality indicator is rendered in the participant tile
+    const qualityBadges = page1.locator('div[role="status"][aria-label*="connection to server" i]');
+    const qualityCount = await qualityBadges.count();
+    assert(qualityCount >= 1, 'Connection Quality indicator badge is rendered with role="status" and descriptive aria-label');
+    console.log(`✓ Alice observed ${qualityCount} active connection quality indicator badge(s).`);
+
+    // Close people roster
+    await page1.click('button[aria-label*="Close people" i]');
+    await page1.waitForSelector('aside[role="region"]', { state: 'detached', timeout: 5000 });
+    console.log('✓ Alice closed People roster cleanly.');
+    console.log('✓ VERIFIED: Unified MeetingSidebar People tab, participant roster, and connection quality indicators.');
 
     // -------------------------------------------------------------
     // Item 6b: Floating Emoji Reactions (Exact Emoji & Sender Name)

@@ -79,6 +79,11 @@ async function runAxeScan(page, contextName) {
   return { critical: critical.length, serious: serious.length, moderate: moderate.length, minor: minor.length };
 }
 
+async function joinMeeting(page) {
+  await page.waitForSelector('button[type="submit"]:not([disabled]):has-text("Join Meeting")', { timeout: 15000 });
+  await page.click('button[type="submit"]:not([disabled]):has-text("Join Meeting")');
+}
+
 async function runTestSuite() {
   console.log('='.repeat(75));
   console.log('  OMEN — AUTOMATED END-TO-END SPECIFICATION VERIFICATION SUITE');
@@ -95,6 +100,7 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await context.newPage();
 
+
       // 1. Home Navigation
       await page.goto(BASE_URL);
       await page.waitForSelector('text=OMEN');
@@ -109,7 +115,7 @@ async function runTestSuite() {
       // 3. Lobby Display Name & Join
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'TestRunner Alice');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
 
       // 4. Room Controls Bar Mounted
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
@@ -152,15 +158,29 @@ async function runTestSuite() {
       console.log('  -> Scenario 2A: Camera Permission Denied (Audio-Only)');
       const roomId = crypto.randomUUID();
       const context = await browser.newContext({
-        permissions: ['microphone'], // explicitly only microphone, camera blocked
+        permissions: ['microphone'],
         viewport: { width: 1280, height: 720 },
       });
       const page = await context.newPage();
 
+
+      // Deterministically enforce camera permission denial at browser API level
+      await page.addInitScript(() => {
+        const origGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = async (constraints) => {
+          if (constraints && (constraints.video === true || typeof constraints.video === 'object')) {
+            const err = new Error('Permission denied');
+            err.name = 'NotAllowedError';
+            throw err;
+          }
+          return origGUM(constraints);
+        };
+      });
+
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'AudioOnly User');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
 
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
       assert(true, 'User successfully joined room as audio-only participant despite camera denial');
@@ -177,15 +197,29 @@ async function runTestSuite() {
       console.log('  -> Scenario 2B: Microphone Permission Denied (Video-Only)');
       const roomId = crypto.randomUUID();
       const context = await browser.newContext({
-        permissions: ['camera'], // explicitly only camera, mic blocked
+        permissions: ['camera'],
         viewport: { width: 1280, height: 720 },
       });
       const page = await context.newPage();
 
+
+      // Deterministically enforce microphone permission denial at browser API level
+      await page.addInitScript(() => {
+        const origGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = async (constraints) => {
+          if (constraints && (constraints.audio === true || typeof constraints.audio === 'object')) {
+            const err = new Error('Permission denied');
+            err.name = 'NotAllowedError';
+            throw err;
+          }
+          return origGUM(constraints);
+        };
+      });
+
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'VideoOnly User');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
 
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
       assert(true, 'User successfully joined room as video-only participant despite mic denial');
@@ -202,17 +236,27 @@ async function runTestSuite() {
       console.log('  -> Scenario 2C: Both Permissions Denied (No Media Graceful Join)');
       const roomId = crypto.randomUUID();
       const context = await browser.newContext({
-        permissions: [], // both camera and microphone blocked
+        permissions: [],
         viewport: { width: 1280, height: 720 },
       });
       const page = await context.newPage();
+
+
+      // Deterministically enforce both permissions denial at browser API level
+      await page.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const err = new Error('Permission denied');
+          err.name = 'NotAllowedError';
+          throw err;
+        };
+      });
 
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'Silent Observer');
 
       // In LobbyView, blocked devices show warning banner but "Join Meeting" remains accessible
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
 
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
       assert(true, 'User successfully joined room without media when both permissions were denied');
@@ -235,6 +279,7 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await context.newPage();
 
+
       // Intercept /api/token to return synthetic 500 internal server error
       await page.route('**/api/token', (route) => {
         route.fulfill({
@@ -247,7 +292,7 @@ async function runTestSuite() {
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'ErrorTester');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
 
       // Verify that actionable error is displayed and UI does NOT hang in loading spinner
       await page.waitForSelector('text=Failed to Join Meeting', { timeout: 10000 });
@@ -256,6 +301,60 @@ async function runTestSuite() {
       const retryBtn = page.locator('button:has-text("Retry Connection")');
       const hasRetry = (await retryBtn.count()) > 0;
       assert(hasRetry, 'Recovery action button "Retry Connection" is present');
+
+      await context.close();
+    }
+
+    // Scenario 2E: Room Capacity 403 Rejection & RoomFullModal (TASK-506)
+    {
+      console.log('  -> Scenario 2E: Room Capacity 403 Rejection & RoomFullModal');
+      const roomId = crypto.randomUUID();
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const page = await context.newPage();
+
+
+      // Intercept /api/token to return synthetic 403 ROOM_AT_CAPACITY
+      await page.route('**/api/token', (route) => {
+        route.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            success: false,
+            error: {
+              code: 'ROOM_AT_CAPACITY',
+              message: 'Meeting room is at full capacity (12 participants maximum).',
+            },
+          }),
+        });
+      });
+
+      await page.goto(`${BASE_URL}/room/${roomId}`);
+      await page.waitForSelector('#display-name-input', { timeout: 10000 });
+      await page.fill('#display-name-input', '13th Participant');
+      await joinMeeting(page);
+
+      // Verify that RoomFullModal mounts with role="dialog" and capacity messaging
+      await page.waitForSelector('div[role="dialog"][aria-labelledby="room-full-title"]', { timeout: 10000 });
+      assert(true, 'RoomFullModal mounts with accessible role="dialog"');
+
+      await runAxeScan(page, 'RoomFullModal');
+
+      const modalHeading = await page.textContent('#room-full-title');
+      assert(modalHeading.includes('Meeting Room Full'), 'RoomFullModal displays "Meeting Room Full" heading');
+
+      const modalDesc = await page.textContent('#room-full-desc');
+      assert(modalDesc.includes('12 participants'), 'RoomFullModal explicitly specifies 12 participants maximum capacity');
+
+      // Verify action buttons
+      const retryCapacityBtn = page.locator('button:has-text("Retry Joining")');
+      const leaveBtn = page.locator('button:has-text("Return to Home")');
+      assert((await retryCapacityBtn.count()) > 0, '"Retry Joining" button is present');
+      assert((await leaveBtn.count()) > 0, '"Return to Home" button is present');
+
+      // Click "Return to Home" and verify navigation
+      await leaveBtn.click();
+      await page.waitForSelector('text=Start Instant Meeting', { timeout: 10000 });
+      assert(page.url() === `${BASE_URL}/`, 'Return to Home cleanly navigates back to HomeView');
 
       await context.close();
     }
@@ -271,6 +370,7 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await context.newPage();
 
+
       // 1. Scan Home Page
       await page.goto(BASE_URL);
       await page.waitForSelector('text=OMEN');
@@ -284,7 +384,7 @@ async function runTestSuite() {
 
       // 3. Scan Room View & Open Modals
       await page.fill('#display-name-input', 'Axe Auditor');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
       await runAxeScan(page, 'MeetingRoom');
 
@@ -311,10 +411,11 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await context.newPage();
 
+
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'A11y User');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
 
       // Open Settings Modal
@@ -359,10 +460,11 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
       const page = await context.newPage();
 
+
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'Mobile User');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
 
       // Check document horizontal overflow
@@ -392,10 +494,11 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 768, height: 1024 } });
       const page = await context.newPage();
 
+
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'Tablet User');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
 
       // Check document horizontal overflow
@@ -425,10 +528,11 @@ async function runTestSuite() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await context.newPage();
 
+
       await page.goto(`${BASE_URL}/room/${roomId}`);
       await page.waitForSelector('#display-name-input', { timeout: 10000 });
       await page.fill('#display-name-input', 'Desktop User');
-      await page.click('button[type="submit"]:has-text("Join Meeting")');
+      await joinMeeting(page);
       await page.waitForSelector('button[aria-label="Leave meeting"]', { timeout: 20000 });
 
       const hasHorizontalScroll = await page.evaluate(() => {

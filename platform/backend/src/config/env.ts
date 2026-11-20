@@ -50,8 +50,15 @@ export function validateEnv(rawEnv: Record<string, unknown> = process.env): EnvC
 // Lazy or default validated env instance
 let cachedEnv: EnvConfig | null = null;
 export const getEnv = (): EnvConfig => {
+  if (process.env.NODE_ENV === 'test') {
+    return validateEnv(process.env);
+  }
   if (!cachedEnv) {
     cachedEnv = validateEnv(process.env);
   }
   return cachedEnv;
+};
+
+export const resetEnvCache = (): void => {
+  cachedEnv = null;
 };

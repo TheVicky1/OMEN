@@ -10,6 +10,12 @@ export const tokenRequestSchema = z
       .trim()
       .min(1, 'participantName cannot be empty')
       .max(32, 'participantName cannot exceed 32 characters'),
+    participantIdentity: z
+      .string()
+      .trim()
+      .min(1, 'participantIdentity cannot be empty')
+      .max(64, 'participantIdentity cannot exceed 64 characters')
+      .optional(),
   })
   .strict(); // Rejects unexpected / unauthorized parameters
 

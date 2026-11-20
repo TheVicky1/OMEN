@@ -1,7 +1,63 @@
-import { VideoTrack, useIsSpeaking } from '@livekit/components-react';
+import { VideoTrack, useIsSpeaking, useConnectionQualityIndicator } from '@livekit/components-react';
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-react';
-import { Track } from 'livekit-client';
-import { MicOff } from 'lucide-react';
+import { Track, ConnectionQuality } from 'livekit-client';
+import type { Participant } from 'livekit-client';
+import { MicOff, SignalHigh, SignalMedium, SignalLow, SignalZero } from 'lucide-react';
+
+export function ConnectionQualityBadge({ participant }: { participant: Participant }) {
+  const { quality } = useConnectionQualityIndicator({ participant });
+  const isLocal = participant.isLocal;
+  const name = participant.name || (isLocal ? 'Your' : participant.identity.slice(0, 8));
+
+  const getQualityDetails = () => {
+    switch (quality) {
+      case ConnectionQuality.Excellent:
+        return {
+          icon: <SignalHigh className="w-3.5 h-3.5 text-emerald-400" />,
+          label: isLocal ? 'Your connection to server: Excellent' : `${name}'s connection to server: Excellent`,
+          bg: 'bg-emerald-950/60 border-emerald-500/30 text-emerald-400',
+        };
+      case ConnectionQuality.Good:
+        return {
+          icon: <SignalMedium className="w-3.5 h-3.5 text-amber-400" />,
+          label: isLocal ? 'Your connection to server: Good' : `${name}'s connection to server: Good`,
+          bg: 'bg-amber-950/60 border-amber-500/30 text-amber-400',
+        };
+      case ConnectionQuality.Poor:
+        return {
+          icon: <SignalLow className="w-3.5 h-3.5 text-rose-500" />,
+          label: isLocal ? 'Your connection to server: Poor' : `${name}'s connection to server: Poor`,
+          bg: 'bg-rose-950/60 border-rose-500/40 text-rose-400',
+        };
+      case ConnectionQuality.Lost:
+        return {
+          icon: <SignalZero className="w-3.5 h-3.5 text-rose-500 animate-pulse" />,
+          label: isLocal ? 'Your connection to server: Lost' : `${name}'s connection to server: Lost`,
+          bg: 'bg-rose-950/80 border-rose-500/60 text-rose-400',
+        };
+      case ConnectionQuality.Unknown:
+      default:
+        return {
+          icon: <SignalZero className="w-3.5 h-3.5 text-neutral-500" />,
+          label: isLocal ? 'Your connection to server: Connecting...' : `${name}'s connection to server: Connecting...`,
+          bg: 'bg-black/40 border-white/10 text-neutral-400',
+        };
+    }
+  };
+
+  const { icon, label, bg } = getQualityDetails();
+
+  return (
+    <div
+      role="status"
+      title={label}
+      aria-label={label}
+      className={`flex items-center space-x-1 px-1.5 py-0.5 rounded-md border text-[10px] font-mono backdrop-blur-md shadow-sm transition-colors ${bg}`}
+    >
+      {icon}
+    </div>
+  );
+}
 
 interface ParticipantTileProps {
   trackRef: TrackReferenceOrPlaceholder;
@@ -28,6 +84,10 @@ export function ParticipantTile({ trackRef }: ParticipantTileProps) {
           : 'border-[#1b1b28]'
       }`}
     >
+      {/* Connection Quality Indicator (Top Left) */}
+      <div className="absolute top-3 left-3 z-10">
+        <ConnectionQualityBadge participant={participant} />
+      </div>
       {/* Video Stream or Avatar Fallback */}
       {isVideoEnabled ? (
         <VideoTrack
