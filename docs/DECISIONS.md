@@ -1,0 +1,30 @@
+# Architectural Decision Records (ADR)
+
+## ADR-001: WebRTC Infrastructure Selection
+- **Status:** Approved
+- **Context:** OMEN requires low-latency, cross-platform audio/video conferencing, active speaker tracking, screen sharing, and real-time data messaging without requiring our team to manage low-level WebRTC SFU infrastructure during a hackathon.
+- **Decision:** Adopt **LiveKit Cloud** with the official LiveKit Client SDK (`livekit-client`, `@livekit/components-react`) and Server SDK (`livekit-server-sdk`).
+- **Alternatives Considered:**
+  - *Raw WebRTC Mesh:* Does not scale beyond 3-4 participants due to upstream bandwidth constraints.
+  - *PeerJS:* Limited production stability, lack of built-in SFU capability, lacks native active-speaker and track subscription abstractions.
+  - *Agora / Twilio:* Higher setup friction and proprietary constraints; LiveKit is developer-first, open-source compatible, and provides first-class React components.
+- **Consequences:** Low development overhead, enterprise-grade media routing, clean React hooks, requirement for server-side token minting.
+
+---
+
+## ADR-002: Guest-First Ephemeral Architecture
+- **Status:** Approved
+- **Context:** To ensure instant access with zero onboarding friction, users should be able to create or join a call within seconds.
+- **Decision:** Do not implement a database, authentication service, or user accounts in Layer 1. Meetings are identified by UUIDs; participants supply a temporary display name. Chat messages are transmitted over LiveKit WebRTC data channels and evaporate when the room closes.
+- **Alternatives Considered:**
+  - *Supabase / Firebase Auth:* Adds unnecessary sign-up friction, migration overhead, and database maintenance during the hackathon.
+- **Consequences:** Maximum privacy and speed; no persistence across sessions.
+
+---
+
+## ADR-003: Subdirectory Isolation for Marketing vs Platform
+- **Status:** Approved
+- **Context:** The repository contains an external team's marketing landing page (`omen-landing/`), while our engineering focus is the conferencing platform.
+- **Decision:** Restrict all conferencing platform engineering, backend token services, and tests to the `platform/` directory. `omen-landing/` remains protected and untouched.
+- **Consequences:** Prevents merge collisions, dependency conflicts, and accidental regressions.
+
