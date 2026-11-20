@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { getSceneTimelineState } from "./PalaceTimeline";
 
 export interface CameraFrame {
   pos: THREE.Vector3;
@@ -22,40 +23,41 @@ export class CameraSplineDirector {
 
   constructor() {
     // 3D Path through the entire continuous palace (Z travels from +12 down to -410)
+    // Synchronized with the 9 Master Palace Scenes
     const cameraPoints = [
-      new THREE.Vector3(0, 2.0, 12),     // 0.00: Forest approach establish
+      new THREE.Vector3(0, 2.0, 12),     // 0.00: Forest approach establish (Scene 1: Approach)
       new THREE.Vector3(0, 2.0, -10),    // 0.06: Approaching outer gates
-      new THREE.Vector3(0, 2.2, -32),    // 0.10: In front of opening iron gates
-      new THREE.Vector3(0, 2.0, -45),    // 0.15: Passing through gates
-      new THREE.Vector3(0, 2.0, -68),    // 0.20: Centered in palace courtyard
-      new THREE.Vector3(0, 2.1, -86),    // 0.25: Approaching main palace doors
-      new THREE.Vector3(0, 2.2, -98),    // 0.28: Gliding through open wooden doors
-      new THREE.Vector3(0, 2.4, -125),   // 0.35: Grand Foyer (looking up at chandelier)
-      new THREE.Vector3(0.4, 2.0, -155), // 0.42: Entering Corridor of Portraits
-      new THREE.Vector3(0.2, 1.9, -185), // 0.50: Midway along Cursed Gallery
-      new THREE.Vector3(-0.3, 1.8, -230),// 0.60: Communication Chamber (TV set)
-      new THREE.Vector3(0.3, 1.7, -280), // 0.70: Possession Nursery (Bleeding doll)
-      new THREE.Vector3(0, 1.7, -330),   // 0.80: Occult Crypt Altar
-      new THREE.Vector3(0, 2.4, -385),   // 0.90: Entering Throne Hall aisle
-      new THREE.Vector3(0, 2.0, -410),   // 1.00: Foot of the Throne
+      new THREE.Vector3(0, 2.2, -32),    // 0.12: In front of opening iron gates (Scene 2: Gates)
+      new THREE.Vector3(0, 2.0, -45),    // 0.18: Passing through gate threshold
+      new THREE.Vector3(0, 2.0, -68),    // 0.24: Centered before lotus fountain (Scene 3: Courtyard)
+      new THREE.Vector3(0, 2.1, -85),    // 0.29: Approaching main palace carved doors
+      new THREE.Vector3(0, 2.2, -98),    // 0.33: Gliding through open double doors
+      new THREE.Vector3(0, 2.4, -125),   // 0.38: Grand Foyer below chandelier (Scene 4: Foyer)
+      new THREE.Vector3(0.4, 2.0, -155), // 0.46: Entering Corridor of Portraits (Scene 5: Portraits)
+      new THREE.Vector3(0.2, 1.9, -182), // 0.52: Facing Cursed Chudail portrait
+      new THREE.Vector3(-0.3, 1.8, -236),// 0.64: Communication Chamber & Wardrobe (Scene 6: Simulator)
+      new THREE.Vector3(0.3, 1.7, -286), // 0.74: Possession Nursery & Bleeding doll (Scene 7: Nursery)
+      new THREE.Vector3(0, 1.7, -336),   // 0.83: Occult Crypt Altar & Horned skull (Scene 8: Crypt)
+      new THREE.Vector3(0, 2.4, -385),   // 0.92: Entering Throne Hall aisle (Scene 9: Throne)
+      new THREE.Vector3(0, 2.0, -410),   // 1.00: Foot of the Throne of Shadows
     ];
 
     const targetPoints = [
-      new THREE.Vector3(0, 6.0, -40),    // 0.00: Look up at towering palace facade
+      new THREE.Vector3(0, 5.5, -40),    // 0.00: Look up at towering fortress facade
       new THREE.Vector3(0, 3.5, -45),    // 0.06: Look at iron gates
-      new THREE.Vector3(0, 3.0, -55),    // 0.10: Look through opening gate gap
-      new THREE.Vector3(0, 2.5, -80),    // 0.15: Look across courtyard
-      new THREE.Vector3(0, 3.5, -100),   // 0.20: Look at palace double doors
-      new THREE.Vector3(0, 3.0, -100),   // 0.25: Look at door opening
-      new THREE.Vector3(0, 2.5, -130),   // 0.28: Look into dark interior
-      new THREE.Vector3(0, 4.5, -145),   // 0.35: Look up at chandelier & rafters
-      new THREE.Vector3(0, 2.0, -180),   // 0.42: Look down corridor perspective
-      new THREE.Vector3(-1.2, 1.9, -195),// 0.50: Glance at Chudail portrait
-      new THREE.Vector3(-1.4, 1.6, -240),// 0.60: Focus on glowing CRT monitor
-      new THREE.Vector3(1.2, 1.4, -290), // 0.70: Focus on bleeding doll
-      new THREE.Vector3(0, 1.5, -345),   // 0.80: Focus on horned skull altar
-      new THREE.Vector3(0, 4.0, -425),   // 0.90: Look down monumental aisle
-      new THREE.Vector3(0, 2.8, -425),   // 1.00: Look up at OMEN's throne
+      new THREE.Vector3(0, 2.5, -55),    // 0.12: Look through opening gate gap into fiery red glow
+      new THREE.Vector3(0, 2.5, -80),    // 0.18: Look across courtyard at fountain
+      new THREE.Vector3(0, 3.5, -95),    // 0.24: Look at palace double doors & jharokhas
+      new THREE.Vector3(0, 3.0, -95),    // 0.29: Look at carved door opening
+      new THREE.Vector3(0, 2.5, -125),   // 0.33: Look into dark foyer interior
+      new THREE.Vector3(0, 4.2, -145),   // 0.38: Look up at chandelier & rafters
+      new THREE.Vector3(0, 2.0, -180),   // 0.46: Look down corridor vault
+      new THREE.Vector3(-1.8, 2.6, -182),// 0.52: Look closely at cursed Chudail portrait
+      new THREE.Vector3(-2.2, 3.8, -238),// 0.64: Look up at crouching witch atop wardrobe
+      new THREE.Vector3(1.6, 1.6, -289), // 0.74: Focus on bleeding porcelain doll in rocking chair
+      new THREE.Vector3(0, 1.6, -342),   // 0.83: Focus on horned demon skull on altar
+      new THREE.Vector3(0, 3.8, -425),   // 0.92: Look down monumental aisle
+      new THREE.Vector3(0, 2.6, -425),   // 1.00: Look up at OMEN's throne
     ];
 
     this.cameraCurve = new THREE.CatmullRomCurve3(cameraPoints);
@@ -73,21 +75,21 @@ export class CameraSplineDirector {
     const target = this.targetCurve.getPointAt(clampedProgress);
 
     // Calculate physical door opening rotations linked deterministically to scroll progress
-    // 1. Outer Iron Gates (At Z: -36 to -42, progress ~0.08 to 0.14)
+    // 1. Outer Iron Gates (At Z: -38, progress ~0.08 to 0.17)
     let outerGateAngle = 0;
-    if (clampedProgress >= 0.07 && clampedProgress <= 0.16) {
-      const norm = (clampedProgress - 0.07) / (0.16 - 0.07);
+    if (clampedProgress >= 0.08 && clampedProgress <= 0.18) {
+      const norm = (clampedProgress - 0.08) / (0.18 - 0.08);
       outerGateAngle = Math.sin((norm * Math.PI) / 2) * (Math.PI * 0.46); // ~82 degrees
-    } else if (clampedProgress > 0.16) {
+    } else if (clampedProgress > 0.18) {
       outerGateAngle = Math.PI * 0.46;
     }
 
-    // 2. Palace Main Double Doors (At Z: -86 to -96, progress ~0.22 to 0.28)
+    // 2. Palace Main Double Doors (At Z: -89.5, progress ~0.24 to 0.33)
     let palaceDoorAngle = 0;
-    if (clampedProgress >= 0.21 && clampedProgress <= 0.30) {
-      const norm = (clampedProgress - 0.21) / (0.30 - 0.21);
+    if (clampedProgress >= 0.24 && clampedProgress <= 0.33) {
+      const norm = (clampedProgress - 0.24) / (0.33 - 0.24);
       palaceDoorAngle = Math.sin((norm * Math.PI) / 2) * (Math.PI * 0.48); // ~86 degrees
-    } else if (clampedProgress > 0.30) {
+    } else if (clampedProgress > 0.33) {
       palaceDoorAngle = Math.PI * 0.48;
     }
 
@@ -102,14 +104,6 @@ export class CameraSplineDirector {
   }
 
   public getActiveRoomIndex(progress: number): number {
-    if (progress < 0.06) return 0; // Approach
-    if (progress < 0.14) return 1; // Gates
-    if (progress < 0.23) return 2; // Courtyard
-    if (progress < 0.38) return 3; // Foyer (Hero)
-    if (progress < 0.54) return 4; // Portrait Gallery (Archive)
-    if (progress < 0.68) return 5; // Communication Chamber (Simulator)
-    if (progress < 0.78) return 6; // Nursery (Encounters)
-    if (progress < 0.88) return 7; // Crypt (Terminal)
-    return 8;                      // Throne Hall (CTAs & Final)
+    return getSceneTimelineState(progress).sceneIndex;
   }
 }

@@ -91,6 +91,12 @@ export function PalaceCanvas({ onProgressUpdate, onGatePassed }: PalaceCanvasPro
       doorRefs.chandelier.rotation.x = Math.cos(elapsed * 0.6) * 0.02;
       doorRefs.rockingChair.rotation.x = Math.sin(elapsed * 1.8) * 0.06;
 
+      if (doorRefs.fogPlanes) {
+        for (let i = 0; i < doorRefs.fogPlanes.length; i++) {
+          doorRefs.fogPlanes[i].rotation.z = elapsed * (0.012 + (i % 4) * 0.005);
+        }
+      }
+
       // Check if user has passed outer gates
       if (!gatePassedFired && director.currentProgress > 0.15) {
         gatePassedFired = true;
