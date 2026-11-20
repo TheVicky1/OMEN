@@ -363,4 +363,103 @@ body {
 
 @media (prefers-reduced-motion: reduce) { .omen-intro-revealing { animation: none; } }
 
+/* ── Burning Skull Custom Cursor & Torchlight Interaction ── */
+@media (pointer: fine) {
+  body.burning-skull-cursor-active,
+  body.burning-skull-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Flame tongue animations */
+@keyframes flame-sway-center {
+  0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
+  50% { transform: scale(1.08, 0.94) translateY(-1.5px) rotate(2deg); }
+}
+@keyframes flame-sway-left {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.95, 1.1) rotate(-4deg); }
+}
+@keyframes flame-sway-right {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.96, 1.1) rotate(4deg); }
+}
+
+.flame-tongue-center {
+  transform-origin: 24px 22px;
+  animation: flame-sway-center 0.65s ease-in-out infinite alternate;
+}
+.flame-tongue-left {
+  transform-origin: 18px 23px;
+  animation: flame-sway-left 0.5s ease-in-out infinite alternate;
+}
+.flame-tongue-right {
+  transform-origin: 30px 23px;
+  animation: flame-sway-right 0.58s ease-in-out infinite alternate;
+}
+
+/* Rising Ember Sparks */
+.spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffaa00;
+  box-shadow: 0 0 6px #ff3300;
+  opacity: 0;
+}
+.spark-1 {
+  left: -4px;
+  animation: spark-rise 1.2s infinite ease-out;
+}
+.spark-2 {
+  left: 2px;
+  animation: spark-rise 0.9s infinite ease-out 0.3s;
+}
+.spark-3 {
+  left: 8px;
+  animation: spark-rise 1.4s infinite ease-out 0.6s;
+}
+
+@keyframes spark-rise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+  100% { transform: translate3d(calc(var(--spark-x, 0px) + (Math.random() * 8px - 4px)), -28px, 0) scale(0.2); opacity: 0; }
+}
+
+/* ── SpookBnB-style Dimmed Atmosphere with Torchlight Reveal ── */
+/* By default, body text, subtitles, and incident records are dimly submerged in darkness */
+body.burning-skull-cursor-active p:not(.eyebrow),
+body.burning-skull-cursor-active .text-bone-dim,
+body.burning-skull-cursor-active .text-bone-mute {
+  opacity: 0.48;
+  color: #928e86;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s ease, text-shadow 0.35s ease;
+}
+
+/* When hovered by the burning skull, texts catch the firelight and illuminate into crisp bone-white */
+body.burning-skull-cursor-active p:hover,
+body.burning-skull-cursor-active h1:hover,
+body.burning-skull-cursor-active h2:hover,
+body.burning-skull-cursor-active h3:hover,
+body.burning-skull-cursor-active .text-bone-dim:hover,
+body.burning-skull-cursor-active .text-bone-mute:hover,
+body.burning-skull-cursor-active article:hover p,
+body.burning-skull-cursor-active .glass:hover p {
+  opacity: 1 !important;
+  color: #f7f3ec !important;
+  text-shadow: 0 0 16px rgba(255, 90, 40, 0.4), 0 0 32px rgba(211, 18, 47, 0.22) !important;
+}
+
+/* Headings also radiate fiery authority on hover */
+body.burning-skull-cursor-active h1,
+body.burning-skull-cursor-active h2,
+body.burning-skull-cursor-active h3 {
+  transition: text-shadow 0.4s ease, color 0.4s ease;
+}
+body.burning-skull-cursor-active h1:hover,
+body.burning-skull-cursor-active h2:hover,
+body.burning-skull-cursor-active h3:hover {
+  text-shadow: 0 0 24px rgba(255, 80, 30, 0.5), 0 0 48px rgba(211, 18, 47, 0.35) !important;
+}
+
 #hero-heading:focus { outline: none; }
