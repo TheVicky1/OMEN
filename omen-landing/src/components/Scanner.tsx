@@ -578,8 +578,8 @@ export function Scanner() {
 
       <div className="container-x relative z-10">
         {/* ── Section Header ── */}
-        <div className="mb-9 text-center select-none">
-          <div className="mb-3 inline-flex items-center gap-3">
+        <div className="mb-9 text-center select-none flex flex-col items-center justify-center mx-auto">
+          <div className="mb-3 inline-flex items-center justify-center gap-3 mx-auto">
             <span className="h-px w-9 bg-gradient-to-r from-transparent to-[#8F1D2C]" />
             <span className="font-ibm text-[11px] uppercase tracking-[0.22em] text-[#B6AAA3]">
               PARANORMAL CALIBRATION
@@ -588,11 +588,11 @@ export function Scanner() {
           </div>
 
           {/* Editorial Three-Line Heading */}
-          <div className="flex flex-col items-center justify-center">
-            <h2 className="font-cormorant text-[clamp(36px,3.8vw,56px)] font-semibold leading-[0.92] tracking-[0.01em] text-[#E8DFD4]">
+          <div className="flex flex-col items-center justify-center text-center">
+            <h2 className="text-center font-cormorant text-[clamp(36px,3.8vw,56px)] font-semibold leading-[0.92] tracking-[0.01em] text-[#E8DFD4]">
               SCAN YOUR STREAM FOR
             </h2>
-            <div className="font-horror-display text-[clamp(44px,4.6vw,70px)] font-normal leading-[0.88] tracking-[-0.02em] text-[#B52B3C] drop-shadow-[0_4px_28px_rgba(181,43,60,0.55)]">
+            <div className="text-center font-horror-display text-[clamp(44px,4.6vw,70px)] font-normal leading-[0.88] tracking-[-0.02em] text-[#B52B3C] drop-shadow-[0_4px_28px_rgba(181,43,60,0.55)]">
               ANOMALIES.
             </div>
           </div>

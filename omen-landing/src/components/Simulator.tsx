@@ -9,15 +9,12 @@ import {
   Mic,
   MonitorUp,
   PhoneOff,
-  Radio,
   RotateCcw,
   Siren,
   Skull,
   Video,
-  Waves,
   Zap,
 } from "lucide-react";
-import { Face } from "./Face";
 import { playCue } from "../hooks/audio";
 import { jumpscaresAllowed } from "../hooks/fx";
 
@@ -84,20 +81,28 @@ function Tile({
   const showStatic = breach || (kind === "arjun" && arjun === "static");
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-[13px] border border-white/[0.08] bg-[#0c0a0f] shadow-[inset_0_0_24px_rgba(0,0,0,0.85)]">
+    <div
+      className={`relative aspect-video overflow-hidden rounded-[13px] border bg-[#0c0a0f] transition-[border-color,box-shadow] duration-500 ${
+        kind === "target"
+          ? "border-[#B52B3C]/60 shadow-[inset_0_0_20px_rgba(181,43,60,0.3),0_0_15px_rgba(181,43,60,0.35)]"
+          : "border-[#8F1D2C]/45 shadow-[inset_0_0_20px_rgba(0,0,0,0.85),0_0_12px_rgba(143,29,44,0.25)]"
+      } ${
+        breach ? "!border-[#ff122f] shadow-[0_0_30px_rgba(255,18,47,0.7)]" : ""
+      }`}
+    >
       <div
         className={`absolute inset-0 transition-[filter,transform] duration-700 ${
           dim ? "brightness-[0.35] saturate-50 contrast-125" : ""
         }`}
       >
-        {/* Vicky (Host) Tile */}
+        {/* Devon (Host) Tile */}
         {kind === "host" && (
           <div className="relative h-full w-full overflow-hidden bg-[#09080c]">
             <img
               src="/simulator/vicky.jpg"
-              alt="Vicky (host)"
+              alt="Devon (host)"
               className="h-full w-full object-cover brightness-95 contrast-110"
-              loading="lazy"
+              loading="eager"
             />
             {/* Subtle monitor flicker on host */}
             <div
@@ -110,15 +115,15 @@ function Tile({
           </div>
         )}
 
-        {/* Harshita (Target) Tile with Independent Supernatural Silhouette Layer */}
+        {/* Maya (Target) Tile with Independent Supernatural Silhouette Layer */}
         {kind === "target" && (
           <div className="relative h-full w-full overflow-hidden bg-[#0c090c]">
             {/* Base webcam feed */}
             <img
               src="/simulator/harshita.jpg"
-              alt="Harshita"
+              alt="Maya"
               className="h-full w-full object-cover brightness-95 contrast-110"
-              loading="lazy"
+              loading="eager"
             />
 
             {/* ── SEPARATE SUPERNATURAL SILHOUETTE LAYER IN DOORWAY ── */}
@@ -159,7 +164,7 @@ function Tile({
                 src="/simulator/arjun.jpg"
                 alt="Arjun"
                 className="h-full w-full object-cover brightness-95 contrast-110"
-                loading="lazy"
+                loading="eager"
               />
             )}
           </div>
@@ -223,6 +228,170 @@ function Tile({
   );
 }
 
+// ── Web Audio & Speech Demon "SCATTER" Voice Synthesizer ───────────────────────
+
+function playScatterVoice() {
+  if (typeof window === "undefined") return;
+
+  // 1. Spoken eerie demonic vocal layer via Web Speech API
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance("Scatter.");
+      u.pitch = 0.05; // deepest pitch
+      u.rate = 0.55;  // slow, ominous cadence
+      u.volume = 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const maleVoice = voices.find(
+        (v) =>
+          v.lang.startsWith("en") &&
+          (v.name.toLowerCase().includes("david") ||
+            v.name.toLowerCase().includes("male") ||
+            v.name.toLowerCase().includes("natural") ||
+            v.name.toLowerCase().includes("google"))
+      );
+      if (maleVoice) u.voice = maleVoice;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // SpeechSynthesis error fallback
+    }
+  }
+
+  // 2. Subsonic Demonic Earthquake Rumble & Guttural Resonance
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return;
+  const c = new AudioCtx();
+  const t = c.currentTime;
+
+  // 1. Subsonic Demonic Bass Drop (48 Hz -> 26 Hz) with saturation distortion
+  const sub = c.createOscillator();
+  const subGain = c.createGain();
+  sub.type = "sawtooth";
+  sub.frequency.setValueAtTime(48, t);
+  sub.frequency.exponentialRampToValueAtTime(26, t + 1.8);
+
+  const dist = c.createWaveShaper();
+  const n_pts = 256;
+  const curve = new Float32Array(n_pts);
+  for (let i = 0; i < n_pts; ++i) {
+    const x = (i * 2) / n_pts - 1;
+    curve[i] = ((3 + 15) * x * 20 * Math.PI) / (180 + 15 * Math.abs(x));
+  }
+  dist.curve = curve;
+
+  subGain.gain.setValueAtTime(0.001, t);
+  subGain.gain.linearRampToValueAtTime(0.48, t + 0.08);
+  subGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+
+  const subLp = c.createBiquadFilter();
+  subLp.type = "lowpass";
+  subLp.frequency.setValueAtTime(160, t);
+
+  sub.connect(dist).connect(subLp).connect(subGain).connect(c.destination);
+  sub.start(t);
+  sub.stop(t + 2.0);
+
+  // 2. Fricative Sibilant "S" (high-passed noise burst at t = 0 to 0.22s)
+  const sNoise = c.createBuffer(1, Math.floor(c.sampleRate * 0.25), c.sampleRate);
+  const sData = sNoise.getChannelData(0);
+  for (let i = 0; i < sData.length; i++) sData[i] = Math.random() * 2 - 1;
+  const sSrc = c.createBufferSource();
+  sSrc.buffer = sNoise;
+  const sFilter = c.createBiquadFilter();
+  sFilter.type = "bandpass";
+  sFilter.frequency.setValueAtTime(5400, t);
+  sFilter.Q.value = 3.2;
+  const sGain = c.createGain();
+  sGain.gain.setValueAtTime(0.001, t);
+  sGain.gain.linearRampToValueAtTime(0.42, t + 0.04);
+  sGain.gain.linearRampToValueAtTime(0.001, t + 0.22);
+  sSrc.connect(sFilter).connect(sGain).connect(c.destination);
+  sSrc.start(t);
+
+  // 3. Guttural Monstrous Formants "CA-TTER" (t = 0.18s to 1.35s)
+  const formants = [
+    { freq: 650, gain: 0.36, q: 4.5 },
+    { freq: 1480, gain: 0.26, q: 5.5 },
+    { freq: 2350, gain: 0.16, q: 6.0 },
+  ];
+
+  formants.forEach((f) => {
+    const osc1 = c.createOscillator();
+    const osc2 = c.createOscillator();
+    osc1.type = "sawtooth";
+    osc2.type = "square";
+    osc1.frequency.setValueAtTime(56, t + 0.18);
+    osc1.frequency.exponentialRampToValueAtTime(38, t + 1.35);
+    osc2.frequency.setValueAtTime(57.6, t + 0.18);
+    osc2.frequency.exponentialRampToValueAtTime(39, t + 1.35);
+
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(f.freq, t + 0.18);
+    bp.frequency.linearRampToValueAtTime(f.freq * 0.82, t + 1.2);
+    bp.Q.value = f.q;
+
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, t + 0.18);
+    g.gain.linearRampToValueAtTime(f.gain, t + 0.28);
+    g.gain.setValueAtTime(f.gain, t + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+
+    osc1.connect(bp);
+    osc2.connect(bp);
+    bp.connect(g).connect(c.destination);
+
+    osc1.start(t + 0.18);
+    osc2.start(t + 0.18);
+    osc1.stop(t + 1.45);
+    osc2.stop(t + 1.45);
+  });
+}
+
+// ── Realistic Suspended Hanging Skeleton ─────────────────────────────────────
+
+function HangingSkeleton({ active }: { active: boolean }) {
+  return (
+    <AnimatePresence>
+      {active && (
+        <motion.div
+          initial={{ y: "-125%", opacity: 0 }}
+          animate={{
+            y: ["-125%", "6%", "-2%", "1%", "0%"],
+            rotate: [0, -7, 5, -2, 1, 0],
+            opacity: [0, 1, 0.98, 0.95, 0],
+          }}
+          exit={{ y: "-125%", opacity: 0, transition: { duration: 0.6 } }}
+          transition={{
+            y: { duration: 1.15, times: [0, 0.44, 0.68, 0.86, 1], ease: "easeOut" },
+            rotate: { duration: 4.8, times: [0, 0.25, 0.48, 0.68, 0.86, 1], ease: "easeInOut" },
+            opacity: { duration: 5.1, times: [0, 0.08, 0.72, 0.9, 1] },
+          }}
+          className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 z-40 h-[460px] w-[260px] select-none flex flex-col items-center"
+          style={{ transformOrigin: "50% 0%" }}
+        >
+          {/* Frayed Heavy Suspension Rope */}
+          <div className="h-[70px] w-[3.5px] bg-gradient-to-b from-[#3a2c20] via-[#6e5844] to-[#2b1e14] shadow-[0_0_10px_rgba(0,0,0,0.95)]" />
+
+          {/* Realistic Blood-Soaked Suspended Skeleton */}
+          <div className="relative -mt-1 w-full h-[380px] overflow-visible">
+            <img
+              src="/simulator/blood-skeleton.jpg"
+              alt="Suspended Blood Skeleton"
+              className="h-full w-full object-contain filter contrast-130 brightness-110 drop-shadow-[0_12px_40px_rgba(181,43,60,0.85)] mix-blend-screen"
+              loading="eager"
+            />
+            {/* Gory red ambiance overlay */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#8F1D2C]/20 to-[#ff122f]/30 mix-blend-color-dodge" />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 function OmenTile({ breach }: { breach: boolean }) {
   return (
     <motion.div
@@ -230,30 +399,50 @@ function OmenTile({ breach }: { breach: boolean }) {
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94, filter: "blur(8px)" }}
-      transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-      className="relative aspect-video overflow-hidden rounded-[13px] border border-[#B52B3C]/80 bg-black shadow-[0_0_40px_-5px_rgba(181,43,60,0.65)]"
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className="relative aspect-video overflow-hidden rounded-[13px] border border-[#B52B3C] bg-[#050307] shadow-[0_0_35px_-5px_rgba(181,43,60,0.7),inset_0_0_25px_rgba(181,43,60,0.35)]"
     >
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 100%, rgba(143, 29, 44, 0.7), #000 75%)",
+            "radial-gradient(ellipse at 50% 65%, rgba(143, 29, 44, 0.75) 0%, #080509 72%)",
         }}
       />
+      {/* OMEN Supernatural Entity: Hooded Figure with Piercing Crimson Eyes */}
       <motion.div
-        className="face-jitter absolute inset-0 grid place-items-center"
-        animate={{ opacity: breach ? [0.92, 1] : [0.0, 0.75, 0.05, 0.6, 0.0] }}
-        transition={{ duration: breach ? 0.3 : 6.5, repeat: breach ? 0 : Infinity }}
+        className="absolute inset-0 flex items-center justify-center overflow-hidden"
+        animate={{
+          scale: breach ? [1.06, 1.22, 1.12] : [1.0, 1.05, 1.01],
+          x: [0, -2, 2, -1, 0],
+        }}
+        transition={{ duration: breach ? 0.35 : 4.5, repeat: Infinity, ease: "easeInOut" }}
       >
-        <Face className="h-[125%] -translate-y-2 contrast-150" />
+        <img
+          src="/simulator/omen-entity.jpg"
+          alt="OMEN Entity"
+          className="h-full w-full object-cover brightness-95 contrast-125 filter drop-shadow-[0_0_30px_rgba(255,18,47,0.85)]"
+          loading="eager"
+        />
+        {/* Piercing Crimson Pupils Glow */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="relative h-full w-full">
+            <span className="absolute left-[45.2%] top-[40.5%] h-2 w-2 rounded-full bg-[#ff122f] shadow-[0_0_12px_#ff122f] animate-ping opacity-85" />
+            <span className="absolute right-[45.2%] top-[40.5%] h-2 w-2 rounded-full bg-[#ff122f] shadow-[0_0_12px_#ff122f] animate-ping opacity-85" />
+          </div>
+        </div>
       </motion.div>
-      <div className="static-noise absolute inset-0 opacity-30" />
-      <div className="scanlines absolute inset-0 opacity-70" />
-      <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/85 px-2 py-0.5 text-[10.5px] font-ibm text-[#B52B3C] border border-[#B52B3C]/40">
-        <Eye size={11} className="text-[#B52B3C]" /> OMEN
+      {/* Static noise & CRT scanlines */}
+      <div className="static-noise absolute inset-0 opacity-40 pointer-events-none" />
+      <div className="scanlines absolute inset-0 opacity-80 pointer-events-none" />
+      {/* Hijacked Signal Indicator */}
+      <div className="absolute right-2 top-2 font-ibm text-[9px] uppercase tracking-widest text-[#B52B3C] flex items-center gap-1.5 bg-black/75 px-1.5 py-0.5 rounded border border-[#B52B3C]/30">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#ff122f] animate-pulse" />
+        <span>[SIGNAL HIJACKED]</span>
       </div>
-      <div className="absolute right-2 top-2 font-ibm text-[9px] uppercase tracking-widest text-[#B52B3C]/80">
-        [null, null]
+      {/* Nameplate */}
+      <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/85 px-2 py-0.5 text-[10.5px] font-ibm text-[#B52B3C] border border-[#B52B3C]/40 backdrop-blur">
+        <Eye size={11} className="text-[#B52B3C] animate-pulse" /> OMEN
       </div>
     </motion.div>
   );
@@ -269,11 +458,12 @@ export function Simulator() {
   const [breach, setBreach] = useState(false);
   const [scare, setScare] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [skeletonActive, setSkeletonActive] = useState(false);
   const [arjun, setArjun] = useState<ArjunPhase>("live");
   const [log, setLog] = useState<string[]>(["Session 3d1e. Eligible targets: 2"]);
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: 1, from: "Arjun", text: "can you guys hear me?" },
-    { id: 2, from: "Harshita", text: "loud and clear lol" },
+    { id: 2, from: "Maya", text: "loud and clear lol" },
   ]);
   const timers = useRef<number[]>([]);
   const idc = useRef(10);
@@ -344,21 +534,14 @@ export function Simulator() {
   const triggerGlitch = () => {
     setGlitch(true);
     playCue("static");
-    note("Signal corruption → Harshita");
+    note("Signal corruption → Maya");
     later(() => setGlitch(false), 1300);
-  };
-
-  const triggerShadow = () => {
-    setShadow(true);
-    playCue("steps");
-    note("Shadow apparition → Harshita");
-    later(() => setShadow(false), 4200);
   };
 
   const triggerPossess = () => {
     setPossessed(true);
     playCue("static");
-    note("Screen possession → Harshita");
+    note("Screen possession → Maya");
     later(() => playCue("sting"), 900);
     later(() => setPossessed(false), 2800);
   };
@@ -366,21 +549,31 @@ export function Simulator() {
   const summon = () => {
     if (omen) return;
     setOmen(true);
-    playCue("breath");
-    note("OMEN summoned. Phantom participant joined.");
-    later(() => setTyping(true), 1800);
+    setSkeletonActive(true);
+    playScatterVoice();
+    note("OMEN summoned. Entity seized feed.");
+    later(() => setTyping(true), 600);
     later(() => {
       setTyping(false);
-      say("I have been here the whole time.");
-    }, 4200);
+      say("SCATTER.");
+    }, 1400);
+    // User requested: "just bring the image for a couple of seconds and thn remove it every time the button is clicked"
+    later(() => {
+      setOmen(false);
+      note("OMEN vanished. Signal restored.");
+    }, 3800);
+    later(() => setSkeletonActive(false), 5200);
   };
 
   // Full possession: escalating supernatural takeover; auto-restores after 14s
   const fullPossession = () => {
     release();
-    note("▲ FULL POSSESSION → Harshita");
+    note("▲ FULL POSSESSION → Maya");
     setBreach(true);
     setOmen(true);
+    setSkeletonActive(true);
+    playScatterVoice();
+    later(() => setSkeletonActive(false), 5200);
     playCue("static");
     later(() => {
       playCue("screech");
@@ -404,9 +597,7 @@ export function Simulator() {
   const controls: { label: string; icon: typeof Zap; fn: () => void }[] = [
     { label: "Summon OMEN", icon: Ghost, fn: summon },
     { label: "Signal Corruption", icon: Zap, fn: triggerGlitch },
-    { label: "Shadow Apparition", icon: Radio, fn: triggerShadow },
     { label: "Screen Possession", icon: Skull, fn: triggerPossess },
-    { label: "Whisper", icon: Waves, fn: () => { playCue("whisper"); note("Whisper → Harshita"); } },
   ];
 
   return (
@@ -451,8 +642,8 @@ export function Simulator() {
       {/* ── Main Content Container (Harmonized container-x) ── */}
       <div className="container-x relative z-10">
         {/* ── Eyebrow & Two-Line Heading ── */}
-        <div className="mb-9 text-center select-none">
-          <div className="mb-3 inline-flex items-center gap-3">
+        <div className="mb-9 text-center select-none flex flex-col items-center justify-center mx-auto">
+          <div className="mb-3 inline-flex items-center justify-center gap-3 mx-auto">
             <span className="h-px w-9 bg-gradient-to-r from-transparent to-[#8F1D2C]" />
             <span className="font-ibm text-[11px] uppercase tracking-[0.22em] text-[#B6AAA3]">
               INTERACTIVE DEMO
@@ -461,41 +652,34 @@ export function Simulator() {
           </div>
 
           {/* Exact Two-Line Heading Composition */}
-          <div className="flex flex-col items-center justify-center">
-            <h2 className="font-cormorant text-[clamp(48px,4.5vw,76px)] font-semibold leading-[0.92] tracking-[0.01em] text-[#E8DFD4]">
+          <div className="flex flex-col items-center justify-center text-center">
+            <h2 className="text-center font-cormorant text-[clamp(48px,4.5vw,76px)] font-semibold leading-[0.92] tracking-[0.01em] text-[#E8DFD4]">
               BE THE
             </h2>
-            <div className="font-horror-display text-[clamp(56px,5.4vw,90px)] font-normal leading-[0.88] tracking-[-0.02em] text-[#B52B3C] drop-shadow-[0_4px_28px_rgba(181,43,60,0.55)]">
+            <div className="text-center font-horror-display text-[clamp(56px,5.4vw,90px)] font-normal leading-[0.88] tracking-[-0.02em] text-[#B52B3C] drop-shadow-[0_4px_28px_rgba(181,43,60,0.55)]">
               DIRECTOR.
             </div>
           </div>
-
-          <p className="mx-auto mt-5 max-w-[680px] text-center font-dmsans text-[15px] md:text-[16px] leading-[1.5] text-[#B6AAA3]">
-            A simulation of the OMEN meeting room. Haunt Harshita from the director's console.
-            <br className="hidden sm:inline" /> Turn the sound on. Press{" "}
-            <kbd className="rounded border border-white/12 bg-white/[0.04] px-1.5 py-0.5 font-ibm text-xs text-[#E8DFD4]">
-              esc
-            </kbd>{" "}
-            at any time to purge everything.
-          </p>
         </div>
 
         {/* ── Main Grid (Meeting Panel + 340px Director Console) ── */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, margin: "160px" }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
           className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] items-stretch"
         >
           {/* ── Left Column: Meeting Interface (~1044px Wide) ── */}
           <div
-            className={`relative flex min-h-[475px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/38 bg-[#100D11]/95 p-4 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md transition-[border-color,box-shadow] duration-700 md:p-5 ${
+            className={`relative flex min-h-[475px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/65 bg-[#100D11]/95 p-4 shadow-[0_20px_80px_-15px_rgba(0,0,0,0.95),0_0_35px_-8px_rgba(181,43,60,0.35),inset_0_0_24px_rgba(143,29,44,0.18)] backdrop-blur-md transition-[border-color,box-shadow] duration-700 md:p-5 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C] before:to-transparent ${
               breach
                 ? "!border-[#B52B3C] shadow-[0_0_80px_-10px_rgba(181,43,60,0.55)]"
                 : ""
             }`}
           >
+            {/* Suspended Hanged Skeleton Animation on Summon / Full Possession */}
+            <HangingSkeleton active={skeletonActive} />
             {/* Top Bar with URL & Timestamp */}
             <div className="mb-3 flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
@@ -520,7 +704,7 @@ export function Simulator() {
               >
                 <Tile
                   kind="host"
-                  name="Vicky (host)"
+                  name="Devon (host)"
                   glitch={false}
                   shadow={false}
                   dim={possessed}
@@ -529,7 +713,7 @@ export function Simulator() {
                 />
                 <Tile
                   kind="target"
-                  name="Harshita"
+                  name="Maya"
                   speaking
                   glitch={glitch}
                   shadow={shadow}
@@ -552,7 +736,7 @@ export function Simulator() {
                   ) : (
                     <div
                       key="slot"
-                      className="aspect-video rounded-[13px] border border-dashed border-white/[0.06] bg-black/25 flex items-center justify-center font-ibm text-[10px] uppercase tracking-widest text-[#B6AAA3]/30"
+                      className="aspect-video rounded-[13px] border border-dashed border-[#8F1D2C]/30 bg-black/25 flex items-center justify-center font-ibm text-[10px] uppercase tracking-widest text-[#B6AAA3]/30"
                     >
                       [OPEN SLOT]
                     </div>
@@ -561,7 +745,7 @@ export function Simulator() {
               </div>
 
               {/* Chat Panel */}
-              <div className="flex min-h-[220px] flex-col rounded-[13px] border border-white/[0.08] bg-[#0c0a0f]/85 p-3 shadow-inner">
+              <div className="flex min-h-[220px] flex-col rounded-[13px] border border-[#8F1D2C]/40 bg-[#0c0a0f]/90 p-3 shadow-[inset_0_0_18px_rgba(143,29,44,0.18)]">
                 <div className="mb-2.5 flex items-center gap-2 border-b border-white/[0.08] pb-2 text-[11.5px] font-dmsans font-medium text-[#E8DFD4]">
                   <MessageSquare size={13} className="text-[#B52B3C]" />
                   <span>Chat</span>
@@ -659,8 +843,8 @@ export function Simulator() {
           {/* ── Right Column: Director Console (Strictly 340px) ── */}
           <aside
             aria-label="Director console (simulation)"
-            className={`flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between rounded-[16px] border border-[#8F1D2C]/38 bg-[#171116]/95 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-md transition-colors duration-700 ${
-              active ? "!border-[#B52B3C]/80 shadow-[0_0_35px_-8px_rgba(181,43,60,0.4)]" : ""
+            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/65 bg-[#171116]/95 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.35),inset_0_0_20px_rgba(143,29,44,0.16)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
+              active ? "!border-[#B52B3C] shadow-[0_0_35px_-8px_rgba(181,43,60,0.55)]" : ""
             }`}
           >
             <div>
@@ -756,11 +940,15 @@ export function Simulator() {
             <div aria-hidden className="static-noise absolute inset-0 opacity-30" />
             <motion.div
               initial={{ scale: 0.7 }}
-              animate={{ scale: 1.25 }}
+              animate={{ scale: [0.7, 1.35, 1.6] }}
               transition={{ duration: 1.5, ease: "easeIn" }}
-              className="face-jitter relative h-[88vh] w-[88vw]"
+              className="relative flex items-center justify-center h-[88vh] w-[88vw]"
             >
-              <Face className="h-full w-full contrast-150" />
+              <img
+                src="/cinematic/cinematic-entity.png"
+                alt="Entity apparition"
+                className="max-h-[85vh] w-auto object-contain contrast-150 brightness-110 filter drop-shadow-[0_0_60px_rgba(255,18,47,0.85)]"
+              />
             </motion.div>
             <span className="absolute bottom-6 font-ibm text-[10px] uppercase tracking-[0.3em] text-[#B6AAA3]">
               Click or press Esc to dismiss

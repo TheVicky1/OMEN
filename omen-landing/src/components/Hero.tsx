@@ -70,13 +70,13 @@ export function Hero() {
       {/* Atmospheric Watching Eyes in deep upper background */}
       <WatchingEyes className="absolute left-1/2 top-20 sm:top-24 md:top-28 -translate-x-1/2 z-0" />
 
-      <div className="container-x relative z-10 text-center">
+      <div className="container-x relative z-10 text-center flex flex-col items-center justify-center">
         {/* Hackathon Pill */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.15, ease }}
-          className="mx-auto mb-6 inline-flex max-w-[92%] items-center gap-2 sm:gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-3.5 backdrop-blur-md"
+          className="mx-auto mb-6 inline-flex max-w-[92%] items-center justify-center gap-2 sm:gap-2.5 rounded-full border border-blood-glow/30 bg-blood/10 py-1.5 pl-3 pr-3.5 backdrop-blur-md"
         >
           <span className="rec-dot h-2 w-2 rounded-full bg-blood-glow shrink-0" />
           <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.2em] text-bone-dim truncate">
@@ -85,15 +85,15 @@ export function Hero() {
         </motion.div>
 
         {/* Main Headline (Proportional, balanced 2-line structure) */}
-        <div className="relative mx-auto max-w-4xl px-2 sm:px-0">
+        <div className="relative mx-auto max-w-4xl px-2 sm:px-0 text-center flex flex-col items-center justify-center">
           <h1
-            className="leading-[0.98] tracking-tight break-words"
+            className="w-full text-center leading-[0.98] tracking-tight break-words"
             style={{ visibility: alt ? "hidden" : "visible" }}
           >
-            <span className="block font-cormorant font-normal text-[#E8DFD4] text-4xl sm:text-6xl md:text-7xl lg:text-[5.2rem]">
+            <span className="block text-center font-cormorant font-normal text-[#E8DFD4] text-4xl sm:text-6xl md:text-7xl lg:text-[5.2rem]">
               The meeting was
             </span>
-            <span className="block font-horror-display text-[#B52B3C] text-5xl sm:text-7xl md:text-8xl lg:text-[6rem] drop-shadow-[0_0_35px_rgba(181,43,60,0.55)]">
+            <span className="block text-center font-horror-display text-[#B52B3C] text-5xl sm:text-7xl md:text-8xl lg:text-[6rem] drop-shadow-[0_0_35px_rgba(181,43,60,0.55)]">
               never private.
             </span>
           </h1>
@@ -113,12 +113,12 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.45, ease }}
-          className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-bone-dim sm:text-lg md:text-xl font-normal"
+          className="mx-auto mt-6 max-w-2xl text-center text-base leading-relaxed text-bone-dim sm:text-lg md:text-xl font-normal"
         >
-          <span className="block text-bone font-medium tracking-wide">
+          <span className="block text-center text-bone font-medium tracking-wide">
             A real video call. A hidden director. An uninvited presence.
           </span>
-          <span className="mt-1.5 block text-sm sm:text-base text-bone-mute">
+          <span className="mt-1.5 block text-center text-sm sm:text-base text-bone-mute">
             One of you secretly orchestrates the encounter. Everyone else only knows that someone else is in the call.
           </span>
         </motion.p>
