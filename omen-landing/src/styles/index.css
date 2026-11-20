@@ -416,3 +416,13 @@ main h1, main h2, main h3, main h4, main p, main li {
 main h1:hover, main h2:hover, main h3:hover, main h4:hover, main p:hover, main li:hover {
   opacity: 0.95;
 }
+
+/* Frameless text panels: no box, just a thin vertical rule and a soft shadow halo for legibility */
+.halo-panel {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid rgba(236, 231, 223, 0.22);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
+}
+.halo-panel-blood { border-left-color: rgba(211, 18, 47, 0.7); }
+.halo-panel h3, .halo-panel p, .halo-panel li { text-shadow: inherit; }

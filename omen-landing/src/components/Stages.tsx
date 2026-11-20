@@ -13,7 +13,7 @@ const stages = [
 
 function Preview({ stage }: { stage: number }) {
   return (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/[0.08] bg-ink-900">
+    <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-blood/30 bg-ink-900 shadow-[0_0_60px_-10px_rgba(211,18,47,0.35)]">
       <div className="absolute inset-0 transition-all duration-700" style={{ background: `radial-gradient(ellipse at 50% 70%, hsl(215 15% ${stage >= 4 ? 4 : 16 - stage * 2}%), #000 80%)`, filter: stage >= 2 ? "saturate(0.6)" : "none" }} />
       <svg viewBox="0 0 160 120" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden>
         <circle cx="80" cy="56" r="17" fill="#23232a" opacity={stage === 4 ? 0.3 : 1} />
@@ -42,7 +42,7 @@ export function Stages() {
       <div className="container-x">
         <SectionHead eyebrow="The director's dial" title={<>Four stages of <span className="chroma italic text-blood-glow">possession.</span></>} sub="The director sets the ceiling. Raise it slowly, or all at once. The target can end it any time." />
         <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-2">
-          <div className="glass rounded-2xl p-6">
+          <div className="relative p-2">
             <Preview stage={s} />
             <div className="mt-6 flex items-center gap-4">
               <input type="range" min={1} max={4} step={1} value={s} onChange={(e) => pick(Number(e.target.value))} aria-label="Possession stage" className="w-full" />
