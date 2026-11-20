@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 export function BurningSkullCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<HTMLDivElement>(null);
+  const darkRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Only activate for pointer (desktop mouse) devices
@@ -16,7 +17,9 @@ export function BurningSkullCursor() {
 
     const cursorEl = cursorRef.current;
     const lightEl = lightRef.current;
-    if (!cursorEl || !lightEl) return;
+    const darkEl = darkRef.current;
+    if (!cursorEl || !lightEl || !darkEl) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 2;
@@ -43,12 +46,18 @@ export function BurningSkullCursor() {
       currentY += (targetY - currentY) * 0.28;
 
       flickerPhase += 0.08;
-      const flickerScale = 1.0 + Math.sin(flickerPhase) * 0.035;
-      const flickerOpacity = 0.92 + Math.cos(flickerPhase * 1.6) * 0.08;
+      const flick = reduceMotion ? 0 : Math.sin(flickerPhase) * 0.035 + Math.sin(flickerPhase * 2.7) * 0.02;
+      const flickerScale = 1.0 + flick;
+      const flickerOpacity = reduceMotion ? 1 : 0.92 + Math.cos(flickerPhase * 1.6) * 0.08;
+      // Lantern radius breathes like a real flame; drives the darkness mask
+      const radius = 250 * (1 + flick * 1.4);
 
       cursorEl.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
       lightEl.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) scale(${flickerScale})`;
       lightEl.style.opacity = `${flickerOpacity}`;
+      darkEl.style.setProperty("--lx", `${currentX}px`);
+      darkEl.style.setProperty("--ly", `${currentY}px`);
+      darkEl.style.setProperty("--lr", `${radius}px`);
 
       rafId = requestAnimationFrame(render);
     };
@@ -69,10 +78,23 @@ export function BurningSkullCursor() {
 
   return (
     <>
+      {/* ── Haunted Darkness: whole page is shadowed; only the lantern reveals it ── */}
+      <div
+        ref={darkRef}
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[60] select-none hidden [@media(pointer:fine)]:block"
+        style={{
+          ["--lx" as string]: "50vw",
+          ["--ly" as string]: "40vh",
+          ["--lr" as string]: "250px",
+          background:
+            "radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(2,2,4,0) 0%, rgba(2,2,4,0.16) 35%, rgba(2,2,4,0.55) 65%, rgba(2,2,4,0.78) 100%)",
+        }}
+      />
       {/* ── Fiery Ambient Light Emitter (Illuminates Nearby Elements) ── */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[42] overflow-hidden select-none hidden [@media(pointer:fine)]:block"
+        className="pointer-events-none fixed inset-0 z-[61] overflow-hidden select-none hidden [@media(pointer:fine)]:block"
       >
         <div
           ref={lightRef}

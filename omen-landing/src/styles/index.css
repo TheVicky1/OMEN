@@ -400,16 +400,7 @@ body {
   animation: flame-sway-right 0.58s ease-in-out infinite alternate;
 }
 
-/* Atmospheric text hover glow & Dim Text Lantern Reveal */
-p, .text-ash, .text-dim, .section-subhead {
-  opacity: 0.62;
-  transition: opacity 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
-}
-p:hover, .text-ash:hover, .text-dim:hover, .section-subhead:hover,
-*:hover > p, *:hover > .text-ash, *:hover > .text-dim {
-  opacity: 0.95;
-}
-
+/* Atmospheric text hover glow (dimming now handled by the lantern darkness layer) */
 h1, h2, h3, h4 {
   transition: text-shadow 0.35s ease, filter 0.35s ease, color 0.35s ease;
 }
