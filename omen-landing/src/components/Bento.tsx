@@ -38,7 +38,7 @@ function Intensity() {
 
 export function Bento() {
   return (
-    <section id="features" className="scroll-mt-24 py-28 md:py-36">
+    <section id="features" className="scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
         <SectionHead
           eyebrow="Features"

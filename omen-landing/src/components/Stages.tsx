@@ -38,10 +38,10 @@ export function Stages() {
   const pick = (n: number) => { setS(n); playCue(stages[n - 1].cue); };
 
   return (
-    <section id="stages" className="relative scroll-mt-24 py-28 md:py-36">
+    <section id="stages" className="relative scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
         <SectionHead eyebrow="The director's dial" title={<>Four stages of <span className="chroma italic text-blood-glow">possession.</span></>} sub="The director sets the ceiling. Raise it slowly, or all at once. The target can end it any time." />
-        <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-2">
+        <div className="grid items-center gap-8 md:grid-cols-2">
           <div className="glass rounded-2xl p-6">
             <Preview stage={s} />
             <div className="mt-6 flex items-center gap-4">

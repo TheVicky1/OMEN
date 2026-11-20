@@ -61,14 +61,14 @@ export function Encounters() {
   const pick = (i: number) => { setActive(i); setTime(0); };
 
   return (
-    <section id="encounters" className="scroll-mt-24 py-28 md:py-36">
+    <section id="encounters" className="scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
         <SectionHead
           eyebrow="Encounters"
           title={<>Scripted like <span className="italic text-blood-glow">cinema.</span></>}
           sub="Each encounter is a timeline of coordinated cues, with sound, interface and apparition working together. Scrub through one."
         />
-        <div className="mx-auto max-w-4xl">
+        <div className="w-full">
           <div role="tablist" aria-label="Encounters" className="mb-6 flex flex-wrap justify-center gap-2">
             {encounters.map((e, i) => (
               <button

@@ -15,10 +15,10 @@ const faqs = [
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="scroll-mt-24 py-28 md:py-36">
-      <div className="container-x max-w-3xl">
+    <section id="faq" className="scroll-mt-24 py-14 md:py-18">
+      <div className="container-x">
         <SectionHead eyebrow="FAQ" title={<>Questions, <span className="italic text-blood-glow">answered.</span></>} />
-        <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+        <div className="mx-auto max-w-3xl divide-y divide-white/[0.07] border-y border-white/[0.07]">
           {faqs.map(([q, a], i) => {
             const isOpen = open === i;
             return (

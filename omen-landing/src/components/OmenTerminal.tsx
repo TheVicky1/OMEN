@@ -79,7 +79,7 @@ export function OmenTerminal() {
   };
 
   return (
-    <section id="terminal" className="relative scroll-mt-24 py-28 md:py-36">
+    <section id="terminal" className="relative scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
         <SectionHead eyebrow="It knows you're here" title={<>Talk to <span className="chroma italic text-blood-glow">it.</span></>} sub="OMEN reads only your clock, locally. Say something." />
         <div ref={ref} className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-crt/25 bg-black shadow-[0_0_60px_-24px_rgba(45,255,122,0.35)]">

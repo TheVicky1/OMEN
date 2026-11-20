@@ -15,7 +15,7 @@ export function FinalCTA() {
   };
 
   return (
-    <section id="join" className="relative scroll-mt-24 overflow-hidden py-32 md:py-44">
+    <section id="join" className="relative scroll-mt-24 overflow-hidden py-18 md:py-24">
       <motion.div
         aria-hidden
         animate={{ opacity: [0.5, 0.9, 0.5] }}
@@ -23,10 +23,23 @@ export function FinalCTA() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-[700px] w-[900px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(211,18,47,0.28),transparent_65%)]"
       />
       <div className="container-x relative text-center">
-        <Reveal><p className="eyebrow mb-6">Early access</p></Reveal>
+        <Reveal>
+          <div className="mb-3.5 inline-flex items-center gap-2">
+            <span className="h-px w-6 bg-[#8F1D2C]/60" />
+            <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#B6AAA3]">
+              Early access
+            </span>
+            <span className="h-px w-6 bg-[#8F1D2C]/60" />
+          </div>
+        </Reveal>
         <Reveal delay={0.08}>
-          <h2 className="display text-6xl md:text-8xl">
-            Someone else is <span className="italic text-blood-glow">in the call.</span>
+          <h2 className="leading-[0.98] tracking-tight">
+            <span className="block font-cormorant font-normal text-[#E8DFD4] text-4xl sm:text-6xl md:text-7xl">
+              Someone else is
+            </span>
+            <span className="block font-horror-display text-[#B52B3C] text-5xl sm:text-7xl md:text-8xl drop-shadow-[0_0_35px_rgba(181,43,60,0.5)]">
+              in the call.
+            </span>
           </h2>
         </Reveal>
         <Reveal delay={0.16}>

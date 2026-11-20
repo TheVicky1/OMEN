@@ -37,7 +37,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="top" className="relative flex min-h-[92svh] items-center justify-center overflow-hidden pt-24 pb-16">
+    <section id="top" className="relative flex min-h-[85svh] items-center justify-center overflow-hidden pt-20 pb-12">
       {/* Ambient background glow */}
       <div
         aria-hidden
@@ -87,11 +87,13 @@ export function Hero() {
         {/* Main Headline (Proportional, balanced 2-line structure) */}
         <div className="relative mx-auto max-w-4xl px-2 sm:px-0">
           <h1
-            className="font-serif text-[1.95rem] xs:text-[2.35rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] font-normal leading-[1.08] tracking-[-0.02em] text-bone break-words"
+            className="leading-[0.98] tracking-tight break-words"
             style={{ visibility: alt ? "hidden" : "visible" }}
           >
-            <span className="block">The meeting was</span>
-            <span className="italic text-blood-glow drop-shadow-[0_0_24px_rgba(255,48,80,0.55)]">
+            <span className="block font-cormorant font-normal text-[#E8DFD4] text-4xl sm:text-6xl md:text-7xl lg:text-[5.2rem]">
+              The meeting was
+            </span>
+            <span className="block font-horror-display text-[#B52B3C] text-5xl sm:text-7xl md:text-8xl lg:text-[6rem] drop-shadow-[0_0_35px_rgba(181,43,60,0.55)]">
               never private.
             </span>
           </h1>

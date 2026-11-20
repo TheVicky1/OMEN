@@ -32,7 +32,7 @@ function Col({ tag, title, items, dark }: { tag: string; title: string; items: s
 
 export function DualReality() {
   return (
-    <section className="py-28 md:py-36">
+    <section className="py-14 md:py-18">
       <div className="container-x">
         <SectionHead
           eyebrow="Two realities"

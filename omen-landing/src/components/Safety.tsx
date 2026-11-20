@@ -10,7 +10,7 @@ const promises = [
 
 export function Safety() {
   return (
-    <section id="safety" className="relative scroll-mt-24 py-28 md:py-36">
+    <section id="safety" className="relative scroll-mt-24 py-14 md:py-18">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-ink-900/60 to-transparent" />
       <div className="container-x relative">
         <SectionHead

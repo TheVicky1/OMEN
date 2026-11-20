@@ -81,7 +81,7 @@ const files = [
 
 export function IncidentArchive() {
   return (
-    <section id="incidents" className="relative scroll-mt-24 py-28 md:py-36">
+    <section id="incidents" className="relative scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
         <SectionHead
           eyebrow="Black box recordings"
