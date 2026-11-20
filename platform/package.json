@@ -28,5 +28,9 @@
     "video-conferencing"
   ],
   "author": "OMEN Team",
-  "license": "MIT"
+  "license": "MIT",
+  "optionalDependencies": {
+    "@esbuild/linux-x64": "^0.28.2",
+    "@rollup/rollup-linux-x64-gnu": "^4.68.7"
+  }
 }
