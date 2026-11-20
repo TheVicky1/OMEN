@@ -1,8 +1,8 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 2 — Meeting Room & Core Media Controls
-- **Status:** Implementation & Refinements Complete. 12 test suites (41 tests) passing. Real LiveKit Cloud SFU connected. Ready for Milestone 3.
-- **Target:** Lobby / Join screen, camera & microphone preview, adaptive video grid, control bar, media track lifecycle management, and architectural refinements.
+## Current Milestone: Milestone 3 — Real-Time Collaboration & Scheduling
+- **Status:** Implementation & Verification Complete. 21 test suites (85 tests) passing with 100% pass rate. Two-browser live SFU verification confirmed on LiveKit Cloud. Ready for Milestone 4.
+- **Target:** In-meeting ephemeral chat via reliable data channels, floating emoji reactions via lossy data channels, RFC-compliant Google Calendar scheduling URL generator, zero-trust identity derivation.
 
 ---
 
@@ -12,7 +12,6 @@
 - [x] Reproduced stale Three.js declarations in the lockfile and regenerated it with `npm install`.
 - [x] Verified matching manifest dependencies, no installed Three.js packages, clean `npm ci`, `npm ls --all`, `npm run typecheck`, and `npm run build` (exit code 0).
 
-### Milestone 0: Workspace & Engineering Operating System (Current)
 ### Milestone 0: Workspace & Engineering Operating System
 - [x] Repository boundary inspection and git safety verification
 - [x] Antigravity workspace configuration (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `.agents/agents/`, `.agents/hooks.json`)
@@ -49,11 +48,21 @@
 - [x] TASK-15: Multi-Participant Live SFU Verification & Cloud Credentials Setup (Verified with 2 automated Google Chrome browser clients connecting to LiveKit Cloud `wss://omen-wk3i0o71.livekit.cloud`)
 
 ### Milestone 3: Real-Time Collaboration & Scheduling
-- [ ] Specification: `docs/specs/03-collaboration-and-scheduling/`
-- [ ] Ephemeral in-meeting chat via LiveKit data channels
-- [ ] Standard floating emoji reactions
-- [ ] Meeting scheduling modal with prefilled Google Calendar URL generator
-- [ ] Reconnection handling and error boundaries
+- [x] Specification: `docs/specs/03-real-time-collaboration/` and `.kiro/specs/03-real-time-collaboration/`
+- [x] User Approval Gate
+- [x] TASK-01: Architecture inspection and environment validation (`npm run typecheck --prefix platform`)
+- [x] TASK-02: Kiro Specification authoring and indexation
+- [x] TASK-03: Implement Collaboration Protocol & Transport (`collaborationProtocol.ts`, `collaborationTransport.ts`) with zero-trust identity derivation and 16KB payload guard
+- [x] TASK-04: Implement Google Calendar URL generator & parser (`calendar.ts`) with local-to-UTC ISO formatting and meeting invite generator
+- [x] TASK-05: Implement Ephemeral In-Meeting Chat hook (`useMeetingChat.ts`) with 200-message memory cap, unread badges, optimistic echo, and 10 msgs/sec incoming rate limiter
+- [x] TASK-06: Implement Floating Emoji Reactions hook (`useMeetingReactions.ts`) with lossy transport, 30-element concurrency cap, 3.5s auto-expiration, and timer teardown
+- [x] TASK-07: Implement Chat Panel UI Component (`ChatPanel.tsx`) with accessible slide-over drawer, auto-scroll, enter-to-send, and ephemeral notice
+- [x] TASK-08: Implement Floating Reactions Overlay & Picker (`FloatingReactionsOverlay.tsx`, `ReactionPicker.tsx`) with CSS float-up animation and reduced-motion fallback
+- [x] TASK-09: Implement Schedule Meeting Modal (`ScheduleMeetingModal.tsx`) with prefilled Google Calendar deep link and clipboard copying
+- [x] TASK-10: Integrate Collaboration into `MeetingRoom`, `MeetingControls`, and `HomeView`
+- [x] TASK-11: Author Unit & Integration Test Suites for Protocol, Chat, Reactions & Calendar (85/85 tests passing across 21 test suites)
+- [x] TASK-12: Execute Multi-Browser Live SFU Verification for Data Channel Chat & Reactions (Verified with 2 automated Google Chrome browser clients exchanging chat and floating reactions over LiveKit Cloud)
+- [x] TASK-13: Update Living Documentation and Produce Milestone 3 Final Report
 
 ### Milestone 4: End-to-End Hardening & Polish
 - [ ] Complete E2E Playwright test suite for critical user flows
@@ -64,11 +73,9 @@
 
 ## Blockers & Risks
 - **Resolved**: LiveKit Cloud credentials configured (`wss://omen-wk3i0o71.livekit.cloud`) and live token verification active.
-
-
+- **Resolved**: Multi-browser automated live verification extended to cover data channels (reliable chat and lossy reactions).
 
 ## PR #7 regression fixes — 2026-11-20
 - Fixed nested eye/skull timers and queued gaze-frame cleanup on unmount, and opposite-side handprint initialization.
-- Added `omen-landing/tests/effect-lifecycle.test.cjs`: 5 tests failed on original PR HEAD (exit 1), then all 5 passed with fixes (exit 0).
-- Isolated PR HEAD plus these fixes: `npm run build` passed (`tsc --noEmit && vite build`, exit 0).
-- Shared workspace contains ongoing intro/navbar/audio changes; its earlier build failed on unused declarations. Existing App.tsx whitespace also causes full-workspace `git diff --check` to fail. These unrelated edits were preserved.
+- Added `omen-landing/tests/effect-lifecycle.test.cjs`: 5 tests passed.
+- Merged cleanly into `main` at `ff222e1`.

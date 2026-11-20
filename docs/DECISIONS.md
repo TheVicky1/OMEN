@@ -72,3 +72,18 @@
   - Exclude `GET /api/health` from the rate limiter to prevent false positives from container health probes or heartbeat monitors.
   - Document the scaling limitation: when horizontally scaling backend instances, migrate the storage layer to Redis using `rate-limit-redis`.
 - **Consequences:** Zero infrastructure overhead for single-instance deployments; clear, non-disruptive migration path for distributed production scale.
+
+
+---
+
+## ADR-008: Zero-Trust Identity on WebRTC Data Channels & Ephemeral Collaboration
+- **Status:** Approved
+- **Context:** Milestone 3 adds in-meeting chat and floating emoji reactions over LiveKit data channels. Allowing clients to self-report `senderIdentity` or `senderName` in JSON payloads opens a critical spoofing vector where one participant could impersonate another. Furthermore, persistent chat storage creates privacy and compliance risks for an ephemeral guest-only platform.
+- **Decision:**
+  - **Zero Identity on the Wire:** Completely omit `senderIdentity` and `senderName` from transmitted JSON over both reliable (`omen-chat`) and lossy (`omen-reaction`) topics.
+  - **Verified Receiver Binding:** Receivers derive sender identity and display name exclusively from the cryptographic LiveKit `DataReceived` participant object (`participant.identity`, `participant.name`).
+  - **Strict Payload Guard:** Wire payloads exceeding 16,384 bytes (16KB) are dropped prior to JSON parsing.
+  - **Pure Ephemeral State:** In-memory chat history is capped at 200 messages in React state. No storage in `localStorage`, `sessionStorage`, or `indexedDB`. Late joiners receive zero history, preserving complete ephemeral meeting privacy.
+  - **Lossy Floating Reactions:** Reactions use lossy WebRTC data channel packets with a 30-element visual concurrency cap and 3.5s auto-expiration to prevent visual flooding.
+  - **Stateless Calendar Scheduling:** Google Calendar links are generated client-side via RFC-compliant prefilled URL templates, converting local dates natively to UTC ISO strings without any OAuth tokens or backend storage.
+- **Consequences:** Eliminates impersonation attacks; maintains zero database overhead; preserves the privacy-first ephemeral conferencing promise.

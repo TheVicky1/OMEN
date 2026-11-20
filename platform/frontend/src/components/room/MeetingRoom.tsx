@@ -8,6 +8,10 @@ import type { JoinMeetingConfig } from '../lobby/LobbyView.js';
 import { VideoGrid } from './VideoGrid.js';
 import { MeetingControls } from './MeetingControls.js';
 import { RoomConnectionManager } from './RoomConnectionManager.js';
+import { useMeetingChat } from '../../hooks/useMeetingChat.js';
+import { useMeetingReactions } from '../../hooks/useMeetingReactions.js';
+import { ChatPanel } from '../chat/ChatPanel.js';
+import { FloatingReactionsOverlay } from '../reactions/FloatingReactionsOverlay.js';
 
 function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
   const room = useRoomContext();
@@ -18,6 +22,66 @@ function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
     };
   }, [room, onRoom]);
   return null;
+}
+
+function MeetingContent({
+  meetingId,
+  participantName,
+  onLeave,
+}: {
+  meetingId: string;
+  participantName: string;
+  onLeave: () => void;
+}) {
+  const room = useRoomContext();
+
+  const {
+    messages,
+    unreadCount,
+    isChatOpen,
+    toggleChat,
+    closeChat,
+    sendMessage,
+    canSend: canSendChat,
+  } = useMeetingChat({ room, localParticipantName: participantName });
+
+  const {
+    activeReactions,
+    sendReaction,
+    canSend: canSendReaction,
+  } = useMeetingReactions({ room, localParticipantName: participantName });
+
+  return (
+    <>
+      {/* Floating Reactions Overlay (pointer-events-none, z-40) */}
+      <FloatingReactionsOverlay activeReactions={activeReactions} />
+
+      {/* Main Interactive Stage & Video Grid */}
+      <main className="flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative">
+        <VideoGrid />
+      </main>
+
+      {/* Ephemeral Chat Drawer (z-50) */}
+      <ChatPanel
+        isOpen={isChatOpen}
+        onClose={closeChat}
+        messages={messages}
+        onSendMessage={sendMessage}
+        canSend={canSendChat}
+      />
+
+      {/* Floating Bottom Control Bar */}
+      <MeetingControls
+        onLeaveMeeting={onLeave}
+        unreadChatCount={unreadCount}
+        isChatOpen={isChatOpen}
+        onToggleChat={toggleChat}
+        onSendReaction={sendReaction}
+        canSendReaction={canSendReaction}
+        meetingId={meetingId}
+      />
+    </>
+  );
 }
 
 interface MeetingRoomProps {
@@ -171,13 +235,12 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       {/* Connection State Monitor */}
       <RoomConnectionManager onRejoin={handleRejoin} onExit={handleLeave} />
 
-      {/* Main Interactive Stage & Video Grid */}
-      <main className="flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative">
-        <VideoGrid />
-      </main>
-
-      {/* Floating Bottom Control Bar */}
-      <MeetingControls onLeaveMeeting={handleLeave} />
+      {/* Main Interactive Stage & Collaboration Components */}
+      <MeetingContent
+        meetingId={meetingId}
+        participantName={config.participantName}
+        onLeave={handleLeave}
+      />
     </LiveKitRoom>
   );
 }

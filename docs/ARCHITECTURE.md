@@ -60,3 +60,11 @@
 ### 2. Rate Limiting Scaling Strategy
 - **Current Architecture (Single-Instance):** `express-rate-limit` utilizes an in-memory sliding window limiter (5 requests per minute per IP on `POST /api/token`). This incurs zero latency and requires no third-party infrastructure.
 - **Distributed Scaling Path:** In-memory rate limiting is node-local and not synchronized across horizontally scaled backend processes. When deploying multiple backend instances behind a round-robin load balancer, the limiter should be transitioned to a shared store via `rate-limit-redis` without altering the endpoint API contract.
+
+
+### 3. Real-Time Collaboration Subsystem (Milestone 3)
+- **Data Channels Architecture:** Uses native LiveKit data channels (`room.localParticipant.publishData`) multiplexed over existing WebRTC peer connections without separate WebSocket servers.
+  - **Topic `omen-chat` (Reliable):** Ephemeral text messages (`reliable: true`). Max payload 16KB. Memory bounded strictly to 200 items in React state. Incoming rate limited to 10 msgs/sec per participant. Zero persistence.
+  - **Topic `omen-reaction` (Lossy):** Ephemeral emoji reactions (`reliable: false`). Curated emoji set (`👍`, `👏`, `❤️`, `😂`, `😮`, `🎉`). Max 30 visual elements rendered simultaneously. 3.5s auto-expiration timers with unmount garbage collection.
+- **Zero-Trust Identity Resolution:** Wire JSON excludes sender identity and name. The receiving client binds identity strictly to the verified LiveKit `DataReceived` participant object, eliminating spoofing and identity tampering.
+- **Client-Side Calendar Scheduling:** Deep-link generation via RFC-compliant Google Calendar template URLs (`https://calendar.google.com/calendar/render?action=TEMPLATE...`). Converts local date/time into explicit UTC ISO strings (`YYYYMMDDTHHmmssZ`), natively resolving DST and timezone offsets with zero backend state.

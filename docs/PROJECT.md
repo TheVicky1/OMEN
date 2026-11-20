@@ -16,3 +16,11 @@ OMEN is an open-source, real-time video conferencing platform designed to elimin
 ## Target Users
 - Hackathon participants, developers, remote teams, and casual groups who need quick, zero-setup video calls.
 
+
+## Milestone Roadmap & Status
+- **Milestone 0: Workspace & Engineering Operating System** — [x] Complete
+- **Milestone 1: Platform Foundation & Token Service** — [x] Complete
+- **Milestone 2: Meeting Room & Core Media Controls** — [x] Complete
+- **Milestone 2.1: Lifecycle Hardening & Live SFU Verification** — [x] Complete
+- **Milestone 3: Real-Time Collaboration & Scheduling** — [x] Complete (Ephemeral chat, floating reactions, Google Calendar link generator)
+- **Milestone 4: End-to-End Hardening & Polish** — [ ] Up Next

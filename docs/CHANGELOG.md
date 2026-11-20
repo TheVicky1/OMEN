@@ -4,23 +4,22 @@ All notable changes, architectural decisions, and development milestones are doc
 
 ## [Unreleased]
 
-### Fixed - 2026-11-20
-- PR #7: regenerated the landing lockfile after removing `three` and `@types/three`, pruning their unused dependencies. Verified manifest/lockfile consistency, a clean `npm ci`, `npm ls --all`, TypeScript checking, and the production build (all exit code 0).
-
 ### Added - 2026-11-20
-- **Milestone 0: Antigravity Engineering Operating System & Workspace Setup**
-  - Established `AGENTS.md` and `.agents/rules/` with 7 core project rules (Context, Architecture, Workflow, Coding Standards, Quality, Security, Hackathon Scope).
-  - Established `.agents/skills/` with workflows for Spec-Driven Development, Incremental Implementation, and Systematic Debugging.
-  - Defined 4 specialized agent profiles: Architect, Implementer, Reviewer, and Tester.
-  - Created `.agents/hooks.json` for safety guards and pre-tool automation.
-  - Implemented living documentation system under `docs/` (`PROJECT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `PROGRESS.md`, `TESTING.md`, `DEVELOPMENT.md`).
-  - Created specification templates under `docs/specs/templates/` and master index `docs/specs/README.md`.
-  - Established dedicated `platform/` directory boundary, strictly isolating it from the protected `omen-landing/` marketing site.
+- **Milestone 3: Real-Time Collaboration & Scheduling**
+  - **Ephemeral In-Meeting Chat**: Implemented `useMeetingChat` hook utilizing reliable LiveKit data channels (`omen-chat`). In-memory history strictly bounded to 200 messages (zero persistence, zero localStorage/indexedDB). Features unread badge counter, optimistic local echo with status tracking (`sending` | `sent` | `failed`), deduplication via client-side UUIDs, and 10 msgs/sec incoming rate limiting.
+  - **Zero-Trust Sender Identity**: Sender identity and display names are completely omitted from wire JSON to prevent client spoofing. Receivers derive identity strictly from verified LiveKit `DataReceived` participant objects (`participant.identity`, `participant.name`).
+  - **16KB Wire Guard**: Payloads exceeding 16,384 bytes are dropped prior to JSON parsing to protect client memory and frame rates.
+  - **Floating Emoji Reactions**: Implemented `useMeetingReactions`, `ReactionPicker`, and `FloatingReactionsOverlay` utilizing lossy LiveKit data channels (`omen-reaction`). Supports curated emoji set (`👍`, `👏`, `❤️`, `😂`, `😮`, `🎉`), 30-element visual concurrency cap, 3.5s auto-expiration, and smooth CSS float-up animation with `@media (prefers-reduced-motion)` fallback.
+  - **Google Calendar URL Generator**: Implemented `calendar.ts` and `ScheduleMeetingModal` producing RFC-compliant Google Calendar prefilled template links (`https://calendar.google.com/calendar/render?action=TEMPLATE...`). Converts user local date/time natively to UTC ISO (`YYYYMMDDTHHmmssZ`), preventing off-by-one day bugs and handling DST transitions with zero backend dependencies or OAuth requirements.
+  - **Test Suite Expansion**: Added 4 new test suites (`collaborationProtocol.test.ts`, `calendar.test.ts`, `useMeetingChat.test.ts`, `useMeetingReactions.test.ts`), bringing total automated test coverage to 85 tests across 21 test suites (100% pass rate).
+  - **Multi-Browser Live SFU Verification**: Verified real-time chat message exchange, reply receipt, and floating emoji reaction animation between two live Google Chrome browser instances on LiveKit Cloud (`wss://omen-wk3i0o71.livekit.cloud`).
 
+- **Milestone 2: Meeting Room & Core Media Controls**
+  - Implemented pre-join lobby with real-time camera/microphone preview, audio level meter, and device selection.
+  - Implemented centralized idempotent media cleanup coordinator (`mediaCleanup.ts`) ensuring session-scoped teardown.
+  - Implemented responsive adaptive video grid and screen share stage with audio fallback and browser-native cancellation handling.
+  - Implemented in-call device switcher modal with automatic state rollback on hardware failure.
 
-### Fixed — PR #7 effect lifecycle — 2026-11-20
-- Cancel nested WatchingEyes and DramaticSkullFreeze timers and pending gaze animation frames on teardown.
-- Initialize peripheral handprints on opposite sides. Added five deterministic regression tests; verified isolated PR TypeScript and production build.
 - **Milestone 1: Platform Foundation & Secure LiveKit Token Service**
   - Scaffolded `platform/` workspace with standard npm workspaces coordinating `frontend` and `backend`.
   - Initialized `platform/frontend` with React 19, Vite 6, Tailwind CSS 3.4, TypeScript strict mode, and a Vite dev proxy for `/api`.
@@ -31,5 +30,14 @@ All notable changes, architectural decisions, and development milestones are doc
   - Implemented participant identity generation using cryptographically secure `crypto.randomUUID()`.
   - Implemented explicit LiveKit VideoGrant permissions (`roomJoin`, `canPublish`, `canSubscribe`, `canPublishData`, and explicit false for all admin flags) with 2-hour TTL.
   - Implemented in-memory sliding window rate limiting (5 req/min per IP) on `/api/token`.
-  - Authored 21 automated Vitest unit and integration tests (100% offline pass rate, including genuine JWT claim decoding).
-  - Production builds verified cleanly for both packages.
+
+- **Milestone 0: Antigravity Engineering Operating System & Workspace Setup**
+  - Established `AGENTS.md` and `.agents/rules/` with 7 core project rules.
+  - Established `.agents/skills/` with workflows for Spec-Driven Development, Incremental Implementation, and Systematic Debugging.
+  - Defined 4 specialized agent profiles: Architect, Implementer, Reviewer, and Tester.
+  - Created `.agents/hooks.json` for safety guards and pre-tool automation.
+  - Implemented living documentation system under `docs/`.
+
+### Fixed - 2026-11-20
+- **PR #7 Landing Page & Effect Lifecycle**: Merged lockfile cleanup and teardown timers for `omen-landing/` at `ff222e1`.
+- **Milestone 2.1 Lifecycle Hardening**: Fixed screen-share audio capture fallback, hardware rollback on switch failure, and multi-browser live SFU test automation.
