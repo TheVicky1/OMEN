@@ -42,6 +42,17 @@ export function useLocalPreview(): LocalPreviewState {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const isMountedRef = useRef<boolean>(true);
+  const isCameraEnabledRef = useRef<boolean>(true);
+  const isMicrophoneEnabledRef = useRef<boolean>(true);
+
+  // Sync ref with state
+  useEffect(() => {
+    isCameraEnabledRef.current = isCameraEnabled;
+  }, [isCameraEnabled]);
+
+  useEffect(() => {
+    isMicrophoneEnabledRef.current = isMicrophoneEnabled;
+  }, [isMicrophoneEnabled]);
 
   // Helper to enumerate media devices
   const updateDeviceList = useCallback(async () => {
@@ -147,10 +158,10 @@ export function useLocalPreview(): LocalPreviewState {
   }, [stopAudioAnalysis]);
 
   // Acquire or switch media stream with permissive fallback
-  const initializeMedia = useCallback(async (cameraId?: string, micId?: string) => {
+  const initializeMedia = useCallback(async (cameraId?: string, micId?: string): Promise<boolean> => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setIsLoading(false);
-      return;
+      return false;
     }
 
     setIsLoading(true);
@@ -172,6 +183,23 @@ export function useLocalPreview(): LocalPreviewState {
     let newStream: MediaStream | null = null;
     let camDenied = false;
     let micDenied = false;
+    let camMissing = false;
+    let micMissing = false;
+
+    // Helper to classify getUserMedia errors
+    const handleCaptureError = (err: unknown, kind: 'video' | 'audio' | 'both') => {
+      const isDenied = err instanceof Error && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+      const isNotFound = err instanceof Error && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError');
+
+      if (kind === 'video' || kind === 'both') {
+        if (isDenied) camDenied = true;
+        if (isNotFound) camMissing = true;
+      }
+      if (kind === 'audio' || kind === 'both') {
+        if (isDenied) micDenied = true;
+        if (isNotFound) micMissing = true;
+      }
+    };
 
     // 1. Attempt both video and audio
     try {
@@ -180,19 +208,25 @@ export function useLocalPreview(): LocalPreviewState {
         audio: audioConstraints,
       });
     } catch (err: unknown) {
+      handleCaptureError(err, 'both');
+
       // 2. Try Video-Only if audio failed or denied
       try {
         newStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-        micDenied = true;
-      } catch {
-        camDenied = true;
+        // Video succeeded; only audio failed
+        camDenied = false;
+        camMissing = false;
+      } catch (videoErr: unknown) {
+        handleCaptureError(videoErr, 'video');
+
         // 3. Try Audio-Only if video failed or denied
         try {
           newStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: audioConstraints });
+          // Audio succeeded; only video failed
           micDenied = false;
-        } catch {
-          // Both failed/denied
-          micDenied = true;
+          micMissing = false;
+        } catch (audioErr: unknown) {
+          handleCaptureError(audioErr, 'audio');
           newStream = null;
         }
       }
@@ -200,10 +234,14 @@ export function useLocalPreview(): LocalPreviewState {
 
     if (!isMountedRef.current) {
       newStream?.getTracks().forEach((t) => t.stop());
-      return;
+      return false;
     }
 
     setPermissionDenied({ camera: camDenied, microphone: micDenied });
+    setHasHardware((prev) => ({
+      camera: camMissing ? false : prev.camera,
+      microphone: micMissing ? false : prev.microphone,
+    }));
 
     if (newStream) {
       streamRef.current = newStream;
@@ -213,10 +251,10 @@ export function useLocalPreview(): LocalPreviewState {
       const audioTrack = newStream.getAudioTracks()[0];
 
       if (videoTrack) {
-        videoTrack.enabled = isCameraEnabled;
+        videoTrack.enabled = isCameraEnabledRef.current;
       }
       if (audioTrack) {
-        audioTrack.enabled = isMicrophoneEnabled;
+        audioTrack.enabled = isMicrophoneEnabledRef.current;
         setupAudioAnalysis(audioTrack);
       }
     } else {
@@ -226,7 +264,8 @@ export function useLocalPreview(): LocalPreviewState {
 
     await updateDeviceList();
     setIsLoading(false);
-  }, [isCameraEnabled, isMicrophoneEnabled, setupAudioAnalysis, stopAudioAnalysis, updateDeviceList]);
+    return newStream !== null;
+  }, [setupAudioAnalysis, stopAudioAnalysis, updateDeviceList]);
 
   // Initial mount lifecycle
   useEffect(() => {
@@ -269,17 +308,37 @@ export function useLocalPreview(): LocalPreviewState {
     }
   }, [isMicrophoneEnabled]);
 
-  // Switch Camera Device
-  const setCameraDevice = useCallback((deviceId: string) => {
+  // Switch Camera Device with state rollback on failure
+  const setCameraDevice = useCallback(async (deviceId: string) => {
+    const previous = selectedCameraId;
     setSelectedCameraId(deviceId);
-    initializeMedia(deviceId, selectedMicrophoneId);
-  }, [initializeMedia, selectedMicrophoneId]);
+    try {
+      const success = await initializeMedia(deviceId, selectedMicrophoneId);
+      if (!success) {
+        console.warn('[OMEN:Preview] Camera switch failed, rolling back to previous');
+        setSelectedCameraId(previous);
+      }
+    } catch (err) {
+      console.warn('[OMEN:Preview] Camera switch failed, rolling back to previous:', err);
+      setSelectedCameraId(previous);
+    }
+  }, [initializeMedia, selectedCameraId, selectedMicrophoneId]);
 
-  // Switch Microphone Device
-  const setMicrophoneDevice = useCallback((deviceId: string) => {
+  // Switch Microphone Device with state rollback on failure
+  const setMicrophoneDevice = useCallback(async (deviceId: string) => {
+    const previous = selectedMicrophoneId;
     setSelectedMicrophoneId(deviceId);
-    initializeMedia(selectedCameraId, deviceId);
-  }, [initializeMedia, selectedCameraId]);
+    try {
+      const success = await initializeMedia(selectedCameraId, deviceId);
+      if (!success) {
+        console.warn('[OMEN:Preview] Microphone switch failed, rolling back to previous');
+        setSelectedMicrophoneId(previous);
+      }
+    } catch (err) {
+      console.warn('[OMEN:Preview] Microphone switch failed, rolling back to previous:', err);
+      setSelectedMicrophoneId(previous);
+    }
+  }, [initializeMedia, selectedCameraId, selectedMicrophoneId]);
 
   // Switch Speaker Device
   const setSpeakerDevice = useCallback((deviceId: string) => {

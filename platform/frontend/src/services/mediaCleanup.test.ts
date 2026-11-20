@@ -129,4 +129,48 @@ describe('MediaCleanupCoordinator (Centralized & Idempotent Cleanup)', () => {
     expect(session1.getDisposedState()).toBe(true);
     expect(session2.getDisposedState()).toBe(false);
   });
+
+  it('UT-CLN-06: supports consecutive meeting sessions using reset() on same coordinator instance', async () => {
+    const stopTrack1 = vi.fn();
+    await coordinator.disconnectAndCleanup({
+      previewStream: { getTracks: () => [{ stop: stopTrack1 }] } as unknown as MediaStream,
+    });
+    expect(stopTrack1).toHaveBeenCalledTimes(1);
+    expect(coordinator.getDisposedState()).toBe(true);
+
+    // Reset coordinator for session 2
+    coordinator.reset();
+    expect(coordinator.getDisposedState()).toBe(false);
+
+    const stopTrack2 = vi.fn();
+    await coordinator.disconnectAndCleanup({
+      previewStream: { getTracks: () => [{ stop: stopTrack2 }] } as unknown as MediaStream,
+    });
+    expect(stopTrack2).toHaveBeenCalledTimes(1);
+    expect(coordinator.getDisposedState()).toBe(true);
+  });
+
+  it('UT-CLN-07: handles asynchronous unpublishing and close rejections without halting room disconnect', async () => {
+    const unpublishTrack = vi.fn().mockRejectedValue(new Error('LiveKit WebRTC unpublish error'));
+    const closeAudio = vi.fn().mockRejectedValue(new Error('AudioContext close error'));
+    const disconnectRoom = vi.fn();
+    const unregisterListener = vi.fn();
+
+    const resources: CleanupResources = {
+      audioContext: { state: 'running', close: closeAudio } as unknown as AudioContext,
+      room: {
+        localParticipant: {
+          trackPublications: new Map([['track1', { track: { stop: vi.fn() } }]]),
+          unpublishTrack,
+        },
+        disconnect: disconnectRoom,
+      } as unknown as import('livekit-client').Room,
+      listeners: [unregisterListener],
+    };
+
+    await expect(coordinator.disconnectAndCleanup(resources)).resolves.not.toThrow();
+    expect(unpublishTrack).toHaveBeenCalledTimes(1);
+    expect(disconnectRoom).toHaveBeenCalledTimes(1);
+    expect(unregisterListener).toHaveBeenCalledTimes(1);
+  });
 });

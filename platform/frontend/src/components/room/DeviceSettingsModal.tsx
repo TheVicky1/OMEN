@@ -19,6 +19,7 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
   const [activeCameraId, setActiveCameraId] = useState<string>('');
   const [activeMicrophoneId, setActiveMicrophoneId] = useState<string>('');
   const [activeSpeakerId, setActiveSpeakerId] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -36,34 +37,56 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
     }
 
     loadDevices();
+
+    // Listen to hardware additions and removals during call
+    const handleDeviceChange = () => {
+      loadDevices();
+    };
+
+    navigator.mediaDevices?.addEventListener('devicechange', handleDeviceChange);
+    return () => {
+      navigator.mediaDevices?.removeEventListener('devicechange', handleDeviceChange);
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleCameraChange = async (deviceId: string) => {
+    const previous = activeCameraId;
     setActiveCameraId(deviceId);
+    setErrorMessage(null);
     try {
       await room.switchActiveDevice('videoinput', deviceId);
     } catch (err) {
       console.error('[OMEN:Settings] Failed to switch camera:', err);
+      setActiveCameraId(previous);
+      setErrorMessage('Failed to switch camera. Reverted to previous device.');
     }
   };
 
   const handleMicrophoneChange = async (deviceId: string) => {
+    const previous = activeMicrophoneId;
     setActiveMicrophoneId(deviceId);
+    setErrorMessage(null);
     try {
       await room.switchActiveDevice('audioinput', deviceId);
     } catch (err) {
       console.error('[OMEN:Settings] Failed to switch microphone:', err);
+      setActiveMicrophoneId(previous);
+      setErrorMessage('Failed to switch microphone. Reverted to previous device.');
     }
   };
 
   const handleSpeakerChange = async (deviceId: string) => {
+    const previous = activeSpeakerId;
     setActiveSpeakerId(deviceId);
+    setErrorMessage(null);
     try {
       await room.switchActiveDevice('audiooutput', deviceId);
     } catch (err) {
       console.error('[OMEN:Settings] Failed to switch speaker:', err);
+      setActiveSpeakerId(previous);
+      setErrorMessage('Failed to switch speaker. Reverted to previous device.');
     }
   };
 
@@ -83,6 +106,12 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {errorMessage && (
+          <div className="bg-red-950/40 border border-red-800/50 rounded-xl px-3 py-2 text-xs text-red-300">
+            {errorMessage}
+          </div>
+        )}
 
         <div className="space-y-4">
           {/* Camera Dropdown */}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
+import { LiveKitRoom, RoomAudioRenderer, useRoomContext } from '@livekit/components-react';
 import type { Room } from 'livekit-client';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { requestMeetingToken } from '../../services/api.js';
@@ -8,6 +8,17 @@ import type { JoinMeetingConfig } from '../lobby/LobbyView.js';
 import { VideoGrid } from './VideoGrid.js';
 import { MeetingControls } from './MeetingControls.js';
 import { RoomConnectionManager } from './RoomConnectionManager.js';
+
+function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
+  const room = useRoomContext();
+  useEffect(() => {
+    onRoom(room);
+    return () => {
+      onRoom(null);
+    };
+  }, [room, onRoom]);
+  return null;
+}
 
 interface MeetingRoomProps {
   meetingId: string;
@@ -54,6 +65,12 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
     });
     onLeave();
   }, [onLeave]);
+
+  // Rejoin handler: resets cleanup coordinator for a fresh session before acquiring token
+  const handleRejoin = useCallback(() => {
+    cleanupCoordinatorRef.current.reset();
+    acquireToken();
+  }, [acquireToken]);
 
   // Handle window unload and unmount
   useEffect(() => {
@@ -137,9 +154,6 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       connect={true}
       video={config.initialCamera}
       audio={config.initialMicrophone}
-      onConnected={(room: Room) => {
-        roomRef.current = room;
-      }}
       onDisconnected={() => {
         roomRef.current = null;
       }}
@@ -148,11 +162,14 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       }}
       className="w-screen h-screen bg-[#050507] flex flex-col overflow-hidden relative selection:bg-[#e50914] selection:text-white"
     >
+      {/* Synchronize internal room instance */}
+      <RoomBridge onRoom={(r) => { roomRef.current = r; }} />
+
       {/* Remote Audio Track Pipeline */}
       <RoomAudioRenderer />
 
       {/* Connection State Monitor */}
-      <RoomConnectionManager onRejoin={acquireToken} onExit={handleLeave} />
+      <RoomConnectionManager onRejoin={handleRejoin} onExit={handleLeave} />
 
       {/* Main Interactive Stage & Video Grid */}
       <main className="flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative">
