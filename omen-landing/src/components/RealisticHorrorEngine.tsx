@@ -158,7 +158,11 @@ function createRealisticSkullTexture(size: number): HTMLCanvasElement {
     ctx.strokeStyle = "rgba(25, 20, 12, 0.85)";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.rect(tx, ty, toothW * 0.82, toothH);
+    if (typeof (ctx as any).roundRect === "function") {
+      (ctx as any).roundRect(tx, ty, toothW * 0.82, toothH, [1, 1, 3, 3]);
+    } else {
+      ctx.rect(tx, ty, toothW * 0.82, toothH);
+    }
     ctx.fill();
     ctx.stroke();
   }
