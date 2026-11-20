@@ -1,11 +1,46 @@
-export function Logo({ size = 22 }: { size?: number }) {
+export function Logo({ height = 22 }: { size?: number; height?: number }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="11" fill="none" stroke="#ece7df" strokeWidth="1.6" />
-        <circle cx="16" cy="16" r="4" fill="#d3122f" className="animate-breathe" />
+    <span className="inline-flex items-center select-none" aria-label="OMEN">
+      <svg
+        height={height}
+        viewBox="0 0 144 36"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="overflow-visible filter drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
+      >
+        <defs>
+          <linearGradient id="logo-metal" x1="0" y1="0" x2="0" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="45%" stopColor="#ece6da" />
+            <stop offset="80%" stopColor="#c2b9a7" />
+            <stop offset="100%" stopColor="#7a7160" />
+          </linearGradient>
+        </defs>
+
+        {/* 'O' */}
+        <path
+          d="M 17,7 C 25.5,7 31.5,13 31.5,19.5 C 31.5,26 25.5,32 17,32 C 8.5,32 2.5,26 2.5,19.5 C 2.5,13 8.5,7 17,7 Z M 17,10.5 C 11.5,10.5 6.5,14.5 6.5,19.5 C 6.5,24.5 11.5,28.5 17,28.5 C 22.5,28.5 27.5,24.5 27.5,19.5 C 27.5,14.5 22.5,10.5 17,10.5 Z"
+          fill="url(#logo-metal)"
+        />
+
+        {/* 'M' (Clean Arched Bridge - Red Line Removed) */}
+        <path
+          d="M 39,7 L 39,29 L 42.5,29 L 42.5,15 C 44.5,20.5 49,24.5 55,24.5 C 61,24.5 65.5,20.5 67.5,15 L 67.5,29 L 71,29 L 71,7 L 67,7 C 65,13 61.5,18 55,18 C 48.5,18 45,13 43,7 Z"
+          fill="url(#logo-metal)"
+        />
+
+        {/* 'E' */}
+        <path
+          d="M 79,7.5 L 97,7.5 L 97,10.8 L 82.5,10.8 L 82.5,17.2 L 94.5,17.2 L 94.5,20.4 L 82.5,20.4 L 82.5,27.2 L 97.5,27.2 L 97.5,30.5 L 79,30.5 Z"
+          fill="url(#logo-metal)"
+        />
+
+        {/* 'N' */}
+        <path
+          d="M 105,7.5 L 108.5,7.5 L 122.5,26.5 L 122.5,7.5 L 125.5,7.5 L 125.5,30.5 L 122,30.5 L 108,11.5 L 108,30.5 L 105,30.5 Z"
+          fill="url(#logo-metal)"
+        />
       </svg>
-      <span className="font-serif text-2xl leading-none tracking-tight">OMEN</span>
     </span>
   );
 }

@@ -19,7 +19,7 @@ import { Hud } from "./components/Hud";
 import { Lurker } from "./components/Lurker";
 import { BloodDrip } from "./components/BloodDrip";
 import { GlassBreak } from "./components/GlassBreak";
-import { SkullRain } from "./components/SkullRain";
+import { RealisticHorrorEngine } from "./components/RealisticHorrorEngine";
 import { fx } from "./hooks/fx";
 import { setAmbience } from "./hooks/audio";
 
@@ -46,41 +46,45 @@ export default function App() {
     document.body.style.overflow = mode ? "" : "hidden";
   }, [mode]);
 
-  if (!mode) return <Gate onEnter={enter} />;
-
   return (
-    <div className="grain relative selection:bg-blood selection:text-white">
-      {mode === "full" && <Flashlight />}
-      {mode === "full" && <Lurker />}
-      {mode === "full" && <GlassBreak />}
-      <SkullRain />
-      <Hud />
-      <div
-        aria-hidden
-        className="vignette pointer-events-none fixed inset-0 z-[44]"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.75) 100%)",
-        }}
-      />
-      <Navbar />
-      <main>
-        <Hero />
-        <BloodDrip />
-        <Marquee />
-        <Simulator />
-        <IncidentArchive />
-        <Scanner />
-        <Stages />
-        <Encounters />
-        <OmenTerminal />
-        <DualReality />
-        <Bento />
-        <Safety />
-        <FAQ />
-        <FinalCTA />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <RealisticHorrorEngine mode={mode} />
+      {!mode ? (
+        <Gate onEnter={enter} />
+      ) : (
+        <div className="grain relative selection:bg-blood selection:text-white">
+          {mode === "full" && <Flashlight />}
+          {mode === "full" && <Lurker />}
+          {mode === "full" && <GlassBreak />}
+          <Hud />
+          <div
+            aria-hidden
+            className="vignette pointer-events-none fixed inset-0 z-[44]"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.75) 100%)",
+            }}
+          />
+          <Navbar />
+          <main>
+            <Hero />
+            <BloodDrip />
+            <Marquee />
+            <Simulator />
+            <IncidentArchive />
+            <Scanner />
+            <Stages />
+            <Encounters />
+            <OmenTerminal />
+            <DualReality />
+            <Bento />
+            <Safety />
+            <FAQ />
+            <FinalCTA />
+          </main>
+          <Footer />
+        </div>
+      )}
+    </>
   );
 }
