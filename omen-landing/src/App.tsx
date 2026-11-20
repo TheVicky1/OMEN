@@ -1,90 +1,51 @@
-import { useEffect, useState } from "react";
-import { Navbar } from "./components/Navbar";
-import { Hero } from "./components/Hero";
-import { Marquee } from "./components/Marquee";
-import { Simulator } from "./components/Simulator";
-import { IncidentArchive } from "./components/IncidentArchive";
-import { Scanner } from "./components/Scanner";
-import { Stages } from "./components/Stages";
-import { OmenTerminal } from "./components/OmenTerminal";
-import { DualReality } from "./components/DualReality";
-import { Bento } from "./components/Bento";
-import { Encounters } from "./components/Encounters";
-import { Safety } from "./components/Safety";
-import { FAQ } from "./components/FAQ";
-import { FinalCTA, Footer } from "./components/FinalCTA";
-import { Gate, type EntryMode } from "./components/Gate";
+import { useEffect, useState, useCallback } from "react";
+import { PalaceCanvas } from "./three/PalaceCanvas";
+import { PalaceContentOverlay } from "./components/PalaceContentOverlay";
 import { Flashlight } from "./components/Flashlight";
 import { Hud } from "./components/Hud";
-import { Lurker } from "./components/Lurker";
-import { BloodDrip } from "./components/BloodDrip";
-import { GlassBreak } from "./components/GlassBreak";
+import { DramaticSkullFreeze } from "./components/DramaticSkullFreeze";
 import { RealisticHorrorEngine } from "./components/RealisticHorrorEngine";
-import { fx } from "./hooks/fx";
-import { setAmbience } from "./hooks/audio";
 
 export default function App() {
-  const [mode, setMode] = useState<EntryMode | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [roomIndex, setRoomIndex] = useState(0);
 
-  const enter = (m: EntryMode) => {
-    fx.calm = m === "calm";
-    if (m === "full") setAmbience(true); // user gesture unlocks audio
-    setMode(m);
-  };
+  const onProgress = useCallback((prog: number, rIdx: number) => {
+    setProgress(prog);
+    setRoomIndex(rIdx);
+  }, []);
 
-  // The tab itself gets uneasy when you leave.
+  // Title changes when tab loses focus
   useEffect(() => {
     const original = document.title;
     const onVis = () => {
-      document.title = document.hidden ? "Don't leave. — OMEN" : original;
+      document.title = document.hidden ? "Don't leave the palace. — OMEN" : original;
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = mode ? "" : "hidden";
-  }, [mode]);
-
   return (
-    <>
-      <RealisticHorrorEngine mode={mode} />
-      {!mode ? (
-        <Gate onEnter={enter} />
-      ) : (
-        <div className="grain relative selection:bg-blood selection:text-white">
-          {mode === "full" && <Flashlight />}
-          {mode === "full" && <Lurker />}
-          {mode === "full" && <GlassBreak />}
-          <Hud />
-          <div
-            aria-hidden
-            className="vignette pointer-events-none fixed inset-0 z-[44]"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.75) 100%)",
-            }}
-          />
-          <Navbar />
-          <main>
-            <Hero />
-            <BloodDrip />
-            <Marquee />
-            <Simulator />
-            <IncidentArchive />
-            <Scanner />
-            <Stages />
-            <Encounters />
-            <OmenTerminal />
-            <DualReality />
-            <Bento />
-            <Safety />
-            <FAQ />
-            <FinalCTA />
-          </main>
-          <Footer />
-        </div>
-      )}
-    </>
+    <div className="relative bg-[#020306] text-bone selection:bg-blood selection:text-white min-h-[980vh] overflow-x-hidden">
+      {/* ── 1. Persistent Three.js 3D Continuous Palace Canvas ── */}
+      <PalaceCanvas onProgressUpdate={onProgress} />
+
+      {/* ── 2. Cinematic Vignette & Atmospheric Overlays ── */}
+      <div
+        aria-hidden
+        className="vignette pointer-events-none fixed inset-0 z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 38%, rgba(2,3,6,0.85) 100%)",
+        }}
+      />
+      <RealisticHorrorEngine mode="full" />
+      <Flashlight />
+      <DramaticSkullFreeze />
+      <Hud />
+
+      {/* ── 3. Spatially Synchronized Website Content Overlay ── */}
+      <PalaceContentOverlay progress={progress} roomIndex={roomIndex} />
+    </div>
   );
 }
