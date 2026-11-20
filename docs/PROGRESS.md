@@ -8,6 +8,10 @@
 
 ## Roadmap & Milestones
 
+### Landing PR #7 — Lockfile correction
+- [x] Reproduced stale Three.js declarations in the lockfile and regenerated it with `npm install`.
+- [x] Verified matching manifest dependencies, no installed Three.js packages, clean `npm ci`, `npm ls --all`, `npm run typecheck`, and `npm run build` (exit code 0).
+
 ### Milestone 0: Workspace & Engineering Operating System (Current)
 - [x] Repository boundary inspection and git safety verification
 - [x] Antigravity workspace configuration (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `.agents/agents/`, `.agents/hooks.json`)
@@ -48,3 +52,9 @@
 ## Blockers & Risks
 - **None currently.** Awaiting LiveKit Cloud project credentials (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`) for live testing once Milestone 1 begins.
 
+
+## PR #7 regression fixes — 2026-11-20
+- Fixed nested eye/skull timers and queued gaze-frame cleanup on unmount, and opposite-side handprint initialization.
+- Added `omen-landing/tests/effect-lifecycle.test.cjs`: 5 tests failed on original PR HEAD (exit 1), then all 5 passed with fixes (exit 0).
+- Isolated PR HEAD plus these fixes: `npm run build` passed (`tsc --noEmit && vite build`, exit 0).
+- Shared workspace contains ongoing intro/navbar/audio changes; its earlier build failed on unused declarations. Existing App.tsx whitespace also causes full-workspace `git diff --check` to fail. These unrelated edits were preserved.

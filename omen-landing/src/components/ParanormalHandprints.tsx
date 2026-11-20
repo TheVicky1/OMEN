@@ -70,7 +70,8 @@ export function ParanormalHandprints() {
   useEffect(() => {
     if (!jumpscaresAllowed()) return;
 
-    const initial = [createHandprint(), createHandprint("left")];
+    const first = createHandprint();
+    const initial = [first, createHandprint(first.side)];
     setHandprints(initial);
 
     let cycleTimer: number;

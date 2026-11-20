@@ -4,6 +4,9 @@ All notable changes, architectural decisions, and development milestones are doc
 
 ## [Unreleased]
 
+### Fixed - 2026-11-20
+- PR #7: regenerated the landing lockfile after removing `three` and `@types/three`, pruning their unused dependencies. Verified manifest/lockfile consistency, a clean `npm ci`, `npm ls --all`, TypeScript checking, and the production build (all exit code 0).
+
 ### Added - 2026-11-20
 - **Milestone 0: Antigravity Engineering Operating System & Workspace Setup**
   - Established `AGENTS.md` and `.agents/rules/` with 7 core project rules (Context, Architecture, Workflow, Coding Standards, Quality, Security, Hackathon Scope).
@@ -14,3 +17,7 @@ All notable changes, architectural decisions, and development milestones are doc
   - Created specification templates under `docs/specs/templates/` and master index `docs/specs/README.md`.
   - Established dedicated `platform/` directory boundary, strictly isolating it from the protected `omen-landing/` marketing site.
 
+
+### Fixed — PR #7 effect lifecycle — 2026-11-20
+- Cancel nested WatchingEyes and DramaticSkullFreeze timers and pending gaze animation frames on teardown.
+- Initialize peripheral handprints on opposite sides. Added five deterministic regression tests; verified isolated PR TypeScript and production build.

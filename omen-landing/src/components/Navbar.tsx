@@ -12,7 +12,7 @@ const navLinks = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export function Navbar() {
+export function Navbar({ onReplayIntro }: { onReplayIntro?: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [sound, setSound] = useState(isAmbienceOn());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -73,8 +73,20 @@ export function Navbar() {
           </ul>
         </div>
 
-        {/* RIGHT: Sound Control & Primary Call-To-Action Button */}
-        <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
+        {/* RIGHT: Replay Intro, Sound Control & Primary Call-To-Action Button */}
+        <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
+          {/* Replay Cinematic Intro button */}
+          {onReplayIntro && (
+            <button
+              onClick={onReplayIntro}
+              aria-label="Replay cinematic prologue"
+              title="Replay Cinematic Prologue"
+              className="relative hidden xs:flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-bone-dim transition-all duration-200 hover:border-blood-glow/40 hover:bg-blood/10 hover:text-bone"
+            >
+              <span className="font-mono text-[10px] tracking-tighter text-blood-glow">▶</span>
+            </button>
+          )}
+
           {/* Sound Toggle */}
           <button
             onClick={toggleSound}
@@ -136,6 +148,17 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="mt-5 pt-4 border-t border-white/10 flex flex-col gap-3">
+                {onReplayIntro && (
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onReplayIntro();
+                    }}
+                    className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-blood-glow/30 bg-blood/10 font-mono text-[11px] uppercase tracking-widest text-blood-glow transition hover:bg-blood/25"
+                  >
+                    <span>▶</span> Replay Cinematic Intro
+                  </button>
+                )}
                 <a
                   href="#join"
                   onClick={() => setMobileMenuOpen(false)}

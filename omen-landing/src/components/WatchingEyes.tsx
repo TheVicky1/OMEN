@@ -17,9 +17,10 @@ export function WatchingEyes({ className = "" }: { className?: string }) {
   // Subtle biological gaze drift following cursor (strictly bounded to ±3px on GPU)
   useEffect(() => {
     let ticking = false;
+    let frame: number;
     const onMove = (e: MouseEvent) => {
       if (!ticking) {
-        requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
           const el = containerRef.current;
           if (el) {
             const cx = window.innerWidth / 2;
@@ -42,7 +43,10 @@ export function WatchingEyes({ className = "" }: { className?: string }) {
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   // Irregular natural blinking cycle (quick 140ms lid droop every 4.5s–9s)
@@ -50,7 +54,7 @@ export function WatchingEyes({ className = "" }: { className?: string }) {
     let blinkTimer: number;
     const triggerBlink = () => {
       setIsBlinking(true);
-      window.setTimeout(() => {
+      blinkTimer = window.setTimeout(() => {
         setIsBlinking(false);
         blinkTimer = window.setTimeout(triggerBlink, 4200 + Math.random() * 5200);
       }, 140);
@@ -69,7 +73,7 @@ export function WatchingEyes({ className = "" }: { className?: string }) {
       setWatchingLevel("intense");
 
       // Remains intense for 5.5s, then retreats to faint
-      window.setTimeout(() => {
+      cycleTimer = window.setTimeout(() => {
         setWatchingLevel("faint");
         cycleTimer = window.setTimeout(cycleWatching, 10000 + Math.random() * 8000);
       }, 5500);

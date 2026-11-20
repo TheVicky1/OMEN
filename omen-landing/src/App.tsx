@@ -13,25 +13,38 @@ import { Encounters } from "./components/Encounters";
 import { Safety } from "./components/Safety";
 import { FAQ } from "./components/FAQ";
 import { FinalCTA, Footer } from "./components/FinalCTA";
-import { Gate, type EntryMode } from "./components/Gate";
 import { Flashlight } from "./components/Flashlight";
 import { AmbientHorrorManager } from "./components/AmbientHorrorManager";
+import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
 import { fx } from "./hooks/fx";
 import { setAmbience } from "./hooks/audio";
 
 export default function App() {
-  const [mode, setMode] = useState<EntryMode | null>(() => {
+  const [replayIntro, setReplayIntro] = useState(false);
+  const [mode, setMode] = useState<"full" | "calm" | null>(() => {
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search).get("mode");
       if (p === "full" || p === "calm") return p;
+      if (sessionStorage.getItem("omen_intro_played") === "true") return "full";
     }
     return null;
   });
 
-  const enter = (m: EntryMode) => {
-    fx.calm = m === "calm";
-    if (m === "full") setAmbience(true);
-    setMode(m);
+  const onIntroComplete = () => {
+    fx.calm = false;
+    setAmbience(true);
+    setMode("full");
+    setReplayIntro(false);
+  };
+
+  const onIntroSkip = () => {
+    fx.calm = true;
+    setMode("calm");
+    setReplayIntro(false);
+  };
+
+  const triggerReplay = () => {
+    setReplayIntro(true);
   };
 
   // The tab itself gets uneasy when you leave.
@@ -45,15 +58,23 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = mode ? "" : "hidden";
-  }, [mode]);
+    document.body.style.overflow = mode && !replayIntro ? "" : "hidden";
+  }, [mode, replayIntro]);
 
   return (
     <>
       <AmbientHorrorManager mode={mode} />
-      {!mode ? (
-        <Gate onEnter={enter} />
-      ) : (
+      
+      {/* ── FLAGSHIP FULL-VIEWPORT CINEMATIC OPENING SEQUENCE ── */}
+      {(!mode || replayIntro) && (
+        <OmenOpeningSequence
+          onComplete={onIntroComplete}
+          onSkip={onIntroSkip}
+          forceReplay={replayIntro}
+        />
+      )}
+
+      {mode && (
         <div className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <div aria-hidden className="ambient-bg-glow" />
           {mode === "full" && <Flashlight />}
@@ -65,7 +86,7 @@ export default function App() {
                 "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.75) 100%)",
             }}
           />
-          <Navbar />
+          <Navbar onReplayIntro={triggerReplay} />
           <main>
             <Hero />
             <Marquee />
