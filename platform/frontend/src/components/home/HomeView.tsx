@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useState, lazy, Suspense, type FormEvent } from 'react';
 import { Video, ArrowRight, ShieldCheck, Zap, Sparkles, Calendar } from 'lucide-react';
 import { extractMeetingId } from '../../utils/uuid.js';
-import { ScheduleMeetingModal } from '../schedule/ScheduleMeetingModal.js';
+
+const ScheduleMeetingModal = lazy(() =>
+  import('../schedule/ScheduleMeetingModal.js').then((m) => ({ default: m.ScheduleMeetingModal }))
+);
 
 interface HomeViewProps {
   onStartInstantMeeting: () => void;
@@ -83,7 +86,7 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
           {/* Divider */}
           <div className="relative flex items-center justify-center pt-2">
             <div className="w-full border-t border-[#1f1f2e]" />
-            <span className="absolute bg-[#0d0d12] px-3 text-xs text-neutral-500 uppercase tracking-widest font-mono">
+            <span className="absolute bg-[#0d0d12] px-3 text-xs text-neutral-400 uppercase tracking-widest font-mono">
               or
             </span>
           </div>
@@ -137,15 +140,19 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
       </main>
 
       {/* Footer */}
-      <footer className="max-w-6xl w-full mx-auto text-center py-4 text-xs font-mono text-neutral-600">
+      <footer className="max-w-6xl w-full mx-auto text-center py-4 text-xs font-mono text-neutral-400">
         OMEN Platform — Layer 1 Core Conferencing Engine
       </footer>
 
-      {/* Schedule Meeting Modal */}
-      <ScheduleMeetingModal
-        isOpen={isScheduleOpen}
-        onClose={() => setIsScheduleOpen(false)}
-      />
+      {/* Schedule Meeting Modal (Code-split) */}
+      {isScheduleOpen && (
+        <Suspense fallback={null}>
+          <ScheduleMeetingModal
+            isOpen={isScheduleOpen}
+            onClose={() => setIsScheduleOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

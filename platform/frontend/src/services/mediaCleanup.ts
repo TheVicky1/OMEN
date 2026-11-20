@@ -143,6 +143,14 @@ export class MediaCleanupCoordinator {
   }
 
   /**
+   * Emergency stop for all hardware media tracks.
+   * Can accept optional resources or execute sync cleanup.
+   */
+  public stopAllTracks(resources?: CleanupResources): void {
+    this.emergencySyncCleanup(resources || {});
+  }
+
+  /**
    * Reset disposal state so coordinator can be safely reused for subsequent meeting sessions.
    */
   public reset(): void {

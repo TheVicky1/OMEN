@@ -1,16 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRoomContext } from '@livekit/components-react';
 import { X, Settings, Video, Mic, Volume2 } from 'lucide-react';
 import { useAudioOutputSupport } from '../../hooks/useAudioOutputSupport.js';
+import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 
 interface DeviceSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
-export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProps) {
+export function DeviceSettingsModal({ isOpen, onClose, triggerRef }: DeviceSettingsModalProps) {
   const room = useRoomContext();
   const isAudioOutputSupported = useAudioOutputSupport();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap({
+    isOpen,
+    containerRef,
+    triggerRef,
+    onClose,
+  });
 
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [microphones, setMicrophones] = useState<MediaDeviceInfo[]>([]);
@@ -92,16 +102,23 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#0d0d12] border border-[#1f1f2e] rounded-2xl p-6 shadow-2xl space-y-5 animate-fadeIn">
+      <div
+        ref={containerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="device-settings-title"
+        className="w-full max-w-md bg-[#0d0d12] border border-[#1f1f2e] rounded-2xl p-6 shadow-2xl space-y-5 animate-fadeIn focus-visible:outline-none"
+      >
         <div className="flex items-center justify-between pb-3 border-b border-[#1f1f2e]">
           <div className="flex items-center space-x-2 text-white font-semibold text-sm">
             <Settings className="w-4 h-4 text-[#e50914]" />
-            <span>Device Settings</span>
+            <span id="device-settings-title">Device Settings</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-neutral-400 hover:text-white transition-colors cursor-pointer p-1"
+            aria-label="Close device settings dialog"
+            className="text-neutral-400 hover:text-white transition-colors cursor-pointer p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <X className="w-5 h-5" />
           </button>
@@ -116,11 +133,13 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
         <div className="space-y-4">
           {/* Camera Dropdown */}
           <div className="space-y-1.5">
-            <label className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
+            <label htmlFor="camera-device-select" className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
               <Video className="w-3.5 h-3.5" />
               <span>Camera</span>
             </label>
             <select
+              id="camera-device-select"
+              aria-label="Select camera"
               value={activeCameraId}
               onChange={(e) => handleCameraChange(e.target.value)}
               className="w-full bg-[#14141e] border border-[#2a2a3e] rounded-xl px-3 py-2 text-xs text-white outline-none cursor-pointer"
@@ -136,11 +155,13 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
 
           {/* Microphone Dropdown */}
           <div className="space-y-1.5">
-            <label className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
+            <label htmlFor="mic-device-select" className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
               <Mic className="w-3.5 h-3.5" />
               <span>Microphone</span>
             </label>
             <select
+              id="mic-device-select"
+              aria-label="Select microphone"
               value={activeMicrophoneId}
               onChange={(e) => handleMicrophoneChange(e.target.value)}
               className="w-full bg-[#14141e] border border-[#2a2a3e] rounded-xl px-3 py-2 text-xs text-white outline-none cursor-pointer"
@@ -156,12 +177,14 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
 
           {/* Speaker Dropdown */}
           <div className="space-y-1.5">
-            <label className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
+            <label htmlFor="speaker-device-select" className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
               <Volume2 className="w-3.5 h-3.5" />
               <span>Speaker</span>
             </label>
             {isAudioOutputSupported ? (
               <select
+                id="speaker-device-select"
+                aria-label="Select speaker"
                 value={activeSpeakerId}
                 onChange={(e) => handleSpeakerChange(e.target.value)}
                 className="w-full bg-[#14141e] border border-[#2a2a3e] rounded-xl px-3 py-2 text-xs text-white outline-none cursor-pointer"
@@ -185,7 +208,7 @@ export function DeviceSettingsModal({ isOpen, onClose }: DeviceSettingsModalProp
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-medium transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             Done
           </button>

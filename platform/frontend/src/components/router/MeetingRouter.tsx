@@ -1,7 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useRoomRouter } from '../../hooks/useRoomRouter.js';
 import { HomeView } from '../home/HomeView.js';
-import { MeetingRoute } from './MeetingRoute.js';
+
+const MeetingRoute = lazy(() =>
+  import('./MeetingRoute.js').then((m) => ({ default: m.MeetingRoute }))
+);
 
 export function MeetingRouter() {
   const { view, meetingId, navigateToRoom, navigateToHome } = useRoomRouter();
@@ -12,7 +16,11 @@ export function MeetingRouter() {
   };
 
   if (view === 'room' && meetingId) {
-    return <MeetingRoute meetingId={meetingId} onBackToHome={navigateToHome} />;
+    return (
+      <Suspense fallback={null}>
+        <MeetingRoute meetingId={meetingId} onBackToHome={navigateToHome} />
+      </Suspense>
+    );
   }
 
   if (view === 'invalid') {
@@ -46,4 +54,3 @@ export function MeetingRouter() {
     />
   );
 }
-

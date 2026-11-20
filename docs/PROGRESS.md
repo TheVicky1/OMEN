@@ -1,8 +1,8 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 3 — Real-Time Collaboration & Scheduling
-- **Status:** Implementation & Verification Complete. 21 test suites (94 tests) passing with 100% pass rate. Two-browser live SFU verification confirmed on LiveKit Cloud. Ready for Milestone 4.
-- **Target:** In-meeting ephemeral chat via reliable data channels, floating emoji reactions via lossy data channels, RFC-compliant Google Calendar scheduling URL generator, zero-trust identity derivation.
+## Current Milestone: Milestone 4 — End-to-End Hardening & Production Polish
+- **Status:** Implementation & Verification Complete. 23 test suites (103 unit/integration tests) passing with 100% pass rate. Automated bundle budgets enforced (< 650 kB LiveKit chunk, zero chunk warnings, 1,060 kB total payload). Automated Playwright E2E suite (23/23 assertions passing headlessly) verifying happy path, failure states & permissions degradation, focus trapping / a11y, and 375px mobile responsiveness. Multi-browser live SFU verification confirmed on LiveKit Cloud. Ready for final Milestone 4 audit and closure.
+- **Target:** Error boundaries with hardware track release & stage reset, code splitting with Vite Rollup chunk optimization, WCAG 2.1 AA focus trapping & ARIA live regions, 375px mobile viewport layout hardening, automated E2E failure states matrix, and multi-browser live SFU packet flow.
 
 ---
 
@@ -65,10 +65,16 @@
 - [x] TASK-13: Update Living Documentation and Produce Milestone 3 Final Report
 - [x] TASK-14: Audit Hardening — Implement Explicit Chat Retry with UUID Preservation, Reaction Timer Concurrency Guards, and Strict Calendar Validation
 
-### Milestone 4: End-to-End Hardening & Polish
-- [ ] Complete E2E Playwright test suite for critical user flows
-- [ ] Responsive layout validation (desktop, tablet, mobile)
-- [ ] Performance audit & production build verification
+### Milestone 4: End-to-End Hardening & Production Polish
+- [x] Specification: `docs/specs/04-e2e-hardening/` and `.kiro/specs/04-e2e-hardening/` (Requirements, Design, Traceability Matrix, Tasks, Test Plan authored and synchronized)
+- [x] User Approval Gate: Refined specification with 3 implementation cautions approved by user
+- [x] TASK-403: Implement Application & Scoped Stage Error Boundaries (`ErrorBoundary.tsx`, `StageErrorBoundary.tsx`, `ErrorBoundary.test.tsx`) with immediate track release, sanitized token logs, and stage reset
+- [x] TASK-404: Implement Production Code-Splitting & Vite Manual Chunking (`manualChunks` in `vite.config.ts`, lazy modals via `Suspense`, zero chunk warnings) and Automated Budget Enforcement (`verify-bundle-budgets.mjs`)
+- [x] TASK-405: Implement Keyboard Accessibility, Focus Trapping Hook (`useFocusTrap.ts`, `useFocusTrap.test.tsx`), Tab cycling, Escape dismissal, ARIA labels, and live announcements
+- [x] TASK-406: Implement Responsive Layout Hardening for 375px mobile viewports (100dvh full drawer, 1-col grid, scrollable controls, zero document horizontal overflow)
+- [x] TASK-407: Author Automated End-to-End Verification Suite (`verify-e2e-scenarios.mjs`, 23/23 assertions passing headlessly) covering happy path, failure states & permissions degradation, focus trapping / a11y, and 375px mobile responsiveness
+- [x] TASK-408: Final Multi-Browser Live SFU Verification (`verify-two-browsers-sfu.mjs`, 9/9 checkpoints confirmed on `wss://omen-wk3i0o71.livekit.cloud`)
+- [x] TASK-409: Living Documentation & Specification Synchronization (`PROGRESS.md`, `CHANGELOG.md`, `TESTING.md`, `docs/specs/04-e2e-hardening/`, `.kiro/specs/04-e2e-hardening/`)
 
 ---
 

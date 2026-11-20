@@ -38,6 +38,19 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
     }
   }, [isOpen]);
 
+  // Escape key handler for drawer dismissal
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,7 +83,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
   return (
     <aside
-      className="fixed inset-y-0 right-0 z-50 w-full sm:w-80 md:w-96 bg-zinc-950/95 backdrop-blur-md border-l border-zinc-800 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out"
+      className="fixed inset-y-0 right-0 z-50 w-full sm:w-80 md:w-96 h-full h-[100dvh] max-h-[100dvh] bg-zinc-950/95 backdrop-blur-md border-l border-zinc-800 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out"
       role="region"
       aria-label="Meeting Chat"
     >
@@ -82,8 +95,8 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
-          aria-label="Close chat"
+          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
+          aria-label="Close chat drawer"
         >
           <X className="w-5 h-5" />
         </button>

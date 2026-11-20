@@ -1,18 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Calendar, Copy, Check, ExternalLink, X, Clock } from 'lucide-react';
 import { generateGoogleCalendarUrl, generateMeetingInviteText } from '../../utils/calendar';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 export interface ScheduleMeetingModalProps {
   isOpen: boolean;
   onClose: () => void;
   meetingId?: string;
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
   isOpen,
   onClose,
   meetingId,
+  triggerRef,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap({
+    isOpen,
+    containerRef,
+    triggerRef,
+    onClose,
+  });
   // Default date to today
   const getTodayDateString = () => {
     const today = new Date();
@@ -102,11 +113,14 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
       aria-modal="true"
       aria-labelledby="schedule-modal-title"
     >
-      <div className="relative w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl p-6 sm:p-7">
+      <div
+        ref={containerRef}
+        className="relative w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl p-6 sm:p-7 focus-visible:outline-none"
+      >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+          className="absolute top-5 right-5 p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           aria-label="Close modal"
         >
           <X className="w-5 h-5" />

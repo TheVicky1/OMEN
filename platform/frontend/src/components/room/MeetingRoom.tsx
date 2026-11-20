@@ -12,6 +12,7 @@ import { useMeetingChat } from '../../hooks/useMeetingChat.js';
 import { useMeetingReactions } from '../../hooks/useMeetingReactions.js';
 import { ChatPanel } from '../chat/ChatPanel.js';
 import { FloatingReactionsOverlay } from '../reactions/FloatingReactionsOverlay.js';
+import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
 
 function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
   const room = useRoomContext();
@@ -81,7 +82,9 @@ function MeetingContent({
 
       {/* Main Interactive Stage & Video Grid */}
       <main className="flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative">
-        <VideoGrid />
+        <StageErrorBoundary meetingId={meetingId}>
+          <VideoGrid />
+        </StageErrorBoundary>
       </main>
 
       {/* Ephemeral Chat Drawer (z-50) */}

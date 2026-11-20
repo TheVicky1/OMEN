@@ -40,9 +40,31 @@ export function useMeetingReactions({
   localParticipantName,
 }: UseMeetingReactionsOptions): UseMeetingReactionsReturn {
   const [activeReactions, setActiveReactions] = useState<ActiveReaction[]>([]);
+  const [isConnected, setIsConnected] = useState<boolean>(() => {
+    return Boolean(room && room.state === ConnectionState.Connected);
+  });
   const timeoutsRef = useRef<Map<string, NodeJS.Timeout | number>>(new Map());
   const activeIdsRef = useRef<Set<string>>(new Set());
   const seenIdsRef = useRef<Set<string>>(new Set());
+
+  // Track room connection state reactively
+  useEffect(() => {
+    if (!room) {
+      setIsConnected(false);
+      return;
+    }
+
+    const updateState = (state: ConnectionState) => {
+      setIsConnected(state === ConnectionState.Connected);
+    };
+
+    updateState(room.state);
+    room.on(RoomEvent.ConnectionStateChanged, updateState);
+
+    return () => {
+      room.off(RoomEvent.ConnectionStateChanged, updateState);
+    };
+  }, [room]);
 
   // Cleanup all timers and tracking sets on unmount or room switch
   useEffect(() => {
@@ -144,7 +166,7 @@ export function useMeetingReactions({
     };
   }, [room, scheduleRemoval]);
 
-  const canSend = Boolean(room && room.state === ConnectionState.Connected);
+  const canSend = isConnected;
 
   const sendReaction = useCallback(
     async (emoji: AllowedEmoji): Promise<void> => {

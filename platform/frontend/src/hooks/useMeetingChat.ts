@@ -43,12 +43,34 @@ export function useMeetingChat({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [isConnected, setIsConnected] = useState<boolean>(() => {
+    return Boolean(room && room.state === ConnectionState.Connected);
+  });
 
   const isChatOpenRef = useRef<boolean>(isChatOpen);
   isChatOpenRef.current = isChatOpen;
 
   const seenIdsRef = useRef<Set<string>>(new Set());
   const incomingRatesRef = useRef<Map<string, number[]>>(new Map());
+
+  // Track room connection state reactively
+  useEffect(() => {
+    if (!room) {
+      setIsConnected(false);
+      return;
+    }
+
+    const updateState = (state: ConnectionState) => {
+      setIsConnected(state === ConnectionState.Connected);
+    };
+
+    updateState(room.state);
+    room.on(RoomEvent.ConnectionStateChanged, updateState);
+
+    return () => {
+      room.off(RoomEvent.ConnectionStateChanged, updateState);
+    };
+  }, [room]);
 
   // Reset or clear messages when switching rooms
   useEffect(() => {
@@ -156,7 +178,7 @@ export function useMeetingChat({
     setIsChatOpen(false);
   }, []);
 
-  const canSend = Boolean(room && room.state === ConnectionState.Connected);
+  const canSend = isConnected;
 
   const sendMessage = useCallback(
     async (text: string): Promise<boolean> => {

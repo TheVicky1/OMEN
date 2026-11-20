@@ -4,6 +4,18 @@ All notable changes, architectural decisions, and development milestones are doc
 
 ## [Unreleased]
 
+### Added - 2026-11-21
+- **Milestone 4: End-to-End Hardening & Production Polish**
+  - **Application & Stage Error Boundaries**: Implemented top-level `ErrorBoundary.tsx` that catches React render crashes, immediately triggers `mediaCleanupCoordinator.stopAllTracks()` to release camera/mic hardware, redacts sensitive token strings from logs, and presents reload/home recovery UI. Implemented `StageErrorBoundary.tsx` isolating `<VideoGrid />` so stage canvas or render errors display an inline "Reset Stage" card while preserving connection, participant state, and meeting controls.
+  - **Production Code-Splitting & Manual Chunking**: Implemented dynamic on-demand imports (`React.lazy()` with `<Suspense>`) for `DeviceSettingsModal` and `ScheduleMeetingModal`. Configured Vite Rollup `manualChunks` separating `vendor-react` (218 kB), `vendor-livekit` (622 kB, kept co-located per Caution C to prevent circular dependencies), `vendor-validation` (87 kB), and `vendor-ui` (19 kB). Build emits zero chunk size warnings (`chunkSizeWarningLimit: 650`).
+  - **Automated Bundle Budget Enforcement**: Authored `platform/scripts/verify-bundle-budgets.mjs` (`npm run verify:budgets`) verifying raw and gzipped sizes against strict performance budgets (total payload: 1,060 kB raw / 293 kB gzip across 9 files).
+  - **Keyboard Accessibility & Focus Trapping**: Implemented `useFocusTrap` hook ensuring WCAG 2.1 AA compliance across modal dialogs (`DeviceSettingsModal`, `ScheduleMeetingModal`) and drawers (`ChatPanel`). Traps Tab / Shift+Tab cycling, auto-focuses first interactive element, dismisses on Escape, and cleanly restores focus to the trigger element. Added high-contrast focus rings (`focus-visible:ring-rose-500`) and ARIA live regions (`aria-live="polite"`).
+  - **Responsive Mobile 375px Hardening**: Hardened layout for iPhone SE 375px viewports (`ChatPanel` occupies full viewport 100vw / 100dvh with clear touch close action; `VideoGrid` collapses to 1-column with vertical scroll; `MeetingControls` maintains horizontal padding without document overflow).
+  - **Reactive LiveKit Room Connection Hook Updates**: Updated `useMeetingChat` and `useMeetingReactions` to reactively track `RoomEvent.ConnectionStateChanged` so that chat inputs and reaction buttons immediately enable upon LiveKit connection without requiring unrelated component re-renders.
+  - **Automated Headless E2E Verification Suite**: Authored `platform/scripts/verify-e2e-scenarios.mjs` (`npm run test:e2e`) executing 23 automated assertions in headless Google Chrome covering Happy Path, Failure States & Permissions Degradation (camera blocked, mic blocked, token API 500 failure), Focus Trapping / A11y, and 375px mobile viewport responsiveness.
+  - **Live Multi-Browser SFU Verification**: Verified all 9 multi-browser checkpoints with `platform/scripts/verify-two-browsers-sfu.mjs` (`npm run verify:sfu`) over `wss://omen-wk3i0o71.livekit.cloud`.
+  - **Test Suite Expansion**: Test baseline increased to **103 unit/integration tests passing across 23 test suites** (100% pass rate) plus **23 automated E2E assertions** (100% pass rate).
+
 ### Added - 2026-11-20
 - **Milestone 3: Real-Time Collaboration & Scheduling**
   - **Ephemeral In-Meeting Chat**: Implemented `useMeetingChat` hook utilizing reliable LiveKit data channels (`omen-chat`). In-memory history strictly bounded to 200 messages (zero persistence, zero localStorage/indexedDB). Features unread badge counter, optimistic local echo with status tracking (`sending` | `sent` | `failed`), deduplication via client-side UUIDs, and 10 msgs/sec incoming rate limiting.

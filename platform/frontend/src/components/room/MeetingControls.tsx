@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, lazy, Suspense } from 'react';
 import { useLocalParticipant, useParticipants } from '@livekit/components-react';
 import {
   Mic,
@@ -16,10 +16,15 @@ import {
   Calendar,
 } from 'lucide-react';
 import { useScreenShareHandler } from '../../hooks/useScreenShareHandler.js';
-import { DeviceSettingsModal } from './DeviceSettingsModal.js';
 import { ReactionPicker } from '../reactions/ReactionPicker.js';
-import { ScheduleMeetingModal } from '../schedule/ScheduleMeetingModal.js';
 import type { AllowedEmoji } from '../../services/collaborationProtocol.js';
+
+const DeviceSettingsModal = lazy(() =>
+  import('./DeviceSettingsModal.js').then((m) => ({ default: m.DeviceSettingsModal }))
+);
+const ScheduleMeetingModal = lazy(() =>
+  import('../schedule/ScheduleMeetingModal.js').then((m) => ({ default: m.ScheduleMeetingModal }))
+);
 
 interface MeetingControlsProps {
   onLeaveMeeting: () => void;
@@ -47,6 +52,10 @@ export function MeetingControls({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isReactionPickerOpen, setIsReactionPickerOpen] = useState(false);
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+  const [ariaAnnouncement, setAriaAnnouncement] = useState('');
+
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  const scheduleTriggerRef = useRef<HTMLButtonElement>(null);
 
   const { isSharing, isTransitioning, startScreenShare, stopScreenShare } =
     useScreenShareHandler(localParticipant);
@@ -57,26 +66,34 @@ export function MeetingControls({
   const handleToggleMic = async () => {
     if (!localParticipant) return;
     try {
-      await localParticipant.setMicrophoneEnabled(!isMicEnabled);
+      const next = !isMicEnabled;
+      await localParticipant.setMicrophoneEnabled(next);
+      setAriaAnnouncement(next ? 'Microphone unmuted' : 'Microphone muted');
     } catch (err) {
       console.error('[OMEN:Controls] Failed to toggle mic:', err);
+      setAriaAnnouncement('Failed to toggle microphone');
     }
   };
 
   const handleToggleCam = async () => {
     if (!localParticipant) return;
     try {
-      await localParticipant.setCameraEnabled(!isCamEnabled);
+      const next = !isCamEnabled;
+      await localParticipant.setCameraEnabled(next);
+      setAriaAnnouncement(next ? 'Camera turned on' : 'Camera turned off');
     } catch (err) {
-      console.error('[OMEN:Controls] Failed to toggle camera:', err);
+      console.error('[OMEN:Controls] Failed to toggle cam:', err);
+      setAriaAnnouncement('Failed to toggle camera');
     }
   };
 
   const handleToggleScreenShare = async () => {
     if (isSharing) {
       await stopScreenShare();
+      setAriaAnnouncement('Screen sharing stopped');
     } else {
       await startScreenShare();
+      setAriaAnnouncement('Screen sharing started');
     }
   };
 
@@ -84,22 +101,25 @@ export function MeetingControls({
     try {
       await navigator.clipboard.writeText(window.location.href);
       setIsCopied(true);
+      setAriaAnnouncement('Meeting link copied to clipboard');
       setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
       console.warn('[OMEN:Controls] Failed to copy URL:', err);
+      setAriaAnnouncement('Failed to copy meeting link');
     }
   };
 
   return (
     <>
-      <footer className="w-full flex items-center justify-between px-4 sm:px-6 py-4 bg-[#08080c]/90 border-t border-[#1a1a26] backdrop-blur-md z-40">
+      <footer className="w-full flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 bg-[#08080c]/90 border-t border-[#1a1a26] backdrop-blur-md relative z-40 gap-2 sm:gap-4">
         {/* Left: Meeting Info, Copy URL & Schedule */}
-        <div className="flex items-center space-x-2 sm:space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
           <button
             type="button"
             onClick={handleCopyLink}
             title="Copy Meeting Link"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#12121c] border border-[#232336] hover:bg-[#1a1a28] text-neutral-300 hover:text-white text-xs font-mono transition-colors cursor-pointer"
+            aria-label={isCopied ? 'Copied!' : 'Copy Link'}
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#12121c] border border-[#232336] hover:bg-[#1a1a28] text-neutral-300 hover:text-white text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             {isCopied ? (
               <>
@@ -115,10 +135,12 @@ export function MeetingControls({
           </button>
 
           <button
+            ref={scheduleTriggerRef}
             type="button"
             onClick={() => setIsScheduleOpen(true)}
             title="Schedule Meeting"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#12121c] border border-[#232336] hover:bg-[#1a1a28] text-neutral-300 hover:text-white text-xs font-mono transition-colors cursor-pointer"
+            aria-label="Schedule meeting"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#12121c] border border-[#232336] hover:bg-[#1a1a28] text-neutral-300 hover:text-white text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <Calendar className="w-3.5 h-3.5 text-rose-400" />
             <span className="hidden md:inline">Schedule</span>
@@ -126,13 +148,15 @@ export function MeetingControls({
         </div>
 
         {/* Center: Core Media Controls & Collaboration */}
-        <div className="flex items-center space-x-2 sm:space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
           {/* Mic Button */}
           <button
             type="button"
             onClick={handleToggleMic}
             title={isMicEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
-            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md ${
+            aria-label={isMicEnabled ? 'Mute microphone' : 'Unmute microphone'}
+            aria-pressed={isMicEnabled}
+            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
               isMicEnabled
                 ? 'bg-neutral-800 hover:bg-neutral-700 text-white'
                 : 'bg-[#e50914] hover:bg-[#c80812] text-white'
@@ -146,7 +170,9 @@ export function MeetingControls({
             type="button"
             onClick={handleToggleCam}
             title={isCamEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
-            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md ${
+            aria-label={isCamEnabled ? 'Turn off camera' : 'Turn on camera'}
+            aria-pressed={isCamEnabled}
+            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
               isCamEnabled
                 ? 'bg-neutral-800 hover:bg-neutral-700 text-white'
                 : 'bg-[#e50914] hover:bg-[#c80812] text-white'
@@ -161,7 +187,9 @@ export function MeetingControls({
             onClick={handleToggleScreenShare}
             disabled={isTransitioning}
             title={isSharing ? 'Stop Screen Sharing' : 'Share Screen'}
-            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md ${
+            aria-label={isSharing ? 'Stop screen sharing' : 'Share screen'}
+            aria-pressed={isSharing}
+            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
               isSharing
                 ? 'bg-emerald-600 hover:bg-emerald-500 text-white animate-pulse'
                 : 'bg-neutral-800 hover:bg-neutral-700 text-white'
@@ -176,7 +204,10 @@ export function MeetingControls({
               type="button"
               onClick={() => setIsReactionPickerOpen((v) => !v)}
               title="Send Reaction"
-              className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md ${
+              aria-label="Send reaction"
+              aria-haspopup="dialog"
+              aria-expanded={isReactionPickerOpen}
+              className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
                 isReactionPickerOpen
                   ? 'bg-rose-950/80 text-rose-300 border border-rose-600/50'
                   : 'bg-neutral-800 hover:bg-neutral-700 text-white'
@@ -197,7 +228,9 @@ export function MeetingControls({
             type="button"
             onClick={onToggleChat}
             title={isChatOpen ? 'Close Chat' : 'Open Chat'}
-            className={`relative p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md ${
+            aria-label={unreadChatCount > 0 ? `Open chat (${unreadChatCount} unread)` : isChatOpen ? 'Close chat' : 'Open chat'}
+            aria-pressed={isChatOpen}
+            className={`relative p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
               isChatOpen
                 ? 'bg-rose-600 hover:bg-rose-500 text-white'
                 : 'bg-neutral-800 hover:bg-neutral-700 text-white'
@@ -213,10 +246,14 @@ export function MeetingControls({
 
           {/* Settings Button */}
           <button
+            ref={settingsTriggerRef}
             type="button"
             onClick={() => setIsSettingsOpen(true)}
             title="Device Settings"
-            className="p-3 sm:p-3.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white transition-all duration-150 cursor-pointer active:scale-95 shadow-md"
+            aria-label="Device settings"
+            aria-haspopup="dialog"
+            aria-expanded={isSettingsOpen}
+            className="p-3 sm:p-3.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white transition-all duration-150 cursor-pointer active:scale-95 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -226,7 +263,8 @@ export function MeetingControls({
             type="button"
             onClick={onLeaveMeeting}
             title="Leave Meeting"
-            className="flex items-center space-x-2 py-2.5 sm:py-3 px-4 sm:px-5 rounded-full bg-[#e50914] hover:bg-[#c80812] text-white font-medium text-sm transition-all duration-150 cursor-pointer active:scale-95 shadow-lg shadow-[#e50914]/25 ml-1 sm:ml-2"
+            aria-label="Leave meeting"
+            className="flex items-center space-x-2 py-2.5 sm:py-3 px-4 sm:px-5 rounded-full bg-[#e50914] hover:bg-[#c80812] text-white font-medium text-sm transition-all duration-150 cursor-pointer active:scale-95 shadow-lg shadow-[#e50914]/25 ml-1 sm:ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <PhoneOff className="w-5 h-5" />
             <span className="hidden sm:inline">Leave</span>
@@ -234,24 +272,39 @@ export function MeetingControls({
         </div>
 
         {/* Right: Participant Count */}
-        <div className="flex items-center space-x-2 text-xs font-mono text-neutral-400 bg-[#12121c] border border-[#232336] px-3 py-2 rounded-xl">
+        <div className="flex items-center space-x-2 text-xs font-mono text-neutral-400 bg-[#12121c] border border-[#232336] px-3 py-2 rounded-xl shrink-0">
           <Users className="w-4 h-4 text-neutral-500" />
           <span>{participants.length}</span>
         </div>
       </footer>
 
-      {/* In-Call Settings Modal */}
-      <DeviceSettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
+      {/* Screen reader live announcements */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {ariaAnnouncement}
+      </div>
 
-      {/* Schedule Meeting Modal */}
-      <ScheduleMeetingModal
-        isOpen={isScheduleOpen}
-        onClose={() => setIsScheduleOpen(false)}
-        meetingId={meetingId}
-      />
+      {/* In-Call Settings Modal (Code-split) */}
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <DeviceSettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            triggerRef={settingsTriggerRef}
+          />
+        </Suspense>
+      )}
+
+      {/* Schedule Meeting Modal (Code-split) */}
+      {isScheduleOpen && (
+        <Suspense fallback={null}>
+          <ScheduleMeetingModal
+            isOpen={isScheduleOpen}
+            onClose={() => setIsScheduleOpen(false)}
+            triggerRef={scheduleTriggerRef}
+            meetingId={meetingId}
+          />
+        </Suspense>
+      )}
     </>
   );
 }
