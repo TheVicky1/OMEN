@@ -3,7 +3,6 @@
 <div align="center">
 <img src="./omen-logo.png" alt="OMEN Logo" width="320" />
 
-# OMEN
 
 **A Real-Time Video Conferencing Platform with a Hidden Horror Engine.**  
 *The meeting was never private.*
