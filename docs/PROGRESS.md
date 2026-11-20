@@ -45,8 +45,8 @@
 - [x] TASK-11: Implement Participant Tile with avatar fallback & speaker glow (`ParticipantTile.tsx`)
 - [x] TASK-12: Implement Adaptive Video Grid & Stage Presentation (`VideoGrid.tsx`, `ScreenShareStage.tsx`)
 - [x] TASK-13: Implement Meeting Controls & In-Call Device Switcher (`MeetingControls.tsx`)
-- [x] TASK-14: Author Unit & Integration Test Suites (41/41 tests passing across 12 suites)
-- [x] TASK-15: Multi-Participant Live SFU Verification & Cloud Credentials Setup
+- [x] TASK-14: Author Unit & Integration Test Suites (58/58 tests passing across 17 suites)
+- [x] TASK-15: Multi-Participant Live SFU Verification & Cloud Credentials Setup (Verified with 2 automated Google Chrome browser clients connecting to LiveKit Cloud `wss://omen-wk3i0o71.livekit.cloud`)
 
 ### Milestone 3: Real-Time Collaboration & Scheduling
 - [ ] Specification: `docs/specs/03-collaboration-and-scheduling/`
