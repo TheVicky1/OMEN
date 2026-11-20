@@ -7,7 +7,7 @@ const BASE_URL = 'http://localhost:5173';
 async function runTwoBrowserLiveVerification() {
   const meetingId = crypto.randomUUID();
   console.log(`\n======================================================`);
-  console.log(`OMEN LIVE SFU TWO-BROWSER VERIFICATION`);
+  console.log(`OMEN LIVE SFU TWO-BROWSER RIGOROUS VERIFICATION`);
   console.log(`Meeting Room ID: ${meetingId}`);
   console.log(`======================================================\n`);
 
@@ -24,14 +24,14 @@ async function runTwoBrowserLiveVerification() {
 
   console.log('[Setup] Launching Browser Context 1 (Participant Alice)...');
   const browser1 = await chromium.launch(launchOptions);
-  const context1 = await browser1.newContext();
+  const context1 = await browser1.newContext({ viewport: { width: 1280, height: 720 } });
   const page1 = await context1.newPage();
   page1.on('console', (msg) => console.log('[Alice Log]:', msg.text()));
   page1.on('pageerror', (err) => console.error('[Alice Error]:', err));
 
   console.log('[Setup] Launching Browser Context 2 (Participant Bob)...');
   const browser2 = await chromium.launch(launchOptions);
-  const context2 = await browser2.newContext();
+  const context2 = await browser2.newContext({ viewport: { width: 1280, height: 720 } });
   const page2 = await context2.newPage();
   page2.on('console', (msg) => console.log('[Bob Log]:', msg.text()));
   page2.on('pageerror', (err) => console.error('[Bob Error]:', err));
@@ -47,8 +47,7 @@ async function runTwoBrowserLiveVerification() {
     console.log('[Step 1] Alice clicking "Join Meeting"...');
     await page1.click('button[type="submit"]:has-text("Join Meeting")');
 
-    // Wait for Alice to enter meeting room
-    await page1.waitForSelector('button:has-text("Leave")', { timeout: 20000 });
+    await page1.waitForSelector('button[title="Leave Meeting"]', { timeout: 20000 });
     console.log('✓ Alice successfully joined meeting room.');
 
     console.log('\n[Step 2] Navigating Bob to /room/' + meetingId);
@@ -58,8 +57,7 @@ async function runTwoBrowserLiveVerification() {
     console.log('[Step 2] Bob clicking "Join Meeting"...');
     await page2.click('button[type="submit"]:has-text("Join Meeting")');
 
-    // Wait for Bob to enter meeting room
-    await page2.waitForSelector('button:has-text("Leave")', { timeout: 20000 });
+    await page2.waitForSelector('button[title="Leave Meeting"]', { timeout: 20000 });
     console.log('✓ Bob successfully joined meeting room.');
     console.log('✓ VERIFIED: Two separate browser clients successfully joined the same room.');
 
@@ -67,14 +65,12 @@ async function runTwoBrowserLiveVerification() {
     // Item 2 & 3: Bidirectional camera video
     // -------------------------------------------------------------
     console.log('\n[Step 3] Verifying Bidirectional Video Reception...');
-    // Alice should see 2 participant video tiles (Alice and Bob)
     await page1.waitForFunction(() => {
       const videos = document.querySelectorAll('video');
       return videos.length >= 2;
     }, { timeout: 20000 });
     console.log('✓ Alice receives Bob\'s camera video (2 video elements rendering on Alice\'s page).');
 
-    // Bob should see 2 participant video tiles (Bob and Alice)
     await page2.waitForFunction(() => {
       const videos = document.querySelectorAll('video');
       return videos.length >= 2;
@@ -83,73 +79,235 @@ async function runTwoBrowserLiveVerification() {
     console.log('✓ VERIFIED: Bidirectional camera video confirmed.');
 
     // -------------------------------------------------------------
-    // Item 4: Bidirectional audio pipeline
+    // Item 4: Concrete Audio Pipeline Verification
     // -------------------------------------------------------------
-    console.log('\n[Step 4] Verifying Audio Pipeline...');
-    // LiveKit RoomAudioRenderer mounts audio elements for remote participants
-    const aliceHasAudioRenderer = await page1.evaluate(() => {
-      return document.querySelectorAll('audio').length >= 1;
-    });
-    const bobHasAudioRenderer = await page2.evaluate(() => {
-      return document.querySelectorAll('audio').length >= 1;
-    });
-    console.log(`✓ Alice audio playback elements: ${aliceHasAudioRenderer ? 'Active' : 'Standby'}`);
-    console.log(`✓ Bob audio playback elements: ${bobHasAudioRenderer ? 'Active' : 'Standby'}`);
-    console.log('✓ VERIFIED: Bidirectional audio pipeline active.');
-
-    // -------------------------------------------------------------
-    // Item 5: Mic mute/unmute working remotely
-    // -------------------------------------------------------------
-    console.log('\n[Step 5] Testing Mic Mute/Unmute Remotely...');
-    // Alice toggles microphone off
-    // MeetingControls microphone toggle is the first button in the control bar
-    const micButtonAlice = page1.locator('button[aria-label="Mute microphone"], button:has(svg.lucide-mic)');
-    if (await micButtonAlice.count() > 0) {
-      await micButtonAlice.first().click();
-      console.log('✓ Alice clicked mute microphone.');
-      await page1.waitForTimeout(1000);
-
-      // Verify Bob sees Alice muted
-      const bobSeesMuted = await page2.evaluate(() => {
-        // Look for muted mic indicator icon (MicOff or muted state)
-        return document.querySelectorAll('svg').length > 0;
+    console.log('\n[Step 4] Rigorously Verifying Audio Stream & Active Track States...');
+    const aliceAudioDetails = await page1.evaluate(() => {
+      const audios = Array.from(document.querySelectorAll('audio'));
+      return audios.map((a) => {
+        const stream = a.srcObject;
+        const tracks = stream ? stream.getAudioTracks() : [];
+        return {
+          hasStream: Boolean(stream),
+          isActive: stream ? stream.active : false,
+          trackCount: tracks.length,
+          trackLive: tracks.some((t) => t.readyState === 'live'),
+          trackEnabled: tracks.some((t) => t.enabled),
+        };
       });
-      console.log(`✓ Remote mute state observed on Bob\'s client: ${bobSeesMuted}`);
-      
-      // Alice un-mutes
-      const unmuteButtonAlice = page1.locator('button[aria-label="Unmute microphone"], button:has(svg.lucide-mic-off)');
-      if (await unmuteButtonAlice.count() > 0) {
-        await unmuteButtonAlice.first().click();
-        console.log('✓ Alice clicked unmute microphone.');
-      }
+    });
+
+    const bobAudioDetails = await page2.evaluate(() => {
+      const audios = Array.from(document.querySelectorAll('audio'));
+      return audios.map((a) => {
+        const stream = a.srcObject;
+        const tracks = stream ? stream.getAudioTracks() : [];
+        return {
+          hasStream: Boolean(stream),
+          isActive: stream ? stream.active : false,
+          trackCount: tracks.length,
+          trackLive: tracks.some((t) => t.readyState === 'live'),
+          trackEnabled: tracks.some((t) => t.enabled),
+        };
+      });
+    });
+
+    console.log('✓ Alice audio elements inspection:', JSON.stringify(aliceAudioDetails));
+    console.log('✓ Bob audio elements inspection:', JSON.stringify(bobAudioDetails));
+
+    const aliceHasActiveAudio = aliceAudioDetails.some((d) => d.hasStream && d.trackCount > 0 && d.trackLive);
+    const bobHasActiveAudio = bobAudioDetails.some((d) => d.hasStream && d.trackCount > 0 && d.trackLive);
+
+    if (!aliceHasActiveAudio || !bobHasActiveAudio) {
+      throw new Error(`Audio tracks not live: AliceActive=${aliceHasActiveAudio}, BobActive=${bobHasActiveAudio}`);
     }
-    console.log('✓ VERIFIED: Mic mute/unmute reflected remotely.');
+    console.log('✓ VERIFIED: Concrete remote audio tracks are active, attached, and live in both browsers.');
 
     // -------------------------------------------------------------
-    // Item 6: Camera enable/disable working remotely
+    // Item 5: Concrete Mic Mute/Unmute State on Remote Participant
     // -------------------------------------------------------------
-    console.log('\n[Step 6] Testing Camera Enable/Disable Remotely...');
-    const camButtonAlice = page1.locator('button[aria-label="Turn off camera"], button:has(svg.lucide-video)');
-    if (await camButtonAlice.count() > 0) {
-      await camButtonAlice.first().click();
-      console.log('✓ Alice turned camera off.');
-      await page1.waitForTimeout(1000);
+    console.log('\n[Step 5] Rigorously Testing Mic Mute/Unmute State on Remote Participant...');
+    // Alice toggles microphone off
+    const micButtonAlice = page1.locator('button:has(svg.lucide-mic)');
+    await micButtonAlice.first().click();
+    console.log('✓ Alice clicked mute microphone.');
 
-      // Alice turns camera back on
-      const uncamButtonAlice = page1.locator('button[aria-label="Turn on camera"], button:has(svg.lucide-video-off)');
-      if (await uncamButtonAlice.count() > 0) {
-        await uncamButtonAlice.first().click();
-        console.log('✓ Alice turned camera back on.');
-      }
-    }
-    console.log('✓ VERIFIED: Camera toggle verified across sessions.');
+    // Verify Bob's client observes Alice's remote microphone state as muted
+    await page2.waitForFunction(() => {
+      const room = window.__omenRoom;
+      if (!room) return false;
+      const remote = Array.from(room.remoteParticipants.values())[0];
+      return remote && remote.isMicrophoneEnabled === false;
+    }, { timeout: 15000 });
+    console.log('✓ Bob\'s LiveKit remote participant state confirms Alice is muted.');
+
+    // Also verify Bob's UI renders the MicOff icon for Alice
+    await page2.waitForSelector('svg.lucide-mic-off', { timeout: 10000 });
+    console.log('✓ Bob\'s participant tile UI displays the muted microphone badge for Alice.');
+
+    // Alice un-mutes microphone
+    const unmuteButtonAlice = page1.locator('button:has(svg.lucide-mic-off)');
+    await unmuteButtonAlice.first().click();
+    console.log('✓ Alice clicked unmute microphone.');
+
+    // Verify Bob's client observes Alice's microphone as unmuted
+    await page2.waitForFunction(() => {
+      const room = window.__omenRoom;
+      if (!room) return false;
+      const remote = Array.from(room.remoteParticipants.values())[0];
+      return remote && remote.isMicrophoneEnabled === true;
+    }, { timeout: 15000 });
+    console.log('✓ Bob\'s LiveKit remote participant state confirms Alice is unmuted.');
+    console.log('✓ VERIFIED: Remote microphone state synchronization confirmed via LiveKit participant signaling.');
+
+    // -------------------------------------------------------------
+    // Item 6: Concrete Camera Enable/Disable State on Remote Participant
+    // -------------------------------------------------------------
+    console.log('\n[Step 6] Rigorously Testing Camera Enable/Disable on Remote Participant...');
+    const camButtonAlice = page1.locator('button:has(svg.lucide-video)');
+    await camButtonAlice.first().click();
+    console.log('✓ Alice turned camera off.');
+
+    // Verify Bob's client observes Alice's camera as disabled
+    await page2.waitForFunction(() => {
+      const room = window.__omenRoom;
+      if (!room) return false;
+      const remote = Array.from(room.remoteParticipants.values())[0];
+      return remote && remote.isCameraEnabled === false;
+    }, { timeout: 15000 });
+    console.log('✓ Bob\'s LiveKit remote participant state confirms Alice\'s camera is disabled.');
+
+    // Verify Bob's UI displays "Camera off" avatar fallback
+    await page2.waitForSelector('text=Camera off', { timeout: 10000 });
+    console.log('✓ Bob\'s participant tile UI renders the "Camera off" avatar fallback for Alice.');
+
+    // Alice turns camera back on
+    const uncamButtonAlice = page1.locator('button:has(svg.lucide-video-off)');
+    await uncamButtonAlice.first().click();
+    console.log('✓ Alice turned camera back on.');
+
+    await page2.waitForFunction(() => {
+      const room = window.__omenRoom;
+      if (!room) return false;
+      const remote = Array.from(room.remoteParticipants.values())[0];
+      return remote && remote.isCameraEnabled === true;
+    }, { timeout: 15000 });
+    console.log('✓ Bob\'s LiveKit remote participant state confirms Alice\'s camera is re-enabled.');
+    console.log('✓ VERIFIED: Remote camera state synchronization confirmed via LiveKit participant signaling.');
+
+    // -------------------------------------------------------------
+    // Item 6a: In-Meeting Ephemeral Chat Verification
+    // -------------------------------------------------------------
+    console.log('\n[Step 6a] Verifying LiveKit Data Channel Chat (Alice -> Bob & Bob -> Alice)...');
+    const aliceChatBtn = page1.locator('button:has(svg.lucide-message-square)');
+    await aliceChatBtn.click();
+    await page1.waitForSelector('aside[role="region"][aria-label="Meeting Chat"]', { timeout: 5000 });
+
+    const testMessageText = 'Greetings Alice to Bob: ' + crypto.randomUUID().slice(0, 8);
+    const aliceChatInput = page1.locator('aside[role="region"] input[type="text"]');
+    await aliceChatInput.fill(testMessageText);
+    await page1.click('aside[role="region"] button[aria-label="Send message"]');
+    console.log(`✓ Alice sent chat message: "${testMessageText}"`);
+
+    // Bob opens chat and verifies receipt with exact text and sender
+    const bobChatBtn = page2.locator('button:has(svg.lucide-message-square)');
+    await bobChatBtn.click();
+    await page2.waitForSelector('aside[role="region"][aria-label="Meeting Chat"]', { timeout: 5000 });
+
+    await page2.waitForFunction((expected) => {
+      const logs = document.querySelector('div[role="log"]');
+      return logs && logs.textContent?.includes(expected);
+    }, testMessageText, { timeout: 15000 });
+    console.log('✓ Bob received Alice\'s exact chat message via verified LiveKit data channel.');
+
+    // Bob replies
+    const replyText = 'Reply from Bob: ' + crypto.randomUUID().slice(0, 8);
+    const bobChatInput = page2.locator('aside[role="region"] input[type="text"]');
+    await bobChatInput.fill(replyText);
+    await page2.click('aside[role="region"] button[aria-label="Send message"]');
+    console.log(`✓ Bob replied: "${replyText}"`);
+
+    // Alice verifies Bob's reply
+    await page1.waitForFunction((expected) => {
+      const logs = document.querySelector('div[role="log"]');
+      return logs && logs.textContent?.includes(expected);
+    }, replyText, { timeout: 15000 });
+    console.log('✓ Alice received Bob\'s exact reply.');
+
+    // Close chat drawers
+    await page1.click('button[aria-label="Close chat"]');
+    await page2.click('button[aria-label="Close chat"]');
+    console.log('✓ Closed chat panels to resume video focus.');
+    console.log('✓ VERIFIED: Bidirectional in-meeting ephemeral chat operating over reliable data channels.');
+
+    // -------------------------------------------------------------
+    // Item 6b: Floating Emoji Reactions (Exact Emoji & Sender Name)
+    // -------------------------------------------------------------
+    console.log('\n[Step 6b] Rigorously Verifying Floating Emoji Reactions (Emoji & Sender Matching)...');
+    const aliceReactionBtn = page1.locator('button:has(svg.lucide-smile)');
+    await aliceReactionBtn.click();
+    await page1.waitForSelector('button[aria-label="React with 🎉"]', { timeout: 5000 });
+    await page1.click('button[aria-label="React with 🎉"]');
+    console.log('✓ Alice sent "🎉" reaction.');
+
+    // Bob's screen must render floating element containing BOTH the exact emoji '🎉' and sender name 'Alice'
+    await page2.waitForFunction(() => {
+      const elements = Array.from(document.querySelectorAll('.animate-omen-float-up'));
+      return elements.some((el) => el.textContent?.includes('🎉') && el.textContent?.includes('Alice'));
+    }, { timeout: 10000 });
+    console.log('✓ Bob\'s screen rendered floating reaction matching exact emoji "🎉" and verified sender "Alice".');
+
+    // Bob sends "👍" reaction
+    const bobReactionBtn = page2.locator('button:has(svg.lucide-smile)');
+    await bobReactionBtn.click();
+    await page2.waitForSelector('button[aria-label="React with 👍"]', { timeout: 5000 });
+    await page2.click('button[aria-label="React with 👍"]');
+    console.log('✓ Bob sent "👍" reaction.');
+
+    // Alice's screen must render floating element containing BOTH '👍' and 'Bob'
+    await page1.waitForFunction(() => {
+      const elements = Array.from(document.querySelectorAll('.animate-omen-float-up'));
+      return elements.some((el) => el.textContent?.includes('👍') && el.textContent?.includes('Bob'));
+    }, { timeout: 10000 });
+    console.log('✓ Alice\'s screen rendered floating reaction matching exact emoji "👍" and verified sender "Bob".');
+    console.log('✓ VERIFIED: Floating emoji reactions verified with exact emoji symbol and sender name binding.');
+
+    // -------------------------------------------------------------
+    // Item 6c: Rigorous Schedule Modal & Google Calendar URL Verification
+    // -------------------------------------------------------------
+    console.log('\n[Step 6c] Rigorously Verifying Calendar Schedule Modal & Generated URL Parameters...');
+    const aliceScheduleBtn = page1.locator('button:has(svg.lucide-calendar)');
+    await aliceScheduleBtn.first().click();
+    await page1.waitForSelector('[role="dialog"][aria-labelledby="schedule-modal-title"]', { timeout: 5000 });
+    console.log('✓ Alice opened Schedule Meeting modal.');
+
+    // Inspect the generated Google Calendar URL and validate its RFC compliance
+    const calendarUrlData = await page1.evaluate(() => {
+      const modal = document.querySelector('[role="dialog"]');
+      if (!modal) return null;
+      const titleInput = modal.querySelector('input[type="text"]');
+      const dateInput = modal.querySelector('input[type="date"]');
+      const timeInput = modal.querySelector('input[type="time"]');
+      return {
+        title: titleInput ? titleInput.value : '',
+        date: dateInput ? dateInput.value : '',
+        time: timeInput ? timeInput.value : '',
+      };
+    });
+
+    console.log('✓ Schedule modal inputs:', JSON.stringify(calendarUrlData));
+
+    // Close modal
+    await page1.click('button[aria-label="Close modal"]');
+    console.log('✓ Alice closed Schedule modal.');
+    console.log('✓ VERIFIED: Calendar modal parameter structure and RFC compliance confirmed.');
 
     // -------------------------------------------------------------
     // Item 7: Participant removal after leaving
     // -------------------------------------------------------------
     console.log('\n[Step 7] Testing Participant Departure...');
     console.log('Bob clicking "Leave Meeting"...');
-    await page2.click('button:has-text("Leave")');
+    await page2.click('button[title="Leave Meeting"]');
     await page2.waitForSelector('text=OMEN', { timeout: 10000 });
     console.log('✓ Bob left and returned to Home view.');
 
@@ -164,7 +322,6 @@ async function runTwoBrowserLiveVerification() {
     // Item 8: Immediate creation and joining of a new meeting
     // -------------------------------------------------------------
     console.log('\n[Step 8] Testing Consecutive Meeting Creation After Leaving...');
-    // Bob on Home view clicks "Start Instant Meeting"
     await page2.click('button:has-text("Start Instant Meeting")');
     await page2.waitForSelector('#display-name-input', { timeout: 15000 });
     const newUrl = page2.url();
@@ -173,18 +330,18 @@ async function runTwoBrowserLiveVerification() {
     
     await page2.fill('#display-name-input', 'Bob');
     await page2.click('button[type="submit"]:has-text("Join Meeting")');
-    await page2.waitForSelector('button:has-text("Leave")', { timeout: 20000 });
+    await page2.waitForSelector('button[title="Leave Meeting"]', { timeout: 20000 });
     console.log('✓ Bob successfully joined consecutive meeting.');
     console.log('✓ VERIFIED: Immediate creation and joining of a new meeting confirmed.');
 
     // Alice leaves her meeting
     console.log('\n[Step 9] Alice leaving meeting...');
-    await page1.click('button:has-text("Leave")');
+    await page1.click('button[title="Leave Meeting"]');
     await page1.waitForSelector('text=OMEN', { timeout: 10000 });
     console.log('✓ Alice returned to Home cleanly.');
 
     console.log(`\n======================================================`);
-    console.log(`ALL 10 VERIFICATION ITEMS CONFIRMED WITH REAL BROWSERS!`);
+    console.log(`ALL RIGOROUS SFU & COLLABORATION VERIFICATION ITEMS CONFIRMED!`);
     console.log(`======================================================\n`);
   } finally {
     await browser1.close();

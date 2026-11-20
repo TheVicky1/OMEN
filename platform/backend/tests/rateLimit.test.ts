@@ -7,6 +7,7 @@ describe('Token Endpoint Rate Limiting (5 req/min)', () => {
   const validUUID = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e';
 
   beforeAll(() => {
+    process.env.RATE_LIMIT_MAX = '5';
     process.env.LIVEKIT_URL = 'wss://test.livekit.cloud';
     process.env.LIVEKIT_API_KEY = 'test_key';
     process.env.LIVEKIT_API_SECRET = 'test_secret_32_characters_minimum_len';

@@ -19,7 +19,10 @@
     "test": "npm run test --workspaces",
     "typecheck:backend": "npm run typecheck --workspace=backend",
     "typecheck:frontend": "npm run typecheck --workspace=frontend",
-    "typecheck": "npm run typecheck --workspaces"
+    "typecheck": "npm run typecheck --workspaces",
+    "verify:budgets": "node scripts/verify-bundle-budgets.mjs",
+    "test:e2e": "node scripts/verify-e2e-scenarios.mjs",
+    "verify:sfu": "node scripts/verify-two-browsers-sfu.mjs"
   },
   "keywords": [
     "omen",
@@ -34,6 +37,7 @@
     "@rollup/rollup-linux-x64-gnu": "^4.68.7"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "playwright-core": "^1.65.1"
   }
 }

@@ -1,6 +1,10 @@
-import { useState, type FormEvent } from 'react';
-import { Video, ArrowRight, ShieldCheck, Zap, Sparkles } from 'lucide-react';
+import { useState, lazy, Suspense, type FormEvent } from 'react';
+import { Video, ArrowRight, ShieldCheck, Zap, Sparkles, Calendar } from 'lucide-react';
 import { extractMeetingId } from '../../utils/uuid.js';
+
+const ScheduleMeetingModal = lazy(() =>
+  import('../schedule/ScheduleMeetingModal.js').then((m) => ({ default: m.ScheduleMeetingModal }))
+);
 
 interface HomeViewProps {
   onStartInstantMeeting: () => void;
@@ -10,6 +14,7 @@ interface HomeViewProps {
 export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps) {
   const [meetingInput, setMeetingInput] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
 
   const handleJoinSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -58,7 +63,7 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
         </div>
 
         {/* Primary Action: Instant Meeting */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           <button
             type="button"
             onClick={onStartInstantMeeting}
@@ -68,16 +73,26 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
             <span>Start Instant Meeting</span>
           </button>
 
+          {/* Schedule for Later */}
+          <button
+            type="button"
+            onClick={() => setIsScheduleOpen(true)}
+            className="w-full flex items-center justify-center space-x-2 py-3 px-6 rounded-xl bg-[#14141e] hover:bg-[#1a1a28] border border-[#232336] active:scale-[0.99] text-neutral-200 font-medium text-sm transition-all duration-150 cursor-pointer"
+          >
+            <Calendar className="w-4 h-4 text-rose-400" />
+            <span>Schedule for Later</span>
+          </button>
+
           {/* Divider */}
-          <div className="relative flex items-center justify-center">
+          <div className="relative flex items-center justify-center pt-2">
             <div className="w-full border-t border-[#1f1f2e]" />
-            <span className="absolute bg-[#0d0d12] px-3 text-xs text-neutral-500 uppercase tracking-widest font-mono">
+            <span className="absolute bg-[#0d0d12] px-3 text-xs text-neutral-400 uppercase tracking-widest font-mono">
               or
             </span>
           </div>
 
           {/* Secondary Action: Join with code/URL */}
-          <form onSubmit={handleJoinSubmit} className="space-y-3">
+          <form onSubmit={handleJoinSubmit} className="space-y-3 pt-2">
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
@@ -125,10 +140,19 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
       </main>
 
       {/* Footer */}
-      <footer className="max-w-6xl w-full mx-auto text-center py-4 text-xs font-mono text-neutral-600">
+      <footer className="max-w-6xl w-full mx-auto text-center py-4 text-xs font-mono text-neutral-400">
         OMEN Platform — Layer 1 Core Conferencing Engine
       </footer>
+
+      {/* Schedule Meeting Modal (Code-split) */}
+      {isScheduleOpen && (
+        <Suspense fallback={null}>
+          <ScheduleMeetingModal
+            isOpen={isScheduleOpen}
+            onClose={() => setIsScheduleOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
-

@@ -35,6 +35,7 @@ export function DeviceSelector({
           value={selectedCameraId}
           onChange={(e) => onSelectCamera(e.target.value)}
           disabled={cameras.length === 0}
+          aria-label="Select camera"
           className="flex-1 bg-transparent text-white text-xs outline-none cursor-pointer truncate disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {cameras.length === 0 ? (
@@ -56,6 +57,7 @@ export function DeviceSelector({
           value={selectedMicrophoneId}
           onChange={(e) => onSelectMicrophone(e.target.value)}
           disabled={microphones.length === 0}
+          aria-label="Select microphone"
           className="flex-1 bg-transparent text-white text-xs outline-none cursor-pointer truncate disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {microphones.length === 0 ? (
@@ -78,6 +80,7 @@ export function DeviceSelector({
             value={selectedSpeakerId}
             onChange={(e) => onSelectSpeaker(e.target.value)}
             disabled={speakers.length === 0}
+            aria-label="Select speaker"
             className="flex-1 bg-transparent text-white text-xs outline-none cursor-pointer truncate disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {speakers.length === 0 ? (

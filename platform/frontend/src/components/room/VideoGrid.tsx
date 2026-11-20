@@ -39,12 +39,12 @@ export function VideoGrid() {
     if (count === 2) return 'grid-cols-1 md:grid-cols-2 max-w-5xl';
     if (count <= 4) return 'grid-cols-1 sm:grid-cols-2 max-w-5xl';
     if (count <= 6) return 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-6xl';
-    return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-7xl';
+    return 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 max-w-7xl';
   };
 
   return (
-    <div className="w-full h-full flex items-center justify-center p-4 overflow-hidden">
-      <div className={`w-full h-full grid gap-4 items-center justify-center ${getGridClass()}`}>
+    <div className="w-full h-full flex items-center justify-center p-2 sm:p-4 overflow-y-auto overflow-x-hidden">
+      <div className={`w-full h-full grid gap-2 sm:gap-4 items-center justify-center ${getGridClass()}`}>
         {cameraTracks.map((trackRef) => (
           <div
             key={trackRef.participant.identity}

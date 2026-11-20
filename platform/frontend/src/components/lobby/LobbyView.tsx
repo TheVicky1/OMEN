@@ -78,7 +78,7 @@ export function LobbyView({ meetingId, onJoinMeeting, onBackToHome }: LobbyViewP
           <span>Exit to Home</span>
         </button>
 
-        <div className="text-xs font-mono text-neutral-500">
+        <div className="text-xs font-mono text-neutral-400">
           Room: <span className="text-neutral-300 font-semibold">{meetingId.slice(0, 8)}...</span>
         </div>
       </header>
@@ -214,7 +214,7 @@ export function LobbyView({ meetingId, onJoinMeeting, onBackToHome }: LobbyViewP
       </main>
 
       {/* Footer */}
-      <footer className="max-w-5xl w-full mx-auto text-center py-2 text-xs font-mono text-neutral-600">
+      <footer className="max-w-5xl w-full mx-auto text-center py-2 text-xs font-mono text-neutral-400">
         OMEN Pre-Join Lobby — Zero cloud tracks published until you click Join
       </footer>
     </div>
