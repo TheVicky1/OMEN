@@ -7,8 +7,7 @@ const b = ["Director-only console, checked server-side", "Effects target one con
 
 function Col({ tag, title, items, dark }: { tag: string; title: string; items: string[]; dark?: boolean }) {
   return (
-    <div className={`relative h-full overflow-hidden rounded-2xl p-8 md:p-10 ${dark ? "border border-blood/30 bg-gradient-to-b from-blood-deep/25 to-ink-950" : "glass"}`}>
-      {dark && <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blood/20 blur-[90px]" />}
+    <div className={`halo-panel relative h-full px-6 py-6 md:px-10 ${dark ? "halo-panel-blood" : ""}`}>
       <p className={`eyebrow mb-4 ${dark ? "!text-blood-glow" : ""}`}>{tag}</p>
       <h3 className="display mb-8 text-4xl md:text-5xl">{title}</h3>
       <ul className="space-y-4">

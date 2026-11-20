@@ -2,6 +2,7 @@ import { Play } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
 import { onSpotlightMove } from "../hooks/useSpotlight";
 import { playCue } from "../hooks/audio";
+import { FlickerText } from "./FlickerText";
 
 function Frame({ children, label }: { children: React.ReactNode; label: string }) {
   return (
@@ -111,19 +112,22 @@ function SubsonicVoiceVisual() {
 const files = [
   {
     n: "01",
-    title: "WebRTC Feed Corruption",
+    cleanTitle: "WebRTC Feed Corruption",
+    cursedTitle: "NOT YOUR HOST'S STREAM",
     body: "During an encrypted peer-to-peer call, the host's 1080p video stream desynchronized. The video feed locked while physical silhouettes continued shifting in the background.",
     visual: <WebStreamVisual />,
   },
   {
     n: "02",
-    title: "Phantom SFU Track Injection",
+    cleanTitle: "Phantom SFU Track Injection",
+    cursedTitle: "THEY NEVER LEFT",
     body: "A three-party conference room automatically allocated an unauthorized fourth video tile. The entity joined without a guest token, bypassing WebRTC authentication.",
     visual: <GridInjectionVisual />,
   },
   {
     n: "03",
-    title: "Subsonic Audio Interception",
+    cleanTitle: "Subsonic Audio Interception",
+    cursedTitle: "IT SPOKE YOUR NAME",
     body: "Real-time noise filtering bypassed. Opus audio streams captured an uninvited 28.4Hz subsonic vocal frequency murmuring through hardware-muted participant microphones.",
     visual: <SubsonicVoiceVisual />,
     play: true,
@@ -137,7 +141,13 @@ export function IncidentArchive() {
         <SectionHead
           eyebrow="Black box recordings"
           title={<>The incident <span className="chroma italic text-blood-glow">archive.</span></>}
-          sub="Case files recovered from OMEN sessions. Three of them you would not want to be in."
+          sub={
+            <FlickerText
+              clean="Case files recovered from OMEN sessions. Three of them you would not want to be in."
+              cursed="RECORDING TIMESTAMP OVERWRITTEN. UNIDENTIFIED PRESENCE DETECTED."
+              trigger="both"
+            />
+          }
         />
         <div className="grid gap-4 md:grid-cols-3">
           {files.map((f, i) => (
@@ -146,7 +156,9 @@ export function IncidentArchive() {
                 {f.visual}
                 <div className="px-2 pb-3 pt-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blood-glow">Incident {f.n}</p>
-                  <h3 className="display mb-2 mt-2 text-2xl font-semibold tracking-tight text-[#E8DFD4]">{f.title}</h3>
+                  <h3 className="display mb-2 mt-2 text-2xl font-semibold tracking-tight text-[#E8DFD4]">
+                    <FlickerText clean={f.cleanTitle} cursed={f.cursedTitle} trigger="hover" />
+                  </h3>
                   <p className="text-[14px] leading-relaxed text-bone-dim">{f.body}</p>
                   {f.play && (
                     <button onClick={() => playCue("whisper")} className="mt-4 inline-flex items-center gap-2 rounded-full border border-blood-glow/40 px-4 py-1.5 font-mono text-[10px] uppercase tracking-widest text-blood-glow transition hover:bg-blood/30">

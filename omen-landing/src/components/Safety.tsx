@@ -1,5 +1,6 @@
 import { Ban, EyeOff, Hand, MonitorOff } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
+import { FlickerText } from "./FlickerText";
 
 const promises = [
   { icon: Hand, t: "You can stop it, always", d: "Leave, stop effects, mute horror audio or enable reduced motion at any time. A director cannot override it." },
@@ -15,7 +16,14 @@ export function Safety() {
       <div className="container-x relative">
         <SectionHead
           eyebrow="Safety & consent"
-          title={<>Scary, <span className="italic text-bone-dim">never unsafe.</span></>}
+          title={
+            <>
+              Scary,{" "}
+              <span className="italic text-bone-dim">
+                <FlickerText clean="never unsafe." cursed="NEVER ALONE." trigger="hover" />
+              </span>
+            </>
+          }
           sub="You know the horror is coming. You just don't know when, or who is behind it."
         />
         <div className="grid gap-4 sm:grid-cols-2">

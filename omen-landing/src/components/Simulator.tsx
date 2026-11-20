@@ -16,6 +16,8 @@ import {
   Zap,
 } from "lucide-react";
 import { playCue } from "../hooks/audio";
+import { FlickerText } from "./FlickerText";
+import { SectionHead } from "./Reveal";
 
 type Msg = { id: number; from: string; text: string; omen?: boolean };
 type ArjunPhase = "live" | "static" | "chair";
@@ -444,7 +446,7 @@ function OmenTile({ breach }: { breach: boolean }) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function Simulator() {
+export function Simulator({ onFullPossession }: { onFullPossession?: () => void } = {}) {
   const [glitch, setGlitch] = useState(false);
   const [omen, setOmen] = useState(false);
   const [shadow, setShadow] = useState(false);
@@ -560,6 +562,11 @@ export function Simulator() {
   // Full possession: escalating supernatural takeover; auto-restores after 14s
   const fullPossession = () => {
     release();
+    if (onFullPossession) {
+      note("▲ FULL POSSESSION — cinematic encounter");
+      onFullPossession();
+      return;
+    }
     note("▲ FULL POSSESSION → Maya");
     setBreach(true);
     setOmen(true);
@@ -587,66 +594,22 @@ export function Simulator() {
   ];
 
   return (
-    <section
-      id="experience"
-      className="relative scroll-mt-24 py-16 md:py-20 overflow-hidden bg-[#080709]"
-      style={{
-        backgroundColor: "#080709",
-        backgroundImage: `
-          linear-gradient(to bottom, rgba(8, 7, 9, 0.52), rgba(8, 7, 9, 0.22) 45%, rgba(8, 7, 9, 0.76)),
-          radial-gradient(ellipse at 50% 38%, rgba(8, 7, 9, 0.94) 0%, rgba(8, 7, 9, 0.70) 43%, rgba(8, 7, 9, 0.12) 100%),
-          radial-gradient(circle at 12% 28%, rgba(40, 18, 25, 0.65), transparent 55%),
-          radial-gradient(circle at 88% 42%, rgba(143, 29, 44, 0.35), transparent 50%)
-        `,
-      }}
-    >
-      {/* ── Layer 1: Atmospheric Environmental Fog & Deep Ambient Glow ── */}
-      <motion.div
-        aria-hidden
-        animate={{ opacity: [0.12, 0.24, 0.14] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute inset-x-0 top-1/4 h-[550px] bg-[radial-gradient(ellipse_at_center,rgba(143,29,44,0.38),transparent_65%)]"
-      />
-      <div aria-hidden className="static-noise pointer-events-none absolute inset-0 opacity-[0.045]" />
-      <div
-        aria-hidden
-        className="vignette pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 38%, rgba(8, 7, 9, 0.94) 100%)",
-        }}
-      />
-
-      {/* Subtle Wall Shadow Passing at Long Intervals */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute left-[-20%] top-[20%] h-[400px] w-[50%] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.5),transparent_70%)] blur-3xl"
-        animate={{ x: ["0%", "280%"] }}
-        transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 22, ease: "easeInOut" }}
-      />
-
-      {/* ── Main Content Container (Harmonized container-x) ── */}
+    <section id="experience" className="relative scroll-mt-24 py-20 md:py-28">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/3 h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(211,18,47,0.18),transparent_65%)]" />
       <div className="container-x relative z-10">
-        {/* ── Eyebrow & Two-Line Heading ── */}
-        <div className="mb-9 text-center select-none flex flex-col items-center justify-center mx-auto">
-          <div className="mb-3 inline-flex items-center justify-center gap-3 mx-auto">
-            <span className="h-px w-9 bg-gradient-to-r from-transparent to-[#8F1D2C]" />
-            <span className="font-ibm text-[11px] uppercase tracking-[0.22em] text-[#B6AAA3]">
-              INTERACTIVE DEMO
-            </span>
-            <span className="h-px w-9 bg-gradient-to-l from-transparent to-[#8F1D2C]" />
-          </div>
+        <SectionHead
+          eyebrow="Interactive demo"
+          title={<>Be the <span className="chroma italic text-blood-glow">director.</span></>}
+          sub={
+            <FlickerText
+              clean="A simulation of the OMEN meeting room. Haunt Harshita from the director's console. Turn the sound on. Press Esc at any time to purge everything."
+              cursed="THE CALL HAS BEEN INFILTRATED. ESCAPE WILL NOT TERMINATE THE CONNECTION."
+              trigger="both"
+            />
+          }
+        />
 
-          {/* Exact Two-Line Heading Composition */}
-          <div className="flex flex-col items-center justify-center text-center">
-            <h2 className="text-center font-cormorant text-[clamp(48px,4.5vw,76px)] font-semibold leading-[0.92] tracking-[0.01em] text-[#E8DFD4]">
-              BE THE
-            </h2>
-            <div className="text-center font-horror-display text-[clamp(56px,5.4vw,90px)] font-normal leading-[0.88] tracking-[-0.02em] text-[#B52B3C] drop-shadow-[0_4px_28px_rgba(181,43,60,0.55)]">
-              DIRECTOR.
-            </div>
-          </div>
-        </div>
+
 
         {/* ── Main Grid (Meeting Panel + 340px Director Console) ── */}
         <motion.div
@@ -902,6 +865,7 @@ export function Simulator() {
           Simulation · participants are fictional · effects run locally in your browser only
         </p>
       </div>
+
     </section>
   );
 }

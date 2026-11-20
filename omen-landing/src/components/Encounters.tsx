@@ -81,7 +81,7 @@ export function Encounters() {
             ))}
           </div>
 
-          <div className="glass overflow-hidden rounded-2xl p-6 md:p-10">
+          <div className="halo-panel relative overflow-hidden p-6 md:p-10">
             <p className="mb-8 text-center font-serif text-2xl italic text-bone-dim md:text-3xl">{enc.blurb}</p>
 
             <div className="relative mb-3 h-16">

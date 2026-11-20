@@ -273,12 +273,11 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   background:
-    radial-gradient(1100px 600px at 12% -5%, rgba(211, 18, 47, 0.22), transparent 60%),
-    radial-gradient(900px 600px at 95% 35%, rgba(127, 214, 255, 0.07), transparent 60%),
-    radial-gradient(1000px 700px at 20% 85%, rgba(255, 154, 60, 0.06), transparent 60%),
-    #08080d;
+    radial-gradient(1100px 600px at 12% -5%, rgba(211, 18, 47, 0.16), transparent 60%),
+    radial-gradient(900px 600px at 95% 35%, rgba(127, 214, 255, 0.04), transparent 60%),
+    radial-gradient(1000px 700px at 20% 85%, rgba(255, 154, 60, 0.04), transparent 60%);
   will-change: transform;
   transform: translateZ(0);
 }
@@ -365,3 +364,92 @@ body {
 @media (pointer: fine) {
   html.omen-cursor, html.omen-cursor * { cursor: none !important; }
 }
+
+/* Cinematic playback preserves composition without character transforms. */
+.omen-intro { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; color: #e6e1d6; }
+.omen-intro-media { position: absolute; width: min(100vw, 100svh); height: min(100vw, 100svh); object-fit: contain; }
+.omen-intro-video:not([src]) { display: none; }
+.omen-intro-video[src] { width: 100%; height: 100%; background: #000; }
+.omen-intro-entry { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2rem; }
+.omen-intro-controls { position: absolute; top: max(1.25rem, env(safe-area-inset-top)); right: max(1.25rem, env(safe-area-inset-right)); left: 1.25rem; display: flex; justify-content: space-between; gap: 1rem; }
+.omen-intro-controls button { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .5rem .85rem; background: #030301cc; border: 1px solid #e6e1d61c; border-radius: 2rem; font-size: 11px; letter-spacing: .06em; }
+.omen-intro button:focus-visible { outline: 2px solid #e6e1d6; outline-offset: 5px; }
+
+
+@media (prefers-reduced-motion: reduce) { .omen-intro-revealing { animation: none; } }
+
+#hero-heading:focus { outline: none; }
+
+/* ── Burning Skull Custom Cursor & Torchlight Interaction ── */
+@media (pointer: fine) {
+  body.burning-skull-cursor-active,
+  body.burning-skull-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Flame tongue animations */
+@keyframes flame-sway-center {
+  0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
+  50% { transform: scale(1.08, 0.94) translateY(-1.5px) rotate(2deg); }
+}
+@keyframes flame-sway-left {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.95, 1.1) rotate(-4deg); }
+}
+@keyframes flame-sway-right {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.96, 1.1) rotate(4deg); }
+}
+
+.flame-tongue-center {
+  transform-origin: 24px 22px;
+  animation: flame-sway-center 0.65s ease-in-out infinite alternate;
+}
+.flame-tongue-left {
+  transform-origin: 18px 23px;
+  animation: flame-sway-left 0.5s ease-in-out infinite alternate;
+}
+.flame-tongue-right {
+  transform-origin: 30px 23px;
+  animation: flame-sway-right 0.58s ease-in-out infinite alternate;
+}
+
+/* Atmospheric text hover glow (dimming now handled by the lantern darkness layer) */
+h1, h2, h3, h4 {
+  transition: text-shadow 0.35s ease, filter 0.35s ease, color 0.35s ease;
+}
+h1:hover, h2:hover, h3:hover, h4:hover, .btn-primary:hover, .btn-ghost:hover {
+  text-shadow: 0 0 20px rgba(255, 90, 30, 0.45), 0 0 40px rgba(211, 18, 47, 0.25);
+}
+
+/* Muted copy: text sits back so the photography leads; brightens on hover */
+main h1, main h2, main h3, main h4, main p, main li {
+  opacity: 0.55;
+  transition: opacity 0.35s ease, text-shadow 0.35s ease;
+}
+main h1:hover, main h2:hover, main h3:hover, main h4:hover, main p:hover, main li:hover {
+  opacity: 0.95;
+}
+
+/* Frameless text panels: no box, no lines. A feathered pool of shadow sits behind the copy for legibility */
+.halo-panel {
+  position: relative;
+  background: transparent;
+  border: 0;
+  isolation: isolate;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
+}
+.halo-panel::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(2, 2, 4, 0.62) 0%, rgba(2, 2, 4, 0.35) 55%, transparent 100%);
+  filter: blur(18px);
+}
+.halo-panel-blood::before {
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(30, 2, 6, 0.62) 0%, rgba(20, 2, 4, 0.35) 55%, transparent 100%);
+}
+.halo-panel h3, .halo-panel p, .halo-panel li { text-shadow: inherit; }

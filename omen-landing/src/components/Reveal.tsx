@@ -26,7 +26,7 @@ export function SectionHead({
 }: {
   eyebrow: string;
   title: ReactNode;
-  sub?: string;
+  sub?: ReactNode;
   className?: string;
 }) {
   return (
