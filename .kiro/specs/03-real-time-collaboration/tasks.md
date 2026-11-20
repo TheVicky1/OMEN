@@ -17,6 +17,7 @@
 | `TASK-11` | Author Unit & Integration Test Suites for Protocol, Chat, Reactions & Calendar | `platform/frontend` | `TASK-03`–`TASK-10` | [x] Completed |
 | `TASK-12` | Execute Two-Browser Live SFU Verification for Data Channel Chat & Reactions | `platform` | `TASK-11` | [x] Completed |
 | `TASK-13` | Update Living Documentation (`docs/`) and produce Final Report | `docs/`, `.kiro/` | `TASK-12` | [x] Completed |
+| `TASK-14` | Engineering Audit Hardening: Chat Retry UUID, Reaction Timer Bounds, Strict Calendar Validation | `platform/frontend` | `TASK-13` | [x] Completed |
 
 ---
 

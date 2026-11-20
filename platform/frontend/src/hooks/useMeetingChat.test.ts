@@ -200,4 +200,45 @@ describe('useMeetingChat Hook', () => {
 
     expect(result.current.messages.length).toBe(1);
   });
+
+  it('UT-CHAT-07: retries failed message preserving original message ID', async () => {
+    // 1. Simulate initial transmission failure
+    mockPublishData.mockRejectedValueOnce(new Error('Data channel publish timeout'));
+
+    const { result } = renderHook(() =>
+      useMeetingChat({ room: mockRoom, localParticipantName: 'Alice' })
+    );
+
+    let sent = false;
+    await act(async () => {
+      sent = await result.current.sendMessage('Important notice');
+    });
+
+    expect(sent).toBe(false);
+    expect(result.current.messages.length).toBe(1);
+    const failedMsg = result.current.messages[0];
+    expect(failedMsg.status).toBe('failed');
+    const originalId = failedMsg.id;
+
+    // 2. Simulate subsequent successful retry
+    mockPublishData.mockResolvedValueOnce(undefined);
+
+    let retried = false;
+    await act(async () => {
+      retried = await result.current.retryMessage(originalId);
+    });
+
+    expect(retried).toBe(true);
+    // Crucial: No duplicate message created, exact same message updated
+    expect(result.current.messages.length).toBe(1);
+    expect(result.current.messages[0].id).toBe(originalId);
+    expect(result.current.messages[0].status).toBe('sent');
+
+    // Verify wire payload in retry call preserved original UUID
+    const secondCall = mockPublishData.mock.calls[1];
+    const wireBytes = secondCall[0];
+    const wireDecoded = JSON.parse(new TextDecoder().decode(wireBytes));
+    expect(wireDecoded.id).toBe(originalId);
+    expect(wireDecoded.text).toBe('Important notice');
+  });
 });

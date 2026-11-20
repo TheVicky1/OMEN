@@ -161,4 +161,82 @@ describe('useMeetingReactions Hook', () => {
       });
     }).not.toThrow();
   });
+
+  it('UT-RXN-06: deduplicates incoming reactions with identical IDs', () => {
+    const { result } = renderHook(() =>
+      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
+    );
+
+    const duplicateId = crypto.randomUUID();
+    const payload = {
+      version: PROTOCOL_VERSION,
+      type: 'emoji_reaction',
+      id: duplicateId,
+      emoji: '🎉',
+      timestamp: Date.now(),
+    };
+    const bytes = encodePayload(payload);
+
+    act(() => {
+      const dataListeners = listeners[RoomEvent.DataReceived] || [];
+      // Dispatch twice with same ID
+      dataListeners.forEach((fn) =>
+        fn(bytes, { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION)
+      );
+      dataListeners.forEach((fn) =>
+        fn(bytes, { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION)
+      );
+    });
+
+    expect(result.current.activeReactions.length).toBe(1);
+  });
+
+  it('UT-RXN-07: does not create timers for dropped excess reactions beyond the 30-element cap', () => {
+    const { result } = renderHook(() =>
+      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
+    );
+
+    // Fill to 30 reactions
+    for (let i = 0; i < 30; i++) {
+      const payload = {
+        version: PROTOCOL_VERSION,
+        type: 'emoji_reaction',
+        id: crypto.randomUUID(),
+        emoji: '👍',
+        timestamp: Date.now(),
+      };
+      act(() => {
+        const dataListeners = listeners[RoomEvent.DataReceived] || [];
+        dataListeners.forEach((fn) =>
+          fn(encodePayload(payload), { identity: `user-${i}`, name: `User ${i}` }, undefined, TOPIC_REACTION)
+        );
+      });
+    }
+
+    expect(result.current.activeReactions.length).toBe(30);
+    const timersAt30 = vi.getTimerCount();
+    expect(timersAt30).toBe(30);
+
+    // Attempt to push 10 more excess reactions
+    for (let i = 30; i < 40; i++) {
+      const payload = {
+        version: PROTOCOL_VERSION,
+        type: 'emoji_reaction',
+        id: crypto.randomUUID(),
+        emoji: '👍',
+        timestamp: Date.now(),
+      };
+      act(() => {
+        const dataListeners = listeners[RoomEvent.DataReceived] || [];
+        dataListeners.forEach((fn) =>
+          fn(encodePayload(payload), { identity: `user-${i}`, name: `User ${i}` }, undefined, TOPIC_REACTION)
+        );
+      });
+    }
+
+    // Still exactly 30 active reactions
+    expect(result.current.activeReactions.length).toBe(30);
+    // Crucial: No extra timers created for dropped reactions!
+    expect(vi.getTimerCount()).toBe(30);
+  });
 });

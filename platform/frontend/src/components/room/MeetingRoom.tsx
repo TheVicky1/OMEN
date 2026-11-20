@@ -15,6 +15,17 @@ import { FloatingReactionsOverlay } from '../reactions/FloatingReactionsOverlay.
 
 function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
   const room = useRoomContext();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      (window as unknown as { __omenRoom?: Room | null }).__omenRoom = room;
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        delete (window as unknown as { __omenRoom?: Room | null }).__omenRoom;
+      }
+    };
+  }, [room]);
   useEffect(() => {
     onRoom(room);
     return () => {
@@ -35,6 +46,17 @@ function MeetingContent({
 }) {
   const room = useRoomContext();
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      (window as unknown as { __omenRoom?: Room | null }).__omenRoom = room;
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        delete (window as unknown as { __omenRoom?: Room | null }).__omenRoom;
+      }
+    };
+  }, [room]);
+
   const {
     messages,
     unreadCount,
@@ -42,6 +64,7 @@ function MeetingContent({
     toggleChat,
     closeChat,
     sendMessage,
+    retryMessage,
     canSend: canSendChat,
   } = useMeetingChat({ room, localParticipantName: participantName });
 
@@ -67,6 +90,7 @@ function MeetingContent({
         onClose={closeChat}
         messages={messages}
         onSendMessage={sendMessage}
+        onRetryMessage={retryMessage}
         canSend={canSendChat}
       />
 

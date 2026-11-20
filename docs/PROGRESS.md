@@ -1,7 +1,7 @@
 # OMEN — Project Progress Tracker
 
 ## Current Milestone: Milestone 3 — Real-Time Collaboration & Scheduling
-- **Status:** Implementation & Verification Complete. 21 test suites (85 tests) passing with 100% pass rate. Two-browser live SFU verification confirmed on LiveKit Cloud. Ready for Milestone 4.
+- **Status:** Implementation & Verification Complete. 21 test suites (94 tests) passing with 100% pass rate. Two-browser live SFU verification confirmed on LiveKit Cloud. Ready for Milestone 4.
 - **Target:** In-meeting ephemeral chat via reliable data channels, floating emoji reactions via lossy data channels, RFC-compliant Google Calendar scheduling URL generator, zero-trust identity derivation.
 
 ---
@@ -60,9 +60,10 @@
 - [x] TASK-08: Implement Floating Reactions Overlay & Picker (`FloatingReactionsOverlay.tsx`, `ReactionPicker.tsx`) with CSS float-up animation and reduced-motion fallback
 - [x] TASK-09: Implement Schedule Meeting Modal (`ScheduleMeetingModal.tsx`) with prefilled Google Calendar deep link and clipboard copying
 - [x] TASK-10: Integrate Collaboration into `MeetingRoom`, `MeetingControls`, and `HomeView`
-- [x] TASK-11: Author Unit & Integration Test Suites for Protocol, Chat, Reactions & Calendar (85/85 tests passing across 21 test suites)
+- [x] TASK-11: Author Unit & Integration Test Suites for Protocol, Chat, Reactions & Calendar (94/94 tests passing across 21 test suites)
 - [x] TASK-12: Execute Multi-Browser Live SFU Verification for Data Channel Chat & Reactions (Verified with 2 automated Google Chrome browser clients exchanging chat and floating reactions over LiveKit Cloud)
 - [x] TASK-13: Update Living Documentation and Produce Milestone 3 Final Report
+- [x] TASK-14: Audit Hardening — Implement Explicit Chat Retry with UUID Preservation, Reaction Timer Concurrency Guards, and Strict Calendar Validation
 
 ### Milestone 4: End-to-End Hardening & Polish
 - [ ] Complete E2E Playwright test suite for critical user flows

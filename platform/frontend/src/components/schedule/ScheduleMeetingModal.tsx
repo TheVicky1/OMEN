@@ -36,6 +36,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
   const [durationMinutes, setDurationMinutes] = useState(30);
   const [description, setDescription] = useState('');
   const [isCopied, setIsCopied] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   // Generate or use current meeting link
   const currentMeetingId = meetingId || crypto.randomUUID();
@@ -71,18 +72,26 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
 
   const handleOpenGoogleCalendar = (e: React.FormEvent) => {
     e.preventDefault();
-    const url = generateGoogleCalendarUrl(scheduleOptions);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    setValidationError(null);
+    try {
+      const url = generateGoogleCalendarUrl(scheduleOptions);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid schedule configuration';
+      setValidationError(msg);
+    }
   };
 
   const handleCopyInvite = async () => {
-    const inviteText = generateMeetingInviteText(scheduleOptions);
+    setValidationError(null);
     try {
+      const inviteText = generateMeetingInviteText(scheduleOptions);
       await navigator.clipboard.writeText(inviteText);
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2500);
     } catch (err) {
-      console.error('[OMEN:Calendar] Failed to copy invite to clipboard:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to copy invite';
+      setValidationError(msg);
     }
   };
 
@@ -214,6 +223,13 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
             </button>
           </div>
 
+          {/* Validation Error */}
+          {validationError && (
+            <p className="text-xs text-rose-400 font-mono text-center pt-1">
+              {validationError}
+            </p>
+          )}
+
           {/* Actions */}
           <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
             <button
@@ -240,3 +256,4 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
     </div>
   );
 };
+

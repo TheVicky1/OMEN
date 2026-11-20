@@ -41,7 +41,11 @@
 ### 3. Media & Real-Time Engine (LiveKit Cloud)
 - WebRTC Selective Forwarding Unit (SFU).
 - Audio level detection for active speaker indication.
-- WebRTC data channels for low-latency in-meeting chat and reactions.
+- WebRTC data channels for low-latency in-meeting chat and reactions:
+  - `omen-chat` (reliable transport): UUID-based message tracking, optimistic client echo, 200-message memory bound, original UUID retry action.
+  - `omen-reaction` (lossy transport): Ephemeral emoji delivery, 30-element visual concurrency cap, 3.5s auto-expiration, and 1,000-ID bounded deduplication cache.
+  - Zero-Trust Identity Authority: Wire JSON strictly omits sender identity; receivers bind sender metadata exclusively to verified LiveKit packet headers (`participant.identity`).
+  - Wire Defense: 16KB pre-parse size limit prevents malformed buffer overruns.
 
 ## Key Architectural Principles
 - **No Database:** No user rows, no credential storage, no persistent chat logs.

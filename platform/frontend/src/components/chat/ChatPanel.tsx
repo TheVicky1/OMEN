@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, AlertCircle, Clock, Check } from 'lucide-react';
+import { X, Send, AlertCircle, Clock, Check, RotateCcw } from 'lucide-react';
 import type { ChatMessage } from '../../hooks/useMeetingChat';
 
 export interface ChatPanelProps {
@@ -7,6 +7,7 @@ export interface ChatPanelProps {
   onClose: () => void;
   messages: ChatMessage[];
   onSendMessage: (text: string) => Promise<boolean>;
+  onRetryMessage?: (messageId: string) => Promise<boolean>;
   canSend: boolean;
 }
 
@@ -15,6 +16,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   onClose,
   messages,
   onSendMessage,
+  onRetryMessage,
   canSend,
 }) => {
   const [inputText, setInputText] = useState('');
@@ -141,10 +143,22 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                     </>
                   )}
                   {msg.status === 'failed' && (
-                    <>
-                      <AlertCircle className="w-2.5 h-2.5 text-rose-400" />
-                      <span className="text-rose-400">Failed to deliver</span>
-                    </>
+                    <div className="flex items-center gap-1.5 text-rose-400">
+                      <AlertCircle className="w-2.5 h-2.5" />
+                      <span>Failed to deliver</span>
+                      {onRetryMessage && (
+                        <button
+                          type="button"
+                          onClick={() => onRetryMessage(msg.id)}
+                          disabled={!canSend}
+                          className="flex items-center gap-1 ml-1 text-zinc-300 hover:text-white underline underline-offset-2 disabled:opacity-40 transition-colors cursor-pointer"
+                          aria-label={`Retry sending message: ${msg.text.slice(0, 20)}`}
+                        >
+                          <RotateCcw className="w-2.5 h-2.5" />
+                          <span>Retry</span>
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

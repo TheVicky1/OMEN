@@ -27,6 +27,7 @@ export interface UseMeetingChatReturn {
   closeChat: () => void;
   openChat: () => void;
   sendMessage: (text: string) => Promise<boolean>;
+  retryMessage: (messageId: string) => Promise<boolean>;
   canSend: boolean;
 }
 
@@ -214,6 +215,53 @@ export function useMeetingChat({
     [room, canSend, localParticipantName]
   );
 
+  const retryMessage = useCallback(
+    async (messageId: string): Promise<boolean> => {
+      if (!room || !canSend) {
+        return false;
+      }
+
+      const targetMessage = messages.find((m) => m.id === messageId);
+      if (!targetMessage || !targetMessage.isLocal || targetMessage.status !== 'failed') {
+        return false;
+      }
+
+      // Mark as sending while strictly preserving the original message ID
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, status: 'sending' } : m))
+      );
+
+      const wirePayload = {
+        version: PROTOCOL_VERSION,
+        type: 'chat_message',
+        id: messageId, // Preserves original UUID!
+        text: targetMessage.text,
+        timestamp: targetMessage.timestamp,
+      };
+
+      try {
+        const payloadBytes = encodePayload(wirePayload);
+        await room.localParticipant.publishData(payloadBytes, {
+          reliable: true,
+          topic: TOPIC_CHAT,
+        });
+
+        // Mark as sent
+        setMessages((prev) =>
+          prev.map((m) => (m.id === messageId ? { ...m, status: 'sent' } : m))
+        );
+        return true;
+      } catch (err) {
+        console.error('[OMEN:Chat] Failed to retry sending chat message:', err);
+        setMessages((prev) =>
+          prev.map((m) => (m.id === messageId ? { ...m, status: 'failed' } : m))
+        );
+        return false;
+      }
+    },
+    [messages, room, canSend]
+  );
+
   return {
     messages,
     unreadCount,
@@ -222,6 +270,7 @@ export function useMeetingChat({
     closeChat,
     openChat,
     sendMessage,
+    retryMessage,
     canSend,
   };
 }

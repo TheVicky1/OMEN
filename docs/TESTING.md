@@ -22,14 +22,30 @@ npm test
 # Run with coverage:
 npm run test:coverage
 ```
+- **Frontend Suites:** 14 test files passed (74 tests)
+- **Backend Suites:** 7 test files passed (20 tests)
+- **Total Baseline:** 21 test suites / 94 tests (100% pass rate)
 
-### 3. End-to-End Testing (Playwright)
+### 3. Multi-Browser Live SFU Verification
+```bash
+# In platform/
+node platform/scripts/verify-two-browsers-sfu.mjs
+```
+Validates real LiveKit Cloud SFU media delivery across two separate browser sessions:
+- Bidirectional camera track publication and rendering.
+- Live audio track active playback verification.
+- Remote microphone mute and camera disable state propagation.
+- Bidirectional ephemeral chat delivery with sender identity resolution.
+- Floating emoji reactions with sender verification and lossy transport.
+- Clean session cleanup and immediate consecutive meeting creation.
+
+### 4. End-to-End Testing (Playwright)
 ```bash
 # In platform/
 npx playwright test
 ```
 
-### 4. Production Build Validation
+### 5. Production Build Validation
 ```bash
 # In platform/
 npm run build

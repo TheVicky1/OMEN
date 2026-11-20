@@ -70,3 +70,4 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
     </div>
   );
 };
+

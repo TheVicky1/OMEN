@@ -33,6 +33,7 @@ export interface UseMeetingReactionsReturn {
 
 const MAX_ACTIVE_REACTIONS = 30;
 const REACTION_DURATION_MS = 3500;
+const MAX_SEEN_IDS = 1000;
 
 export function useMeetingReactions({
   room,
@@ -40,22 +41,38 @@ export function useMeetingReactions({
 }: UseMeetingReactionsOptions): UseMeetingReactionsReturn {
   const [activeReactions, setActiveReactions] = useState<ActiveReaction[]>([]);
   const timeoutsRef = useRef<Map<string, NodeJS.Timeout | number>>(new Map());
+  const activeIdsRef = useRef<Set<string>>(new Set());
+  const seenIdsRef = useRef<Set<string>>(new Set());
 
-  // Cleanup all timers on unmount
+  // Cleanup all timers and tracking sets on unmount or room switch
   useEffect(() => {
     const timeouts = timeoutsRef.current;
+    const activeIds = activeIdsRef.current;
+    const seenIds = seenIdsRef.current;
+
     return () => {
       timeouts.forEach((timer) => clearTimeout(timer));
       timeouts.clear();
+      activeIds.clear();
+      seenIds.clear();
     };
-  }, []);
+  }, [room]);
 
-  // Helper to schedule removal of a reaction
+  // Helper to schedule removal of a reaction (strictly for admitted reactions)
   const scheduleRemoval = useCallback((id: string) => {
+    // Clear any previous timer with this exact ID to guarantee clean ownership
+    const existing = timeoutsRef.current.get(id);
+    if (existing) {
+      clearTimeout(existing);
+      timeoutsRef.current.delete(id);
+    }
+
     const timer = setTimeout(() => {
+      activeIdsRef.current.delete(id);
       setActiveReactions((prev) => prev.filter((r) => r.id !== id));
       timeoutsRef.current.delete(id);
     }, REACTION_DURATION_MS);
+
     timeoutsRef.current.set(id, timer);
   }, []);
 
@@ -77,6 +94,28 @@ export function useMeetingReactions({
       const wireReaction = parseEmojiReactionWire(data);
       if (!wireReaction) return;
 
+      const id = wireReaction.id;
+
+      // 1. Deduplication Guard: drop if already processed
+      if (seenIdsRef.current.has(id)) {
+        return;
+      }
+      seenIdsRef.current.add(id);
+      if (seenIdsRef.current.size > MAX_SEEN_IDS) {
+        const iter = seenIdsRef.current.values();
+        for (let i = 0; i < 200; i++) {
+          const item = iter.next();
+          if (item.done) break;
+          seenIdsRef.current.delete(item.value);
+        }
+      }
+
+      // 2. Concurrency Cap: drop excess reactions if 30 are already actively rendering
+      // Synchronously inspected via activeIdsRef so burst packets in the same tick are dropped
+      if (activeIdsRef.current.size >= MAX_ACTIVE_REACTIONS) {
+        return;
+      }
+
       const { identity, name } = resolveSenderIdentity(participant);
 
       // Discard echo from local participant
@@ -84,7 +123,6 @@ export function useMeetingReactions({
         return;
       }
 
-      const id = wireReaction.id;
       const newReaction: ActiveReaction = {
         id,
         emoji: wireReaction.emoji,
@@ -93,14 +131,9 @@ export function useMeetingReactions({
         xOffsetPercent: Math.floor(Math.random() * 80) + 10,
       };
 
-      setActiveReactions((prev) => {
-        // Concurrency cap: drop excess if 30 active
-        if (prev.length >= MAX_ACTIVE_REACTIONS) {
-          return prev;
-        }
-        return [...prev, newReaction];
-      });
-
+      activeIdsRef.current.add(id);
+      setActiveReactions((prev) => [...prev, newReaction]);
+      // Crucial: Only schedule removal timer for admitted reaction
       scheduleRemoval(id);
     };
 
@@ -117,8 +150,16 @@ export function useMeetingReactions({
     async (emoji: AllowedEmoji): Promise<void> => {
       if (!room || !canSend) return;
 
+      // Concurrency check before admitting local reaction
+      if (activeIdsRef.current.size >= MAX_ACTIVE_REACTIONS) {
+        return;
+      }
+
       const id = crypto.randomUUID();
       const timestamp = Date.now();
+
+      seenIdsRef.current.add(id);
+      activeIdsRef.current.add(id);
 
       // Add local active reaction immediately
       const localReaction: ActiveReaction = {
@@ -129,13 +170,7 @@ export function useMeetingReactions({
         xOffsetPercent: Math.floor(Math.random() * 80) + 10,
       };
 
-      setActiveReactions((prev) => {
-        if (prev.length >= MAX_ACTIVE_REACTIONS) {
-          return prev;
-        }
-        return [...prev, localReaction];
-      });
-
+      setActiveReactions((prev) => [...prev, localReaction]);
       scheduleRemoval(id);
 
       // Wire payload strictly excludes identity fields

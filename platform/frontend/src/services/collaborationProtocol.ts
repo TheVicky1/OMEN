@@ -59,3 +59,4 @@ export interface EnrichedReaction {
   timestamp: number;
   isLocal: boolean;
 }
+
