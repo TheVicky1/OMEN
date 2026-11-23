@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
 import { Simulator } from "./components/Simulator";
@@ -18,6 +17,7 @@ import { isAmbienceOn, setAmbience } from "./hooks/audio";
 import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
 import { CinematicBackdrop } from "./components/CinematicBackdrop";
 import { BurningSkullCursor } from "./components/BurningSkullCursor";
+import { AmbientSoundToggle } from "./components/AmbientSoundToggle";
 
 export default function App() {
   const [mode] = useState<EntryMode>(() => new URLSearchParams(window.location.search).get('mode') === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'full' : 'calm');
@@ -61,6 +61,7 @@ export default function App() {
       {intro && <OmenOpeningSequence onComplete={finishPossession} onReveal={() => setRevealing(true)} autoStart initialSound={soundBefore.current} />}
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <CinematicBackdrop />
+          <AmbientSoundToggle />
           <BurningSkullCursor />
           <div aria-hidden className="ambient-bg-glow" />
           <div
@@ -68,10 +69,9 @@ export default function App() {
             className="vignette pointer-events-none fixed inset-0 z-[43]"
             style={{
               background:
-                "radial-gradient(ellipse at center, transparent 40%, rgba(8,8,13,0.45) 100%)",
+                "radial-gradient(ellipse at center, transparent 35%, rgba(5,5,9,0.49) 100%)",
             }}
           />
-          <Navbar />
           <main>
             <Hero active={!intro} />
             <Marquee />

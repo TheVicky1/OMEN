@@ -23,9 +23,9 @@ export function Logo({ height = 22 }: { size?: number; height?: number }) {
           fill="url(#logo-metal)"
         />
 
-        {/* 'M' (Clean Arched Bridge - Red Line Removed) */}
+        {/* 'M' (Aligned in height and baseline with 'E') */}
         <path
-          d="M 39,7 L 39,29 L 42.5,29 L 42.5,15 C 44.5,20.5 49,24.5 55,24.5 C 61,24.5 65.5,20.5 67.5,15 L 67.5,29 L 71,29 L 71,7 L 67,7 C 65,13 61.5,18 55,18 C 48.5,18 45,13 43,7 Z"
+          d="M 39,7.5 L 39,30.5 L 42.5,30.5 L 42.5,16 C 44.5,21.5 49,25.5 55,25.5 C 61,25.5 65.5,21.5 67.5,16 L 67.5,30.5 L 71,30.5 L 71,7.5 L 67.5,7.5 C 65.5,13.5 61.5,18.5 55,18.5 C 48.5,18.5 44.5,13.5 42.5,7.5 Z"
           fill="url(#logo-metal)"
         />
 
