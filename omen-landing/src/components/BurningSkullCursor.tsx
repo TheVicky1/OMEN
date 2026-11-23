@@ -6,15 +6,17 @@ import { useEffect, useRef, useState } from "react";
  *    - The dimness of the whole website is MAINTAINED ALWAYS (even when moving to the taskbar/leaving window).
  *    - The bright spotlight area illuminates the content around the cursor when on the website.
  *    - When cursor leaves the website, the bright area smoothly closes, leaving the site safely dimmed.
+ *    - Ember halo follows pointer position synchronously via its own ref.
  * 2. Realistic Bloody Skull Cursor:
  *    - Uses the extracted transparent bloody skull from the user's reference image (no black background).
  *    - Pure 1:1 hardware RAF tracking with 0ms input lag.
- *    - Responsive scale and crimson aura feedback when hovering interactive links/buttons.
- *    - Tactile recoil bite/compression animation on click (`pointerdown`).
+ *    - Responsive scale-[1.15] and crimson aura feedback when hovering interactive links/buttons.
+ *    - Tactile recoil bite/compression animation on click (`scale-90`).
  */
 export function BurningSkullCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<HTMLDivElement>(null);
+  const haloRef = useRef<HTMLDivElement>(null);
   const [isOnWebsite, setIsOnWebsite] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
   const [isMouseDown, setIsMouseDown] = useState(false);
@@ -25,6 +27,7 @@ export function BurningSkullCursor() {
 
     const cursorEl = cursorRef.current;
     const lightEl = lightRef.current;
+    const haloEl = haloRef.current;
     if (!cursorEl || !lightEl) return;
 
     let posX = window.innerWidth / 2;
@@ -36,6 +39,10 @@ export function BurningSkullCursor() {
       cursorEl.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
       lightEl.style.setProperty("--lx", `${posX}px`);
       lightEl.style.setProperty("--ly", `${posY}px`);
+      if (haloEl) {
+        haloEl.style.setProperty("--lx", `${posX}px`);
+        haloEl.style.setProperty("--ly", `${posY}px`);
+      }
       rafId = 0;
     };
 
@@ -122,11 +129,14 @@ export function BurningSkullCursor() {
         }}
       />
 
-      {/* Subtle warm ember halo around the active spotlight edge */}
+      {/* Subtle warm ember halo around the active spotlight edge (syncs coordinates via haloRef) */}
       <div
+        ref={haloRef}
         aria-hidden
         className="pointer-events-none fixed inset-0 z-[47] overflow-hidden select-none opacity-40 transition-opacity duration-300 hidden [@media(pointer:fine)]:block"
         style={{
+          ["--lx" as string]: "50vw",
+          ["--ly" as string]: "50vh",
           opacity: isOnWebsite ? 0.45 : 0,
           background:
             "radial-gradient(circle 280px at var(--lx, 50vw) var(--ly, 50vh), transparent 0px, transparent 135px, rgba(255, 50, 30, 0.04) 175px, transparent 240px)",
@@ -145,7 +155,7 @@ export function BurningSkullCursor() {
         >
           <div
             className={`relative transition-transform duration-100 ease-out select-none ${
-              isMouseDown ? "scale-90" : isInteractive ? "scale-115" : "scale-100"
+              isMouseDown ? "scale-90" : isInteractive ? "scale-[1.15]" : "scale-100"
             }`}
           >
             {/* Occult crimson back-glow on hover / interaction */}

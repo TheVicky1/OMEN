@@ -364,6 +364,17 @@ body {
   body.cinematic-lantern-active * {
     cursor: none !important;
   }
+
+  /* Restore visible native pointer during intro / possession playback */
+  body.cinematic-lantern-active .omen-intro,
+  body.cinematic-lantern-active .omen-intro * {
+    cursor: default !important;
+  }
+  body.cinematic-lantern-active .omen-intro button,
+  body.cinematic-lantern-active .omen-intro [role="button"],
+  body.cinematic-lantern-active .omen-intro a {
+    cursor: pointer !important;
+  }
 }
 
 /* Atmospheric text hover glow */
