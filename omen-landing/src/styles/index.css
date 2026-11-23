@@ -360,16 +360,9 @@ body {
 
 /* ── Ultra-Responsive Cinematic Cursor & Torchlight Interaction ── */
 @media (pointer: fine) {
-  body.cinematic-lantern-active {
-    cursor: default;
-  }
-  body.cinematic-lantern-active a,
-  body.cinematic-lantern-active button,
-  body.cinematic-lantern-active input,
-  body.cinematic-lantern-active select,
-  body.cinematic-lantern-active [role="button"],
-  body.cinematic-lantern-active [role="tab"] {
-    cursor: pointer !important;
+  body.cinematic-lantern-active,
+  body.cinematic-lantern-active * {
+    cursor: none !important;
   }
 }
 
