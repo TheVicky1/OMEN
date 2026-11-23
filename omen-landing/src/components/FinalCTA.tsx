@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
+import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
 
 export function FinalCTA() {
   const [email, setEmail] = useState("");
@@ -55,7 +56,7 @@ export function FinalCTA() {
                   placeholder="you@friendgroup.com" aria-label="Email address"
                   className="glass w-full rounded-full px-6 py-3.5 text-sm text-bone placeholder:text-bone-mute focus:border-bone/40 focus:outline-none"
                 />
-                <button type="submit" className="btn-primary justify-center whitespace-nowrap">Join <ArrowRight size={16} /></button>
+                <CinematicBloodGlassButton type="submit" text="Join" className="justify-center whitespace-nowrap" />
               </>
             )}
           </form>

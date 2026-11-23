@@ -1,11 +1,21 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Play } from "lucide-react";
+import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
+import { Logo } from "./Logo";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Hero({ active: _active = true }: { active?: boolean }) {
   return (
-    <section id="top" className="relative flex min-h-[100svh] items-center justify-center overflow-hidden pt-24 pb-16">
+    <section id="top" className="relative flex min-h-[100svh] items-center justify-center overflow-x-clip pt-24 pb-16">
+      {/* OMEN Brand Name at the start of the website (first section, shifted to top-left) */}
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease }}
+        className="absolute top-6 sm:top-8 left-6 sm:left-10 md:left-14 z-20 flex items-center select-none"
+      >
+        <Logo height={26} />
+      </motion.div>
       {/* Ambient background glow */}
       <div
         aria-hidden
@@ -16,17 +26,6 @@ export function Hero({ active: _active = true }: { active?: boolean }) {
         }}
       />
       <div aria-hidden className="static-noise pointer-events-none absolute inset-0 opacity-[0.035]" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(230,225,214,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(230,225,214,0.035) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-          maskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%)",
-        }}
-      />
       <div
         aria-hidden
         className="vignette pointer-events-none absolute inset-0"
@@ -50,20 +49,14 @@ export function Hero({ active: _active = true }: { active?: boolean }) {
           </h1>
         </div>
 
-        {/* CTA Button Group */}
+        {/* CTA Button - Centrally Aligned Cinematic Translucent Blood-Red Glass Button */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.65, ease }}
-          className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+          className="mt-10 flex w-full justify-center items-center"
         >
-          <a href="#join" className="btn-primary group">
-            Get early access{" "}
-            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-          </a>
-          <a href="#experience" className="btn-ghost">
-            <Play size={14} /> Try the haunting
-          </a>
+          <CinematicBloodGlassButton />
         </motion.div>
       </div>
     </section>

@@ -26,9 +26,31 @@ body {
   color: #fff;
 }
 
+/* ── Continuous Floating Horror Display Text Animation (1.07x speed, seamless sine wave) ── */
+@keyframes horrorTextFloat {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3.5px) rotate(0.25deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-3.5px) rotate(-0.25deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
 @layer utilities {
   .font-horror-display {
     font-family: 'Butcherman', 'Creepster', cursive, serif;
+    display: inline-block;
+    animation: horrorTextFloat 3.925s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    will-change: transform;
   }
   .font-cormorant {
     font-family: 'Cormorant Garamond', Georgia, serif;

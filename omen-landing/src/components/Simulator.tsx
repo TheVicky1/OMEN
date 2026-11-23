@@ -228,127 +228,7 @@ function Tile({
   );
 }
 
-// ── Web Audio & Speech Demon "SCATTER" Voice Synthesizer ───────────────────────
 
-function playScatterVoice() {
-  if (typeof window === "undefined") return;
-
-  // 1. Spoken eerie demonic vocal layer via Web Speech API
-  if ("speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance("Scatter.");
-      u.pitch = 0.05; // deepest pitch
-      u.rate = 0.55;  // slow, ominous cadence
-      u.volume = 1.0;
-      const voices = window.speechSynthesis.getVoices();
-      const maleVoice = voices.find(
-        (v) =>
-          v.lang.startsWith("en") &&
-          (v.name.toLowerCase().includes("david") ||
-            v.name.toLowerCase().includes("male") ||
-            v.name.toLowerCase().includes("natural") ||
-            v.name.toLowerCase().includes("google"))
-      );
-      if (maleVoice) u.voice = maleVoice;
-      window.speechSynthesis.speak(u);
-    } catch {
-      // SpeechSynthesis error fallback
-    }
-  }
-
-  // 2. Subsonic Demonic Earthquake Rumble & Guttural Resonance
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return;
-  const c = new AudioCtx();
-  const t = c.currentTime;
-
-  // 1. Subsonic Demonic Bass Drop (48 Hz -> 26 Hz) with saturation distortion
-  const sub = c.createOscillator();
-  const subGain = c.createGain();
-  sub.type = "sawtooth";
-  sub.frequency.setValueAtTime(48, t);
-  sub.frequency.exponentialRampToValueAtTime(26, t + 1.8);
-
-  const dist = c.createWaveShaper();
-  const n_pts = 256;
-  const curve = new Float32Array(n_pts);
-  for (let i = 0; i < n_pts; ++i) {
-    const x = (i * 2) / n_pts - 1;
-    curve[i] = ((3 + 15) * x * 20 * Math.PI) / (180 + 15 * Math.abs(x));
-  }
-  dist.curve = curve;
-
-  subGain.gain.setValueAtTime(0.001, t);
-  subGain.gain.linearRampToValueAtTime(0.48, t + 0.08);
-  subGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
-
-  const subLp = c.createBiquadFilter();
-  subLp.type = "lowpass";
-  subLp.frequency.setValueAtTime(160, t);
-
-  sub.connect(dist).connect(subLp).connect(subGain).connect(c.destination);
-  sub.start(t);
-  sub.stop(t + 2.0);
-
-  // 2. Fricative Sibilant "S" (high-passed noise burst at t = 0 to 0.22s)
-  const sNoise = c.createBuffer(1, Math.floor(c.sampleRate * 0.25), c.sampleRate);
-  const sData = sNoise.getChannelData(0);
-  for (let i = 0; i < sData.length; i++) sData[i] = Math.random() * 2 - 1;
-  const sSrc = c.createBufferSource();
-  sSrc.buffer = sNoise;
-  const sFilter = c.createBiquadFilter();
-  sFilter.type = "bandpass";
-  sFilter.frequency.setValueAtTime(5400, t);
-  sFilter.Q.value = 3.2;
-  const sGain = c.createGain();
-  sGain.gain.setValueAtTime(0.001, t);
-  sGain.gain.linearRampToValueAtTime(0.42, t + 0.04);
-  sGain.gain.linearRampToValueAtTime(0.001, t + 0.22);
-  sSrc.connect(sFilter).connect(sGain).connect(c.destination);
-  sSrc.start(t);
-
-  // 3. Guttural Monstrous Formants "CA-TTER" (t = 0.18s to 1.35s)
-  const formants = [
-    { freq: 650, gain: 0.36, q: 4.5 },
-    { freq: 1480, gain: 0.26, q: 5.5 },
-    { freq: 2350, gain: 0.16, q: 6.0 },
-  ];
-
-  formants.forEach((f) => {
-    const osc1 = c.createOscillator();
-    const osc2 = c.createOscillator();
-    osc1.type = "sawtooth";
-    osc2.type = "square";
-    osc1.frequency.setValueAtTime(56, t + 0.18);
-    osc1.frequency.exponentialRampToValueAtTime(38, t + 1.35);
-    osc2.frequency.setValueAtTime(57.6, t + 0.18);
-    osc2.frequency.exponentialRampToValueAtTime(39, t + 1.35);
-
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(f.freq, t + 0.18);
-    bp.frequency.linearRampToValueAtTime(f.freq * 0.82, t + 1.2);
-    bp.Q.value = f.q;
-
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.001, t + 0.18);
-    g.gain.linearRampToValueAtTime(f.gain, t + 0.28);
-    g.gain.setValueAtTime(f.gain, t + 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-
-    osc1.connect(bp);
-    osc2.connect(bp);
-    bp.connect(g).connect(c.destination);
-
-    osc1.start(t + 0.18);
-    osc2.start(t + 0.18);
-    osc1.stop(t + 1.45);
-    osc2.stop(t + 1.45);
-  });
-}
 
 // ── Realistic Suspended Hanging Skeleton ─────────────────────────────────────
 
@@ -543,13 +423,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     if (omen) return;
     setOmen(true);
     setSkeletonActive(true);
-    playScatterVoice();
     note("OMEN summoned. Entity seized feed.");
-    later(() => setTyping(true), 600);
-    later(() => {
-      setTyping(false);
-      say("SCATTER.");
-    }, 1400);
     // User requested: "just bring the image for a couple of seconds and thn remove it every time the button is clicked"
     later(() => {
       setOmen(false);
@@ -570,7 +444,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     setBreach(true);
     setOmen(true);
     setSkeletonActive(true);
-    playScatterVoice();
     later(() => setSkeletonActive(false), 5200);
     playCue("static");
     later(() => playCue("screech"), 700);
