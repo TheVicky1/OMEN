@@ -46,8 +46,7 @@ export function BurningSkullCursor() {
         cursorScaleEl.className = "relative select-none scale-100";
       }
       if (glowEl) {
-        glowEl.style.transform = isInteractive ? "scale(1.3)" : "scale(1)";
-        glowEl.style.opacity = isInteractive ? "1" : "0.85";
+        glowEl.style.display = isInteractive ? "block" : "none";
       }
     };
 
@@ -126,8 +125,18 @@ export function BurningSkullCursor() {
 
   return (
     <>
-      {/* ── Lantern spotlight removed per user request: zero patch around skull cursor ── */}
-      <div ref={lightRef} aria-hidden style={{ display: "none" }} />
+      {/* ── Permanent Controlled-Dimness Smooth Horror Lantern Spotlight (z-[48], zero dark blotches/dots) ── */}
+      <div
+        ref={lightRef}
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[48] overflow-hidden select-none opacity-100 hidden [@media(pointer:fine)]:block"
+        style={{
+          ["--lx" as string]: "50vw",
+          ["--ly" as string]: "50vh",
+          background:
+            "radial-gradient(ellipse 252px 205px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, transparent 34px, rgba(2, 2, 4, 0.06) 56px, rgba(2, 2, 4, 0.17) 98px, rgba(2, 2, 4, 0.35) 150px, rgba(2, 2, 4, 0.58) 200px, rgba(2, 2, 4, 0.82) 248px, rgba(2, 2, 4, 0.82) 100%)",
+        }}
+      />
 
       {/* ── Authentic Transparent Bloody Skull Cursor (0ms hardware tracking) ── */}
       <div
@@ -140,26 +149,21 @@ export function BurningSkullCursor() {
           style={{ willChange: "transform" }}
         >
           <div ref={cursorScaleRef} className="relative select-none scale-100">
-            {/* Bright, radiant occult crimson halo directly around the skull */}
+            {/* Occult crimson back-glow on hover / interaction */}
             <div
               ref={glowRef}
-              aria-hidden
-              className="pointer-events-none absolute -inset-3.5 rounded-full blur-[10px] transition-all duration-200"
-              style={{
-                opacity: 0.85,
-                background:
-                  "radial-gradient(circle, rgba(255, 30, 60, 0.95) 0%, rgba(240, 20, 50, 0.75) 40%, rgba(180, 10, 30, 0.4) 68%, transparent 100%)",
-              }}
+              style={{ display: "none" }}
+              className="pointer-events-none absolute -inset-2 rounded-full bg-[#ff1a35]/25 blur-md animate-pulse"
             />
 
-            {/* The transparent bloody skull image with bright radiant multi-tier drop-shadow */}
+            {/* The transparent bloody skull image (background removed) */}
             <img
               src="/bloody-skull-cursor.png"
               alt=""
               width={38}
               height={44}
               draggable={false}
-              className="relative h-11 w-auto object-contain filter drop-shadow-[0_0_14px_rgba(255,30,60,0.95)] drop-shadow-[0_0_28px_rgba(255,15,45,0.7)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] pointer-events-none select-none"
+              className="h-11 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] drop-shadow-[0_0_10px_rgba(200,20,30,0.55)] pointer-events-none select-none"
             />
           </div>
         </div>
