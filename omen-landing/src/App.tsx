@@ -15,6 +15,7 @@ import { AmbientHorrorManager } from "./components/AmbientHorrorManager";
 import { fx } from "./hooks/fx";
 import { isAmbienceOn, setAmbience } from "./hooks/audio";
 import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
+import { AssembleDarkTakeover } from "./components/AssembleDarkTakeover";
 import { CinematicBackdrop } from "./components/CinematicBackdrop";
 import { BurningSkullCursor } from "./components/BurningSkullCursor";
 import { HangingSummonProp } from "./components/HangingSummonProp";
@@ -22,6 +23,7 @@ import { HangingSummonProp } from "./components/HangingSummonProp";
 export default function App() {
   const [mode] = useState<EntryMode>(() => new URLSearchParams(window.location.search).get('mode') === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'full' : 'calm');
   const [intro, setIntro] = useState(false);
+  const [assembleDark, setAssembleDark] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const soundBefore = useRef(false);
   const possessionButton = useRef<HTMLElement | null>(null);
@@ -31,19 +33,22 @@ export default function App() {
     setAmbience(sound);
   };
   const triggerPossession = () => {
-    if (intro) return;
+    if (intro || assembleDark) return;
     possessionButton.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     soundBefore.current = isAmbienceOn();
     setAmbience(false);
-    setRevealing(false);
-    setIntro(true);
+    setAssembleDark(true);
+  };
+  const finishAssembleDark = () => {
+    setAssembleDark(false);
+    setAmbience(soundBefore.current);
   };
   useEffect(() => {
     fx.calm = mode === 'calm';
   }, [mode]);
   useEffect(() => {
-    if (!intro) possessionButton.current?.focus({ preventScroll: true });
-  }, [intro]);
+    if (!intro && !assembleDark) possessionButton.current?.focus({ preventScroll: true });
+  }, [intro, assembleDark]);
 
   // The tab itself gets uneasy when you leave.
   useEffect(() => {
@@ -57,8 +62,9 @@ export default function App() {
 
   return (
     <>
-      {!intro && <AmbientHorrorManager mode={mode} />}
+      {!intro && !assembleDark && <AmbientHorrorManager mode={mode} />}
       {intro && <OmenOpeningSequence onComplete={finishPossession} onReveal={() => setRevealing(true)} autoStart initialSound={soundBefore.current} />}
+      {assembleDark && <AssembleDarkTakeover onComplete={finishAssembleDark} />}
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <CinematicBackdrop />
           <HangingSummonProp />
