@@ -8,6 +8,16 @@
 
 ## Roadmap & Milestones
 
+### Landing Page UX, Content & Horror Atmosphere Refinements
+- [x] Author specifications under `docs/specs/06-landing-rethink/`: `requirements.md`, `design.md`, `tasks.md`, `test-plan.md`.
+- [x] Enhanced photographic contrast and edge alignment for the hanging "SUMMON OMEN" talisman banner (`HangingSummonProp.tsx`).
+- [x] Refreshed DualReality content to directly contrast a believable meeting against the director's invisible orchestration layer (`DualReality.tsx`).
+- [x] Scripted supernatural trap sequences with immersive audio/visual/chat cues in Encounters (`Encounters.tsx`).
+- [x] Optimized Anomaly Scanner timing: entity confrontation displays at 1.7s and holds for 3s (`Scanner.tsx`).
+- [x] Cleaned up hover flicker artifacts in Safety and removed early access tags in FinalCTA (`Safety.tsx`, `FinalCTA.tsx`).
+- [x] Positioned OMEN logo at bottom-left in both Hero and Footer sections (`Hero.tsx`, `FinalCTA.tsx`).
+- [x] Verified full production build and 29/29 regression tests passing.
+
 ### Landing PR #7 — Lockfile correction
 - [x] Reproduced stale Three.js declarations in the lockfile and regenerated it with `npm install`.
 - [x] Verified matching manifest dependencies, no installed Three.js packages, clean `npm ci`, `npm ls --all`, `npm run typecheck`, and `npm run build` (exit code 0).

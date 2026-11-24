@@ -344,55 +344,32 @@ export function Scanner() {
     timers.current.push(
       window.setTimeout(() => {
         addLog("LOCKING SURVEILLANCE SENSOR AT 28.4 Hz...");
-      }, 700)
+      }, 600)
     );
 
     timers.current.push(
       window.setTimeout(() => {
-        addLog("SURVEILLANCE OPTICS CALIBRATED. ACTIVE SCANNING...");
-        setPhase("scanning");
-      }, 1800)
+        addLog("SURVEILLANCE OPTICS CALIBRATED. ANOMALY DETECTED...", true);
+      }, 1200)
     );
 
-    timers.current.push(
-      window.setTimeout(() => {
-        addLog("BACKGROUND THERMAL ANOMALY IN SECTOR 4.", true);
-      }, 3600)
-    );
-
-    timers.current.push(
-      window.setTimeout(() => {
-        setPhase("anomaly-1");
-        audio.playDistantWhisper();
-        addLog("WARNING: UNREGISTERED SHADOW REGISTERED.", false, true);
-        addLog("MOTIONLESS FIGURE DETECTED IN DOORWAY.");
-      }, 5800)
-    );
-
-    timers.current.push(
-      window.setTimeout(() => {
-        setPhase("anomaly-2");
-        audio.playEntityVoice();
-        addLog("ALERT: SUBJECT CHANGED POSITION INSTANTLY.", true, true);
-        addLog("SUBJECT IS MOVING DIRECTLY TOWARD OPTICS.", true);
-      }, 8600)
-    );
-
+    // Entity confrontation screen appears within 1.5-2 seconds (at 1.7s)
     timers.current.push(
       window.setTimeout(() => {
         setPhase("final-event");
         audio.playCloseWhisper();
         addLog("CRITICAL: BREACH AT LENS PERIMETER.", true, true);
-      }, 11600)
+      }, 1700)
     );
 
+    // Remains on screen for exactly 3 seconds, then completes at 4.7s
     timers.current.push(
       window.setTimeout(() => {
         setPhase("complete");
         audio.stopAmbience();
         addLog("SCAN TERMINATED. ENTITY MANIFESTATION RECORDED.", true);
         addLog("WARNING: IT KNOWS YOU ARE WATCHING.", true, true);
-      }, 13800)
+      }, 4700)
     );
   };
 

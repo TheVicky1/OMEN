@@ -9,7 +9,6 @@ import {
   Mic,
   MonitorUp,
   PhoneOff,
-  RotateCcw,
   Siren,
   Skull,
   Video,
@@ -68,6 +67,7 @@ function Tile({
   breach,
   arjun,
   speaking,
+  possessed,
 }: {
   kind: Kind;
   name: string;
@@ -77,6 +77,7 @@ function Tile({
   breach: boolean;
   arjun: ArjunPhase;
   speaking?: boolean;
+  possessed?: boolean;
 }) {
   const showStatic = breach || (kind === "arjun" && arjun === "static");
 
@@ -151,6 +152,20 @@ function Tile({
                 )}
               </svg>
             </motion.div>
+
+            {/* OMEN Possession Entity Manifestation & Lightning Flash on Maya's Window */}
+            {possessed && (
+              <div className="absolute inset-0 z-20 overflow-hidden bg-black/60 pointer-events-none">
+                <img
+                  src="/simulator/omen-entity.jpg"
+                  alt="OMEN Entity"
+                  className="h-full w-full object-cover brightness-125 contrast-140 filter drop-shadow-[0_0_25px_rgba(255,18,47,0.9)] animate-pulse"
+                />
+                <div className="absolute inset-0 lightning-effect pointer-events-none mix-blend-screen bg-gradient-to-tr from-white/40 via-red-500/20 to-white/60" />
+                <div className="scanlines absolute inset-0 opacity-80" />
+                <div className="absolute inset-0 shadow-[inset_0_0_30px_10px_rgba(255,18,47,0.7)]" />
+              </div>
+            )}
           </div>
         )}
 
@@ -334,7 +349,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   const [typing, setTyping] = useState(false);
   const [skeletonActive, setSkeletonActive] = useState(false);
   const [arjun, setArjun] = useState<ArjunPhase>("live");
-  const [log, setLog] = useState<string[]>(["Session 3d1e. Eligible targets: 2"]);
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: 1, from: "Arjun", text: "can you guys hear me?" },
     { id: 2, from: "Maya", text: "loud and clear lol" },
@@ -347,7 +361,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     timers.current.push(window.setTimeout(fn, ms));
   }, []);
 
-  const note = (s: string) => setLog((l) => [s, ...l].slice(0, 4));
+  const note = (_s: string) => {};
   const say = useCallback(
     (text: string) =>
       setMsgs((m) => [...m, { id: idc.current++, from: "OMEN", text, omen: true }].slice(-30)),
@@ -392,7 +406,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     setBreach(false);
     setTyping(false);
     playCue("release");
-    setLog((l) => ["Purged. All effects cleared. Meeting restored.", ...l].slice(0, 4));
   }, []);
 
   // Esc key always purges
@@ -436,11 +449,8 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   const fullPossession = () => {
     release();
     if (onFullPossession) {
-      note("▲ FULL POSSESSION — cinematic encounter");
       onFullPossession();
-      return;
     }
-    note("▲ FULL POSSESSION → Maya");
     setBreach(true);
     setOmen(true);
     setSkeletonActive(true);
@@ -519,7 +529,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 <Tile
                   kind="host"
                   name="Devon (host)"
-                  glitch={false}
+                  glitch={glitch}
                   shadow={false}
                   dim={possessed}
                   breach={breach}
@@ -534,11 +544,12 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                   dim={possessed}
                   breach={breach}
                   arjun={arjun}
+                  possessed={possessed}
                 />
                 <Tile
                   kind="arjun"
                   name="Arjun"
-                  glitch={false}
+                  glitch={glitch}
                   shadow={false}
                   dim={possessed}
                   breach={breach}
@@ -624,104 +635,52 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 <PhoneOff size={15} />
               </button>
             </div>
-
-            {/* Possessed Overlay */}
-            <AnimatePresence>
-              {possessed && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="pointer-events-none absolute inset-0 grid place-items-center bg-black/75 backdrop-blur-[2px]"
-                >
-                  <div className="scanlines absolute inset-0 opacity-70" />
-                  <svg
-                    width="84"
-                    height="84"
-                    viewBox="0 0 84 84"
-                    fill="none"
-                    stroke="#B52B3C"
-                    strokeWidth="1.2"
-                    className="drop-shadow-[0_0_20px_rgba(181,43,60,0.8)]"
-                  >
-                    <circle cx="42" cy="42" r="30" />
-                    <circle cx="42" cy="42" r="12" />
-                    <path d="M42 6v22M42 56v22M6 42h22M56 42h22" />
-                  </svg>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
 
           {/* ── Right Column: Director Console (Strictly 340px) ── */}
           <aside
             aria-label="Director console (simulation)"
-            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/45 bg-[#060608]/92 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.25),inset_0_0_20px_rgba(143,29,44,0.12)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
+            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/45 bg-[#060608]/92 p-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.25),inset_0_0_20px_rgba(143,29,44,0.12)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
               active ? "!border-[#B52B3C] shadow-[0_0_35px_-8px_rgba(181,43,60,0.55)]" : ""
             }`}
           >
-            <div>
-              {/* Console Header */}
-              <div className="mb-3.5 flex items-center justify-between border-b border-white/[0.06] pb-2.5">
-                <span className="font-ibm text-[11px] font-bold uppercase tracking-[0.20em] text-[#B52B3C]">
-                  DIRECTOR CONSOLE
-                </span>
-                <span className="font-ibm text-[10px] uppercase tracking-widest text-[#B6AAA3]">
-                  / PRIVATE
-                </span>
-              </div>
-
-              {/* Action Buttons (Height 44px, Gap 8px) */}
-              <div className="space-y-2">
-                {controls.map(({ label, icon: I, fn }) => (
-                  <button
-                    key={label}
-                    onClick={fn}
-                    className="group flex h-[44px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-3.5 text-left font-dmsans text-[12.5px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_12px_rgba(181,43,60,0.2)] active:scale-[0.98]"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <I size={14} className="text-[#B52B3C] transition-transform group-hover:scale-110" />
-                      <span>{label}</span>
-                    </span>
-                    <ChevronRight
-                      size={14}
-                      className="text-[#B6AAA3]/60 transition-transform group-hover:translate-x-0.5 group-hover:text-[#B52B3C]"
-                    />
-                  </button>
-                ))}
-
-                {/* Dominant Call-to-Action: TRIGGER FULL POSSESSION (Height 54px) */}
-                <button
-                  onClick={fullPossession}
-                  className="relative mt-2.5 flex h-[54px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-3.5 font-dmsans text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
-                >
-                  <Siren size={15} className="rec-dot text-white" />
-                  <span>TRIGGER FULL POSSESSION</span>
-                </button>
-
-                {/* Emergency Recovery (Height 44px) */}
-                <button
-                  onClick={release}
-                  className="mt-1 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-white/12 bg-white/[0.02] px-3 text-[12px] font-dmsans font-medium text-[#B6AAA3] transition hover:border-white/25 hover:bg-white/[0.06] hover:text-[#E8DFD4] active:scale-[0.98]"
-                >
-                  <RotateCcw size={13} />
-                  <span>Emergency Purge / Restore</span>
-                </button>
-              </div>
+            {/* Console Header */}
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <span className="font-ibm text-[11px] font-bold uppercase tracking-[0.20em] text-[#B52B3C]">
+                DIRECTOR CONSOLE
+              </span>
+              <span className="font-ibm text-[10px] uppercase tracking-widest text-[#B6AAA3]">
+                / PRIVATE
+              </span>
             </div>
 
-            {/* Diagnostic Terminal Log */}
-            <div
-              className="mt-3.5 rounded-[10px] border border-white/[0.05] bg-black/60 p-2.5 font-ibm text-[10.5px] leading-relaxed text-[#B6AAA3]"
-              aria-live="polite"
-            >
-              {log.map((l, i) => (
-                <div key={i} className={i === 0 ? "text-[#E8DFD4]" : "text-[#B6AAA3]/70"}>
-                  {i === 0 ? "› " : "  "}
-                  {l}
-                </div>
+            {/* Action Buttons with equal balanced spacing */}
+            <div className="my-auto space-y-3.5 py-4">
+              {controls.map(({ label, icon: I, fn }) => (
+                <button
+                  key={label}
+                  onClick={fn}
+                  className="group flex h-[48px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-4 text-left font-dmsans text-[13px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_14px_rgba(181,43,60,0.25)] active:scale-[0.98]"
+                >
+                  <span className="flex items-center gap-3">
+                    <I size={15} className="text-[#B52B3C] transition-transform group-hover:scale-110" />
+                    <span>{label}</span>
+                  </span>
+                  <ChevronRight
+                    size={14}
+                    className="text-[#B6AAA3]/60 transition-transform group-hover:translate-x-0.5 group-hover:text-[#B52B3C]"
+                  />
+                </button>
               ))}
+
+              {/* Dominant Call-to-Action: TRIGGER FULL POSSESSION */}
+              <button
+                onClick={fullPossession}
+                className="relative mt-2 flex h-[58px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-4 font-dmsans text-[13px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
+              >
+                <Siren size={16} className="rec-dot text-white" />
+                <span>TRIGGER FULL POSSESSION</span>
+              </button>
             </div>
           </aside>
         </motion.div>

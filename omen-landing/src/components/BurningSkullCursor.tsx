@@ -96,7 +96,14 @@ export function BurningSkullCursor() {
       updateScaleClasses();
     };
 
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateSpotlight);
+      }
+    };
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseover", onPointerOver, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
     window.addEventListener("mousedown", onMouseDown, { passive: true });
@@ -107,6 +114,7 @@ export function BurningSkullCursor() {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("mouseover", onPointerOver);
       document.removeEventListener("mouseleave", onPointerLeave);
       window.removeEventListener("mousedown", onMouseDown);
@@ -117,7 +125,7 @@ export function BurningSkullCursor() {
 
   return (
     <>
-      {/* ── Permanent Controlled-Dimness Irregular Lantern Spotlight (z-[48], gradient brightness falloff, 20% reduced darkness) ── */}
+      {/* ── Permanent Controlled-Dimness Irregular Lantern Spotlight (z-[48], gradient brightness falloff, 20% increased outer darkness) ── */}
       <div
         ref={lightRef}
         aria-hidden
@@ -126,7 +134,7 @@ export function BurningSkullCursor() {
           ["--lx" as string]: "50vw",
           ["--ly" as string]: "50vh",
           background:
-            "radial-gradient(ellipse 295px 240px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, rgba(2, 2, 4, 0.08) 50px, rgba(2, 2, 4, 0.22) 100px, rgba(2, 2, 4, 0.42) 160px, rgba(2, 2, 4, 0.54) 220px, rgba(2, 2, 4, 0.68) 280px, rgba(2, 2, 4, 0.68) 100%)",
+            "radial-gradient(ellipse 295px 240px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, transparent 40px, rgba(2, 2, 4, 0.06) 65px, rgba(2, 2, 4, 0.17) 115px, rgba(2, 2, 4, 0.35) 175px, rgba(2, 2, 4, 0.58) 235px, rgba(2, 2, 4, 0.82) 290px, rgba(2, 2, 4, 0.82) 100%)",
         }}
       />
 

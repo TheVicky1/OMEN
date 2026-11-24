@@ -7,7 +7,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export function Hero({ active: _active = true }: { active?: boolean }) {
   return (
     <section id="top" className="relative flex min-h-[100svh] items-center justify-center overflow-x-clip pt-24 pb-16">
-      {/* OMEN Brand Name at the start of the website (first section, shifted to top-left) */}
+      {/* OMEN Brand Name at the start of the website (first section, positioned at top-left) */}
       <motion.div
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
