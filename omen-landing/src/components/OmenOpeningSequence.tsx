@@ -42,7 +42,7 @@ export function OmenOpeningSequence({ onComplete, onReveal, replay = false, auto
   const hasStarted = state === 'loading' || state === 'playing' || state === 'revealing';
   useEffect(() => {
     if (!hasStarted) return;
-    if (autoStart && calm) { finish(true); return; }
+    if (!autoStart && calm) { finish(true); return; }
     if (autoStart) {
       audio.current = createIntroSound();
       if (soundRef.current) { audio.current.unlock(); audio.current.mute(false); }
@@ -100,9 +100,32 @@ export function OmenOpeningSequence({ onComplete, onReveal, replay = false, auto
           referenceVideo = !config.productionVideo;
           element.src = source.webm && element.canPlayType('video/webm') ? source.webm : source.mp4;
           element.onended = () => { elapsed = 0; ended(); };
-          element.onerror = fail;
+          element.onerror = () => {
+            usingVideo = false;
+            image = new Image();
+            image.src = '/cinematic/approved/frames.webp';
+            image.decode().then(() => {
+              if (disposed) return;
+              started = true;
+              noProgress = 0;
+              previous = performance.now();
+              send('ready');
+            }).catch(fail);
+          };
           element.muted = !soundRef.current;
-          await element.play();
+          try {
+            await element.play();
+          } catch {
+            element.muted = true;
+            try {
+              await element.play();
+            } catch {
+              usingVideo = false;
+              image = new Image();
+              image.src = '/cinematic/approved/frames.webp';
+              await image.decode();
+            }
+          }
           if (disposed) { element.pause(); return; }
           // A real master owns its soundtrack; the silent interpolated reference uses scoped cues.
           if (!referenceVideo) audio.current?.stop();

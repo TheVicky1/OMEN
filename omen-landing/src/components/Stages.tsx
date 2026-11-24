@@ -89,29 +89,47 @@ function MonitorFeed({ stage }: { stage: number }) {
           }`}
         />
 
-        {/* Supernatural Shadow Silhouette in Doorway (Stages 2 & 3) */}
-        {stage >= 2 && (
+        {/* Stage 2 (Paranoia): Realistic Shadow Entity lurking in peripheral doorway */}
+        {stage === 2 && (
           <motion.div
-            initial={{ opacity: 0, x: 10 }}
-            animate={{
-              opacity: stage === 2 ? 0.45 : stage === 3 ? 0.85 : 0.2,
-              scale: stage >= 3 ? 1.08 : 1.0,
-            }}
-            transition={{ duration: 0.8 }}
-            className="pointer-events-none absolute right-[10%] top-[8%] bottom-[8%] w-[24%]"
+            initial={{ opacity: 0, x: 15 }}
+            animate={{ opacity: 0.88, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.7 }}
+            className="pointer-events-none absolute right-[5%] top-[6%] bottom-[6%] w-[32%] overflow-hidden"
           >
-            <svg viewBox="0 0 60 120" className="h-full w-full" preserveAspectRatio="xMidYMax meet">
-              <circle cx="30" cy="24" r="9" fill="#000" />
-              <path d="M 10 120 C 14 55, 18 44, 30 44 C 42 44, 46 55, 50 120 Z" fill="#000" />
-              {stage >= 3 && (
-                <>
-                  <circle cx="27" cy="24" r="1.5" fill="#ff122f" className="animate-pulse" />
-                  <circle cx="33" cy="24" r="1.5" fill="#ff122f" className="animate-pulse" />
-                </>
-              )}
-            </svg>
+            <img
+              src="/realistic-horror-presence.png"
+              alt="Paranoia Shadow Presence"
+              className="h-full w-full object-contain filter drop-shadow-[0_0_20px_rgba(0,0,0,0.95)] contrast-150 brightness-75"
+            />
           </motion.div>
         )}
+
+        {/* Stage 3 (Breach): Entire camera feed hijacked by the bloody skull with black background and subtle blur */}
+        <AnimatePresence>
+          {stage === 3 && (
+            <motion.div
+              initial={{ opacity: 0, scale: 1.05 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45 }}
+              className="absolute inset-0 z-20 flex items-center justify-center bg-black overflow-hidden"
+            >
+              <img
+                src="/breach-full-tile.png"
+                alt="Breach Feed Hijack"
+                className="h-full w-full object-cover filter blur-[1.5px] contrast-125 brightness-100"
+              />
+              <div className="absolute inset-0 static-noise opacity-30 pointer-events-none" />
+              <div className="scanlines absolute inset-0 opacity-40 pointer-events-none" />
+              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded bg-black/80 px-2 py-0.5 text-[10.5px] font-ibm text-[#ff122f] border border-[#ff122f]/40 backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff122f] animate-ping" />
+                <span>SIGNAL BREACHED</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Full OMEN Manifestation on Terror (Stage 4) */}
         <AnimatePresence>

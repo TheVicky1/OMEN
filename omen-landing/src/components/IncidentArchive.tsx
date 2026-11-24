@@ -154,7 +154,7 @@ export function IncidentArchive() {
             <Reveal key={f.n} delay={i * 0.1}>
               <article
                 onMouseMove={onSpotlightMove}
-                className="spotlight group h-full rounded-2xl border border-white/[0.08] bg-[#060608]/85 p-4 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-[#B52B3C]/50 hover:shadow-[0_20px_60px_-15px_rgba(181,43,60,0.25)]"
+                className="spotlight group h-full rounded-2xl border border-white/[0.08] bg-[#060608]/40 p-4 backdrop-blur-[2.5px] transition-all duration-500 hover:-translate-y-1 hover:border-[#B52B3C]/50 hover:shadow-[0_20px_60px_-15px_rgba(181,43,60,0.25)]"
               >
                 {f.visual}
                 <div className="px-2 pb-3 pt-5">

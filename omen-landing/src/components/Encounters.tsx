@@ -28,48 +28,48 @@ type Enc = {
 const encounters: Enc[] = [
   {
     id: "joined",
-    name: "Someone Joined",
+    name: "The Infiltration Trap",
     length: 20,
-    blurb: "A participant appears who was never invited.",
+    blurb: "A spectral entity breaches the call roster. No link was ever shared, and no invitation was granted.",
     cues: [
-      { t: 0, label: "Faint static begins", kind: "audio", detail: "Sub-bass rumble at 40Hz gradually fills the audio channel" },
-      { t: 2, label: "Participant list flickers", kind: "ui", detail: "Roster stutters; an unassigned UID briefly flashes" },
-      { t: 4, label: "OMEN joins the call", kind: "ui", detail: "System chime sounds, but no join request was ever granted" },
-      { t: 6, label: "OMEN's tile fades in", kind: "visual", detail: "A pitch-black camera feed materializes without video stream handshake" },
-      { t: 9, label: "Breathing, barely audible", kind: "audio", detail: "Binaural human respiration panned directly behind target" },
-      { t: 12, label: "A shadow moves inside the tile", kind: "visual", detail: "Pale silhouette shifts toward the lens in the dark feed" },
-      { t: 15, label: "OMEN sends a message", kind: "chat", detail: "Direct whisper injected into private meeting chat" },
-      { t: 18, label: "Tile disappears", kind: "visual", detail: "Instant cut to black, socket cleanly closed" },
-      { t: 20, label: "Meeting restored", kind: "ui", detail: "Full interface latency normalized; no trace in logs" },
+      { t: 0, label: "Infrasonic sub-bass drone", kind: "audio", detail: "19Hz phantom resonance induces somatic anxiety and chest tightness" },
+      { t: 2, label: "Roster corruption", kind: "ui", detail: "Participant list flickers — an unrecognized UID manifests between names" },
+      { t: 4, label: "Impossible join event", kind: "ui", detail: "System chime fires. No invitation existed. No handshake was initiated." },
+      { t: 6, label: "Black void feed appears", kind: "visual", detail: "A camera tile materializes — pitch-black, no codec stream, no signal origin" },
+      { t: 9, label: "Binaural respiration", kind: "audio", detail: "Breathing panned directly behind target's ears. Source: unknown." },
+      { t: 12, label: "Silhouette creeps toward lens", kind: "visual", detail: "A pale figure shifts inside the void tile, moving closer frame by frame" },
+      { t: 15, label: "Telepathic direct message", kind: "chat", detail: "A whisper lands in private chat. No keyboard typed it." },
+      { t: 18, label: "Abrupt feed severance", kind: "visual", detail: "Tile cuts to black. Socket closed. Connection entry erased from logs." },
+      { t: 20, label: "Deceptive calm restored", kind: "ui", detail: "Latency normalizes. Participant count is correct. No evidence remains." },
     ],
   },
   {
     id: "possessed",
-    name: "The Signal Is Possessed",
+    name: "Screen Possession Trap",
     length: 14,
-    blurb: "The call itself starts to behave wrongly.",
+    blurb: "The call itself turns against you. Every pixel, every waveform — corrupted from within.",
     cues: [
-      { t: 0, label: "Subtle audio disturbance", kind: "audio", detail: "Phase cancellation across all active speaker microphones" },
-      { t: 3, label: "One tile develops interference", kind: "visual", detail: "CRT scanlines and chromatic distortion target Maya's stream" },
-      { t: 6, label: "A silhouette becomes visible", kind: "visual", detail: "Doorway shadow deepens behind the target participant" },
-      { t: 8, label: "Background darkens", kind: "ui", detail: "Platform brightness drops 30% across browser viewport" },
-      { t: 10, label: "OMEN speaks one line", kind: "audio", detail: "Synthesized phrase transmitted through caller's own audio input" },
-      { t: 12, label: "Manifestation fades", kind: "visual", detail: "Flicker frequencies stabilize to 60Hz" },
-      { t: 14, label: "All layers restored", kind: "ui", detail: "Meeting telemetry returns to healthy state" },
+      { t: 0, label: "Phase cancellation across mics", kind: "audio", detail: "All active speaker microphones experience destructive interference" },
+      { t: 3, label: "CRT corruption targets one feed", kind: "visual", detail: "Scanlines and chromatic aberration bleed across a single participant's stream" },
+      { t: 6, label: "Doorway shadow deepens", kind: "visual", detail: "The space behind the targeted participant visibly darkens in real time" },
+      { t: 8, label: "Platform luminance drops", kind: "ui", detail: "Browser viewport brightness falls 30% — no extension, no setting changed" },
+      { t: 10, label: "Voice from your own mic", kind: "audio", detail: "A synthesized phrase transmits through the caller's audio input. They didn't speak." },
+      { t: 12, label: "Manifestation withdraws", kind: "visual", detail: "Flicker frequencies stabilize. The corruption fades as if it never happened." },
+      { t: 14, label: "Telemetry returns healthy", kind: "ui", detail: "Meeting diagnostics report normal. No anomaly was ever logged." },
     ],
   },
   {
     id: "watching",
-    name: "The Watching Presence",
+    name: "The Peripheral Trap",
     length: 18,
-    blurb: "Something stands at the edge of the screen. And doesn't move.",
+    blurb: "Something enters the edge of your screen. It doesn't move. It doesn't leave. It watches.",
     cues: [
-      { t: 0, label: "Room tone drops", kind: "audio", detail: "Ambient silence; room reverb abruptly cuts out" },
-      { t: 4, label: "Peripheral shadow at the edge", kind: "visual", detail: "Dark mass enters frame corner, barely noticeable on glance" },
-      { t: 8, label: "Footsteps, panned left", kind: "audio", detail: "Heavy creaks on floorboards localized 3 feet to the left" },
-      { t: 12, label: "A still figure holds position", kind: "visual", detail: "Motion tracker registers no movement, yet pixels are altered" },
-      { t: 16, label: "It is gone", kind: "visual", detail: "Frame tears once and reveals empty space behind" },
-      { t: 18, label: "Interface returns", kind: "ui", detail: "Standard UI chrome unfreezes" },
+      { t: 0, label: "Room tone death", kind: "audio", detail: "All ambient reverb abruptly vanishes — dead silence, impossibly clean" },
+      { t: 4, label: "Peripheral mass enters frame", kind: "visual", detail: "A dark shape creeps into the frame corner — invisible unless you look directly" },
+      { t: 8, label: "Phantom footsteps, panned left", kind: "audio", detail: "Heavy creaks localized 3 feet to your left. Your room has carpet." },
+      { t: 12, label: "Motionless figure holds position", kind: "visual", detail: "Motion tracker reads zero movement, yet altered pixels prove otherwise" },
+      { t: 16, label: "Frame tear reveals absence", kind: "visual", detail: "A single frame tear — behind it, empty space where the shape was" },
+      { t: 18, label: "UI chrome unfreezes", kind: "ui", detail: "Standard interface returns. The session log shows nothing unusual." },
     ],
   },
 ];
@@ -142,7 +142,7 @@ export function Encounters() {
     <section id="encounters" className="relative scroll-mt-24 py-16 md:py-24">
       <div className="container-x">
         <SectionHead
-          eyebrow="Encounters"
+          eyebrow="Supernatural Traps"
           title={
             <>
               Scripted like <span className="italic text-blood-glow">cinema.</span>
@@ -259,18 +259,18 @@ export function Encounters() {
           </div>
         </div>
 
-        {/* ── Chronological Incident Beatboard (Replacing Weird Line Wire) ── */}
+        {/* ── Chronological Incident Beatboard ── */}
         <div className="mt-12">
           <div className="mb-4 flex items-center justify-between px-2">
             <span className="font-omen text-[11px] uppercase tracking-[0.25em] text-bone-mute font-semibold">
-              Director's Incident Sequence
+              Director's Supernatural Trap Sequence
             </span>
             <span className="font-mono text-[11px] text-bone-mute">
               Click any beat to trigger cue
             </span>
           </div>
 
-          {/* Sequential Beat Cards Grid - Frameless, Transparent, Prominent */}
+          {/* Sequential Beat Cards Grid */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-9">
             {enc.cues.map((cue, idx) => {
               const isSelected = idx === activeCueIdx;

@@ -3,17 +3,17 @@ import { Check, Eye } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
 
 const realityA = [
-  { text: "Real camera & mic over WebRTC", detail: "Standard high-definition peer streaming with zero latency" },
-  { text: "Screen share you start yourself", detail: "Full native OS audio and display sharing controls" },
-  { text: "Chat, participants, device settings", detail: "Familiar enterprise meeting UX your team expects" },
-  { text: "Guests join with a link, no account", detail: "One-click guest browser entry with zero software downloads" },
+  { text: "Live video & voice, indistinguishable from any call", detail: "HD peer-to-peer streaming — participants see a meeting, nothing more" },
+  { text: "Everyone joins from a single link", detail: "No downloads, no sign-ups. One click and they're in the room" },
+  { text: "Chat, participants, and familiar controls", detail: "The same interface people trust from every other video call" },
+  { text: "Nothing looks wrong. Nothing feels wrong.", detail: "The meeting must feel completely safe — that's what makes the horror work" },
 ];
 
 const realityB = [
-  { text: "Director-only console, checked server-side", detail: "Secret trigger panel invisible to regular participants" },
-  { text: "Effects target one consenting participant", detail: "Precision-scripted psychological events isolated to one feed" },
-  { text: "Cinematic encounters on a timeline", detail: "Orchestrated audio, visual glitching, and supernatural entities" },
-  { text: "Always one click to stop", detail: "Emergency blackout abort key that instantly restores normal reality" },
+  { text: "A secret director console", detail: "An invisible control panel no participant will ever see or suspect" },
+  { text: "Targeted supernatural events", detail: "Audio distortions, visual entities, and chat whispers directed at one person" },
+  { text: "Scripted horror sequences on a timeline", detail: "Every scare is timed, layered, and escalates like a movie scene" },
+  { text: "One button kills everything", detail: "Instant abort — full reality restored in a single click" },
 ];
 
 function RealityColumn({
@@ -132,7 +132,7 @@ export function DualReality() {
             <RealityColumn
               tag="Reality A"
               title="The Meeting"
-              subtitle="Production-grade, zero-compromise WebRTC conferencing that participants trust."
+              subtitle="A completely normal video call. That's the point."
               items={realityA}
             />
           </Reveal>
@@ -141,7 +141,7 @@ export function DualReality() {
             <RealityColumn
               tag="Reality B"
               title="The Haunting"
-              subtitle="Invisible psychological orchestration layer directed in real-time."
+              subtitle="A hidden layer only the director can see, touch, and trigger."
               items={realityB}
               isHaunting
             />

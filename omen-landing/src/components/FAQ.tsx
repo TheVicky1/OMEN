@@ -35,10 +35,10 @@ export function FAQ() {
             return (
               <div
                 key={q}
-                className={`overflow-hidden rounded-xl border transition-all duration-300 backdrop-blur-xl backdrop-saturate-150 ${
+                className={`overflow-hidden rounded-xl border transition-all duration-300 backdrop-blur-[2.5px] ${
                   isOpen
-                    ? "border-white/30 border-t-white/50 bg-gradient-to-br from-white/[0.11] via-white/[0.05] to-black/35 shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),0_20px_50px_rgba(0,0,0,0.65),0_0_25px_rgba(181,43,60,0.2)]"
-                    : "border-white/18 border-t-white/30 bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-black/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.22),0_12px_36px_rgba(0,0,0,0.45)] hover:border-white/30 hover:border-t-white/45 hover:from-white/10 hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.3),0_16px_44px_rgba(0,0,0,0.55)]"
+                    ? "border-white/20 border-t-white/30 bg-gradient-to-br from-white/[0.04] via-black/15 to-black/30 shadow-[inset_0_1px_2px_rgba(255,255,255,0.18),0_16px_40px_rgba(0,0,0,0.6),0_0_25px_rgba(181,43,60,0.15)]"
+                    : "border-white/10 border-t-white/15 bg-gradient-to-br from-white/[0.02] via-black/10 to-black/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_8px_24px_rgba(0,0,0,0.4)] hover:border-white/20 hover:border-t-white/25 hover:from-white/[0.04] hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.15),0_12px_32px_rgba(0,0,0,0.5)]"
                 }`}
               >
                 <h3>

@@ -1,6 +1,5 @@
 import { Ban, EyeOff, Hand, MonitorOff } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
-import { FlickerText } from "./FlickerText";
 
 const promises = [
   {
@@ -34,9 +33,7 @@ export function Safety() {
           title={
             <>
               Scary,{" "}
-              <span className="italic text-bone-dim">
-                <FlickerText clean="never unsafe." cursed="NEVER ALONE." trigger="hover" />
-              </span>
+              <span className="italic text-bone-dim">never unsafe.</span>
             </>
           }
           sub="You know the horror is coming. You just don't know when, or who is behind it."
@@ -44,9 +41,9 @@ export function Safety() {
         <div className="grid gap-5 sm:grid-cols-2">
           {promises.map((p, i) => (
             <Reveal key={p.t} delay={i * 0.07}>
-              <div className="group relative flex h-full gap-5 rounded-2xl border border-white/20 border-t-white/35 bg-gradient-to-br from-white/[0.09] via-white/[0.04] to-black/30 p-6 sm:p-7 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_0_20px_rgba(255,255,255,0.02),0_16px_44px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-white/35 hover:border-t-white/50 hover:from-white/[0.13] hover:via-white/[0.06] hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.4),0_24px_60px_-10px_rgba(0,0,0,0.75),0_0_30px_rgba(255,255,255,0.06)]">
+              <div className="group relative flex h-full gap-5 rounded-2xl border border-white/10 border-t-white/20 bg-gradient-to-br from-white/[0.03] via-black/15 to-black/25 p-6 sm:p-7 backdrop-blur-[2.5px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_36px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/20 hover:border-t-white/30 hover:from-white/[0.05] hover:to-black/35 hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.2),0_20px_50px_-10px_rgba(0,0,0,0.7)]">
                 {/* Refined Glass Icon Orb */}
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/25 border-t-white/40 bg-gradient-to-b from-white/15 to-white/5 text-bone backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_16px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-blood-glow/60 group-hover:bg-blood/20 group-hover:text-blood-glow group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_0_20px_rgba(255,18,47,0.45)]">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/15 border-t-white/25 bg-white/[0.04] text-bone backdrop-blur-[2px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-blood-glow/60 group-hover:bg-blood/20 group-hover:text-blood-glow group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_0_20px_rgba(255,18,47,0.45)]">
                   <p.icon size={20} />
                 </span>
                 <div>

@@ -107,6 +107,7 @@ test('BurningSkullCursor attaches body class and cleans up on unmount', () => {
 
   assert.ok(harness.classList.has('cinematic-lantern-active'));
   assert.ok(harness.listeners.has('pointermove'));
+  assert.ok(harness.listeners.has('scroll'));
   assert.ok(harness.listeners.has('mousedown'));
   assert.ok(harness.listeners.has('mouseup'));
   assert.ok(harness.docListeners.has('mouseover'));
@@ -117,6 +118,7 @@ test('BurningSkullCursor attaches body class and cleans up on unmount', () => {
 
   assert.ok(!harness.classList.has('cinematic-lantern-active'));
   assert.ok(!harness.listeners.has('pointermove'));
+  assert.ok(!harness.listeners.has('scroll'));
   assert.ok(!harness.listeners.has('mousedown'));
   assert.ok(!harness.listeners.has('mouseup'));
   assert.ok(!harness.docListeners.has('mouseover'));

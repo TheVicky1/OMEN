@@ -17,7 +17,7 @@ import { isAmbienceOn, setAmbience } from "./hooks/audio";
 import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
 import { CinematicBackdrop } from "./components/CinematicBackdrop";
 import { BurningSkullCursor } from "./components/BurningSkullCursor";
-import { AmbientSoundToggle } from "./components/AmbientSoundToggle";
+import { HangingSummonProp } from "./components/HangingSummonProp";
 
 export default function App() {
   const [mode] = useState<EntryMode>(() => new URLSearchParams(window.location.search).get('mode') === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'full' : 'calm');
@@ -61,7 +61,7 @@ export default function App() {
       {intro && <OmenOpeningSequence onComplete={finishPossession} onReveal={() => setRevealing(true)} autoStart initialSound={soundBefore.current} />}
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <CinematicBackdrop />
-          <AmbientSoundToggle />
+          <HangingSummonProp />
           <BurningSkullCursor />
           <div aria-hidden className="ambient-bg-glow" />
           <div
