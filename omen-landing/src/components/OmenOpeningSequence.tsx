@@ -40,7 +40,7 @@ export function OmenOpeningSequence({ onComplete, onReveal, replay = false, auto
   const hasStarted = state === 'loading' || state === 'playing' || state === 'revealing';
   useEffect(() => {
     if (!hasStarted) return;
-    if (!autoStart && calm) { finish(true); return; }
+    if (calm) { finish(true); return; }
     if (autoStart) {
       audio.current = createIntroSound();
       if (soundRef.current) { audio.current.unlock(); audio.current.mute(false); }

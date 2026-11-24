@@ -4,7 +4,6 @@ export function HangingSummonProp() {
   return (
     <div
       className="fixed top-0 right-2 sm:right-4 md:right-6 lg:right-[3.5vw] xl:right-[4.5vw] z-40 pointer-events-none select-none flex flex-col items-center"
-      aria-hidden="true"
     >
       <motion.div
         className="origin-top flex flex-col items-center"
@@ -19,7 +18,7 @@ export function HangingSummonProp() {
         }}
       >
         <a
-          href="#simulator"
+          href="#experience"
           aria-label="Summon OMEN prop - Jump to simulator"
           className="pointer-events-auto block cursor-pointer transition-transform duration-300 hover:scale-[1.02] group"
         >

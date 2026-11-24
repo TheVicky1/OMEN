@@ -43,6 +43,13 @@ test('load watchdog releases the hero after eight seconds without progress',asyn
 test('reduced motion skips the attack without starting a clock',async()=>{
  const h=harness({reduced:true});await h.enter();assert.equal(h.state,'skipped');assert.equal(h.frames,0);assert.equal(h.finals.length,1);assert.equal(h.finals[0][0],true);h.unmount();
 });
+test('reduced motion with autoStart skips immediately without starting playback',async()=>{
+ const h=harness({reduced:true,autoStart:true,videoKind:'reference'});
+ assert.equal(h.state,'loading');
+ await new Promise(resolve=>setImmediate(resolve));
+ h.render();
+ assert.equal(h.state,'skipped');assert.equal(h.frames,0);assert.equal(h.finals.length,1);assert.equal(h.finals[0][0],true);h.unmount();
+});
 
 test('interpolated video uses actual media time for sound, never the sparse frame canvas',async()=>{
  const h=harness({videoKind:'reference'});await h.enter();assert.equal(h.state,'playing');h.video.currentTime=2.45;h.step(16);assert.equal(h.audioTicks.at(-1),2450);assert.equal(h.draws.length,0);h.step(700);assert.equal(h.audioTicks.at(-1),2450);h.endVideo();assert.equal(h.state,'revealing');h.step(600);assert.equal(h.finals.length,1);h.unmount();assert.equal(h.frames,0);
