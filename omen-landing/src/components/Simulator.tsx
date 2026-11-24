@@ -9,6 +9,7 @@ import {
   Mic,
   MonitorUp,
   PhoneOff,
+  RotateCcw,
   Siren,
   Skull,
   Video,
@@ -53,6 +54,14 @@ function RockingChairVisual() {
     </div>
   );
 }
+
+const SKULL_CONFRONTATION_IMAGE = "/bloody-skull-cursor.png";
+
+type ConfrontationState = {
+  title: string;
+  subtitle?: string;
+  image: string;
+};
 
 // ── Participant Video Tile ───────────────────────────────────────────────────
 
@@ -271,9 +280,16 @@ function HangingSkeleton({ active }: { active: boolean }) {
           <div className="relative w-full h-[460px] overflow-visible">
             <img
               src="/simulator/blood-skeleton.png"
-              alt="Hanging Blood Skeleton"
+              alt=""
               className="h-full w-full object-contain filter contrast-125 brightness-105 drop-shadow-[0_12px_36px_rgba(181,43,60,0.85)]"
               loading="eager"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.dataset.triedJpg) {
+                  target.dataset.triedJpg = "true";
+                  target.src = "/simulator/blood-skeleton.jpg";
+                }
+              }}
             />
           </div>
         </motion.div>
@@ -396,6 +412,101 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
 
   const active = glitch || omen || shadow || possessed || breach;
 
+  // ── Directed Sequential Progression & Scroll Lock ──
+  const [sequenceStep, setSequenceStep] = useState(0); // 0: Evoke DREAD, 1: Check Signal, 2: ASSEMBLE DARK, 3: Completed
+  const [sequenceCompleted, setSequenceCompleted] = useState(false);
+  const [isScrollLocked, setIsScrollLocked] = useState(false);
+  const [confrontation, setConfrontation] = useState<ConfrontationState | null>(null);
+  const confrontationTimer = useRef<number | null>(null);
+  const lastScrollWarningTime = useRef(0);
+  const experienceRef = useRef<HTMLElement>(null);
+
+  const triggerConfrontation = useCallback((title: string, subtitle?: string) => {
+    playCue("static");
+    setConfrontation({ title, subtitle, image: SKULL_CONFRONTATION_IMAGE });
+
+    if (confrontationTimer.current) window.clearTimeout(confrontationTimer.current);
+    confrontationTimer.current = window.setTimeout(() => {
+      setConfrontation(null);
+    }, 2200);
+  }, []);
+
+  // Detect when user arrives at "Be the Director" section
+  useEffect(() => {
+    if (sequenceCompleted) return;
+
+    const checkArrival = () => {
+      const el = experienceRef.current || document.getElementById("experience");
+      if (!el || sequenceCompleted) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      // Lock as soon as the section is substantially in viewport
+      if (rect.top <= vh * 0.45 && rect.bottom >= vh * 0.4) {
+        setIsScrollLocked((prev) => {
+          if (!prev) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            return true;
+          }
+          return prev;
+        });
+      }
+    };
+
+    window.addEventListener("scroll", checkArrival, { passive: true });
+    checkArrival();
+    return () => window.removeEventListener("scroll", checkArrival);
+  }, [sequenceCompleted]);
+
+  // Enforce scroll lock while sequence is incomplete
+  useEffect(() => {
+    if (!isScrollLocked || sequenceCompleted) return;
+
+    const onScrollAttempt = (e: Event) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastScrollWarningTime.current > 1400) {
+        lastScrollWarningTime.current = now;
+        const sub =
+          sequenceStep === 0
+            ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
+            : sequenceStep === 1
+            ? "NEXT CHECK SIGNAL TO PROCEED"
+            : "ASSEMBLE DARK TO COMPLETE PROTOCOL";
+        triggerConfrontation("SCROLL LOCKED", sub);
+      }
+    };
+
+    const preventKeyScroll = (e: KeyboardEvent) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) {
+        const target = e.target as HTMLElement | null;
+        if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastScrollWarningTime.current > 1400) {
+          lastScrollWarningTime.current = now;
+          const sub =
+            sequenceStep === 0
+              ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
+              : sequenceStep === 1
+              ? "NEXT CHECK SIGNAL TO PROCEED"
+              : "ASSEMBLE DARK TO COMPLETE PROTOCOL";
+          triggerConfrontation("SCROLL LOCKED", sub);
+        }
+      }
+    };
+
+    window.addEventListener("wheel", onScrollAttempt, { passive: false });
+    window.addEventListener("touchmove", onScrollAttempt, { passive: false });
+    window.addEventListener("keydown", preventKeyScroll, { passive: false });
+
+    return () => {
+      window.removeEventListener("wheel", onScrollAttempt);
+      window.removeEventListener("touchmove", onScrollAttempt);
+      window.removeEventListener("keydown", preventKeyScroll);
+    };
+  }, [isScrollLocked, sequenceCompleted, sequenceStep, triggerConfrontation]);
+
   const release = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -411,38 +522,50 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   // Esc key always purges
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") release();
+      if (e.key === "Escape") {
+        release();
+        setConfrontation(null);
+      }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [release]);
 
   const triggerGlitch = () => {
-    setGlitch(true);
-    playCue("static");
-    note("Signal corruption → Maya");
-    later(() => setGlitch(false), 1300);
+    setGlitch(false);
+    setTimeout(() => {
+      setGlitch(true);
+      playCue("static");
+      note("Signal corruption → Maya");
+      later(() => setGlitch(false), 1600);
+    }, 40);
   };
 
   const triggerPossess = () => {
-    setPossessed(true);
-    playCue("static");
-    note("Screen possession → Maya");
-    later(() => playCue("sting"), 900);
-    later(() => setPossessed(false), 2800);
+    setPossessed(false);
+    setTimeout(() => {
+      setPossessed(true);
+      playCue("static");
+      note("Screen possession → Maya");
+      later(() => playCue("sting"), 700);
+      later(() => setPossessed(false), 3200);
+    }, 40);
   };
 
   const summon = () => {
-    if (omen) return;
-    setOmen(true);
-    setSkeletonActive(true);
-    note("OMEN summoned. Entity seized feed.");
-    // User requested: "just bring the image for a couple of seconds and thn remove it every time the button is clicked"
-    later(() => {
-      setOmen(false);
-      note("OMEN vanished. Signal restored.");
-    }, 3800);
-    later(() => setSkeletonActive(false), 5200);
+    setOmen(false);
+    setSkeletonActive(false);
+    setTimeout(() => {
+      setOmen(true);
+      setSkeletonActive(true);
+      note("OMEN summoned. Entity seized feed.");
+      playCue("static");
+      later(() => {
+        setOmen(false);
+        note("OMEN vanished. Signal restored.");
+      }, 4200);
+      later(() => setSkeletonActive(false), 5500);
+    }, 40);
   };
 
   // Full possession: escalating supernatural takeover; auto-restores after 14s
@@ -469,14 +592,51 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     later(release, 14000);
   };
 
+  // Handle sequential button interactions with exact ordered validation
+  const handleAction = (actionKey: "evoke" | "signal" | "scan" | "assemble") => {
+    if (actionKey === "evoke") {
+      summon();
+      if (sequenceStep === 0) {
+        setSequenceStep(1);
+      }
+    } else if (actionKey === "signal") {
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
+        return;
+      }
+      triggerGlitch();
+      if (sequenceStep === 1) {
+        setSequenceStep(2);
+      }
+    } else if (actionKey === "scan") {
+      // Free exploration: Screen possession on Maya without blocking the user
+      triggerPossess();
+    } else if (actionKey === "assemble") {
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' FIRST TO UNLOCK");
+        return;
+      }
+      if (sequenceStep === 1) {
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' BEFORE DARK ASSEMBLY");
+        return;
+      }
+      // Step 2 -> Sequence Complete!
+      setSequenceStep(3);
+      setSequenceCompleted(true);
+      setIsScrollLocked(false);
+      setConfrontation(null);
+      fullPossession();
+    }
+  };
+
   const controls: { label: string; icon: typeof Zap; fn: () => void }[] = [
-    { label: "Summon OMEN", icon: Ghost, fn: summon },
-    { label: "Signal Corruption", icon: Zap, fn: triggerGlitch },
-    { label: "Screen Possession", icon: Skull, fn: triggerPossess },
+    { label: "Evoke DREAD", icon: Ghost, fn: () => handleAction("evoke") },
+    { label: "Check Signal", icon: Zap, fn: () => handleAction("signal") },
+    { label: "Scan for any Possesion", icon: Skull, fn: () => handleAction("scan") },
   ];
 
   return (
-    <section id="experience" className="relative scroll-mt-24 py-20 md:py-28">
+    <section id="experience" ref={experienceRef} className="relative scroll-mt-24 py-20 md:py-28">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/3 h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(211,18,47,0.18),transparent_65%)]" />
       <div className="container-x relative z-10">
         <SectionHead
@@ -673,13 +833,24 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 </button>
               ))}
 
-              {/* Dominant Call-to-Action: TRIGGER FULL POSSESSION */}
+              {/* Dominant Call-to-Action: ASSEMBLE DARK */}
               <button
-                onClick={fullPossession}
+                onClick={() => handleAction("assemble")}
                 className="relative mt-2 flex h-[58px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-4 font-dmsans text-[13px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
               >
                 <Siren size={16} className="rec-dot text-white" />
-                <span>TRIGGER FULL POSSESSION</span>
+                <span>ASSEMBLE DARK</span>
+              </button>
+
+              {/* Emergency Recovery Button */}
+              <button
+                type="button"
+                onClick={release}
+                aria-label="Emergency purge and restore simulation"
+                className="mt-2.5 flex h-[40px] w-full items-center justify-center gap-2 rounded-[10px] border border-white/10 bg-white/[0.03] px-3 font-dmsans text-[12px] font-medium text-[#B6AAA3] transition hover:border-[#B52B3C]/50 hover:bg-[#1a0a0f] hover:text-[#E8DFD4] active:scale-[0.98]"
+              >
+                <RotateCcw size={13} />
+                <span>Emergency Purge / Restore</span>
               </button>
             </div>
           </aside>
@@ -690,6 +861,44 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         </p>
       </div>
 
+      {/* ── Supernatural Confrontation Takeover (Image 2 style) ── */}
+      <AnimatePresence>
+        {confrontation && (
+          <motion.div
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setConfrontation(null)}
+            className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center p-6 select-none backdrop-blur-md"
+            style={{
+              background:
+                "radial-gradient(circle at center, rgba(143, 29, 44, 0.45) 0%, rgba(6, 4, 8, 0.96) 65%, #020204 100%)",
+            }}
+          >
+            {/* Centerpiece Occult Graphic with Eerie Red Aura */}
+            <div className="relative mb-6 flex items-center justify-center">
+              <div className="absolute -inset-10 rounded-full bg-[#ff122f]/25 blur-3xl animate-pulse" />
+              <img
+                src={confrontation.image}
+                alt=""
+                className="relative max-h-[170px] max-w-[240px] object-contain filter drop-shadow-[0_0_35px_rgba(255,18,47,0.95)] contrast-125"
+              />
+            </div>
+
+            {/* Glowing All-Caps Horror Typography */}
+            <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl uppercase tracking-[0.2em] font-bold text-[#F5EFE6] text-center drop-shadow-[0_0_35px_rgba(255,18,47,0.95)] leading-tight">
+              {confrontation.title}
+            </h2>
+
+            {confrontation.subtitle && (
+              <p className="mt-4 font-mono text-xs sm:text-sm uppercase tracking-[0.25em] text-[#B52B3C] text-center drop-shadow-[0_0_12px_rgba(255,18,47,0.6)] font-semibold">
+                {confrontation.subtitle}
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

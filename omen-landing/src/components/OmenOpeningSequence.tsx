@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
 import { transition, frameAt, DURATION_MS, remember, type IntroState, type IntroEvent } from '../cinematic/playback';
 import { createIntroSound } from '../cinematic/sound';
 
@@ -9,7 +8,6 @@ interface MediaConfig { productionVideo?: VideoSource | null; referenceVideo?: V
 
 export function OmenOpeningSequence({ onComplete, onReveal, replay = false, autoStart = false, initialSound = false }: Props) {
   const [state, setState] = useState<IntroState>(autoStart ? 'loading' : 'awaiting-entry');
-  const [sound, setSound] = useState(initialSound);
   const [calm, setCalm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const stateRef = useRef<IntroState>(state);
   const overlay = useRef<HTMLDivElement>(null);
@@ -42,7 +40,7 @@ export function OmenOpeningSequence({ onComplete, onReveal, replay = false, auto
   const hasStarted = state === 'loading' || state === 'playing' || state === 'revealing';
   useEffect(() => {
     if (!hasStarted) return;
-    if (!autoStart && calm) { finish(true); return; }
+    if (calm) { finish(true); return; }
     if (autoStart) {
       audio.current = createIntroSound();
       if (soundRef.current) { audio.current.unlock(); audio.current.mute(false); }
@@ -148,11 +146,6 @@ export function OmenOpeningSequence({ onComplete, onReveal, replay = false, auto
     audio.current = createIntroSound(); if (soundRef.current) { audio.current.unlock(); audio.current.mute(false); }
     send('enter');
   };
-  const toggleSound = () => {
-    const next = !soundRef.current; soundRef.current = next; setSound(next);
-    if (next) audio.current?.unlock(); audio.current?.mute(!next);
-    if (video.current) video.current.muted = !next;
-  };
   const active = state !== 'awaiting-entry';
   return <div ref={overlay} className={`omen-intro ${state === 'revealing' ? 'omen-intro-revealing' : ''}`} role="dialog" aria-modal="true" aria-label={autoStart ? "OMEN possession encounter" : "OMEN cinematic opening"} data-intro-state={state}>
     <canvas ref={canvas} width={358} height={358} className="omen-intro-media" aria-hidden style={{ visibility: active ? 'visible' : 'hidden' }} />
@@ -163,10 +156,6 @@ export function OmenOpeningSequence({ onComplete, onReveal, replay = false, auto
       <button autoFocus onClick={start} className="btn-primary mt-8">{calm ? 'Enter calmly' : replay ? 'Replay opening' : 'Enter OMEN'}</button>
       <button onClick={() => finish(true)} className="mt-5 text-sm text-bone-dim underline underline-offset-4">Skip intro</button>
     </div>}
-    <div className="omen-intro-controls">
-      <button onClick={toggleSound} aria-pressed={sound} aria-label={sound ? (autoStart ? 'Mute possession sound' : 'Mute intro sound') : (autoStart ? 'Enable possession sound' : 'Enable intro sound')}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}<span>Sound {sound ? 'on' : 'off'}</span></button>
-      {active && <button onClick={() => finish(true)}>{autoStart ? 'Skip animation' : 'Skip intro'} <span aria-hidden>· Esc</span></button>}
-    </div>
     {state === 'loading' && <p className="absolute bottom-20 text-xs text-bone-dim" role="status">{autoStart ? 'Preparing possession…' : 'Preparing the opening…'}</p>}
   </div>;
 }
