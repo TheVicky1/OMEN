@@ -279,9 +279,16 @@ function HangingSkeleton({ active }: { active: boolean }) {
           <div className="relative w-full h-[460px] overflow-visible">
             <img
               src="/simulator/blood-skeleton.png"
-              alt="Hanging Blood Skeleton"
+              alt=""
               className="h-full w-full object-contain filter contrast-125 brightness-105 drop-shadow-[0_12px_36px_rgba(181,43,60,0.85)]"
               loading="eager"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.dataset.triedJpg) {
+                  target.dataset.triedJpg = "true";
+                  target.src = "/simulator/blood-skeleton.jpg";
+                }
+              }}
             />
           </div>
         </motion.div>
@@ -524,30 +531,40 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   }, [release]);
 
   const triggerGlitch = () => {
-    setGlitch(true);
-    playCue("static");
-    note("Signal corruption → Maya");
-    later(() => setGlitch(false), 1300);
+    setGlitch(false);
+    setTimeout(() => {
+      setGlitch(true);
+      playCue("static");
+      note("Signal corruption → Maya");
+      later(() => setGlitch(false), 1600);
+    }, 40);
   };
 
   const triggerPossess = () => {
-    setPossessed(true);
-    playCue("static");
-    note("Screen possession → Maya");
-    later(() => playCue("sting"), 900);
-    later(() => setPossessed(false), 2800);
+    setPossessed(false);
+    setTimeout(() => {
+      setPossessed(true);
+      playCue("static");
+      note("Screen possession → Maya");
+      later(() => playCue("sting"), 700);
+      later(() => setPossessed(false), 3200);
+    }, 40);
   };
 
   const summon = () => {
-    if (omen) return;
-    setOmen(true);
-    setSkeletonActive(true);
-    note("OMEN summoned. Entity seized feed.");
-    later(() => {
-      setOmen(false);
-      note("OMEN vanished. Signal restored.");
-    }, 3800);
-    later(() => setSkeletonActive(false), 5200);
+    setOmen(false);
+    setSkeletonActive(false);
+    setTimeout(() => {
+      setOmen(true);
+      setSkeletonActive(true);
+      note("OMEN summoned. Entity seized feed.");
+      playCue("static");
+      later(() => {
+        setOmen(false);
+        note("OMEN vanished. Signal restored.");
+      }, 4200);
+      later(() => setSkeletonActive(false), 5500);
+    }, 40);
   };
 
   // Full possession: escalating supernatural takeover; auto-restores after 14s
@@ -580,41 +597,34 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
       summon();
       if (sequenceStep === 0) {
         setSequenceStep(1);
-      } else if (sequenceStep === 1) {
-        triggerConfrontation("NEXT CHECK SIGNAL", "YOU MUST CHECK SIGNAL TO PROCEED");
-      } else if (sequenceStep === 2) {
-        triggerConfrontation("ASSEMBLE DARK", "CLICK 'ASSEMBLE DARK' TO COMPLETE RITUAL");
       }
     } else if (actionKey === "signal") {
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
+        return;
+      }
       triggerGlitch();
       if (sequenceStep === 1) {
         setSequenceStep(2);
-      } else if (sequenceStep === 0) {
-        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
-      } else if (sequenceStep === 2) {
-        triggerConfrontation("ASSEMBLE DARK", "CLICK 'ASSEMBLE DARK' TO COMPLETE RITUAL");
       }
     } else if (actionKey === "scan") {
+      // Free exploration: Screen possession on Maya without blocking the user
       triggerPossess();
-      if (sequenceStep === 0) {
-        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
-      } else if (sequenceStep === 1) {
-        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' TO PROCEED");
-      } else if (sequenceStep === 2) {
-        triggerConfrontation("ASSEMBLE DARK", "CLICK 'ASSEMBLE DARK' TO COMPLETE RITUAL");
-      }
     } else if (actionKey === "assemble") {
-      fullPossession();
-      if (sequenceStep === 2) {
-        setSequenceStep(3);
-        setSequenceCompleted(true);
-        setIsScrollLocked(false);
-        setConfrontation(null);
-      } else if (sequenceStep === 0) {
-        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' FIRST");
-      } else if (sequenceStep === 1) {
-        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' FIRST");
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' FIRST TO UNLOCK");
+        return;
       }
+      if (sequenceStep === 1) {
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' BEFORE DARK ASSEMBLY");
+        return;
+      }
+      // Step 2 -> Sequence Complete!
+      setSequenceStep(3);
+      setSequenceCompleted(true);
+      setIsScrollLocked(false);
+      setConfrontation(null);
+      fullPossession();
     }
   };
 
