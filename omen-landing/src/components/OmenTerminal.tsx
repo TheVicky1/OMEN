@@ -4,19 +4,6 @@ import { playCue } from "../hooks/audio";
 
 type Line = { who: "omen" | "you"; text: string };
 
-function greeting(): string[] {
-  const d = new Date();
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  const h = d.getHours();
-  const tail =
-    h < 5 ? "Everyone in your house is asleep. Everyone except you."
-    : h < 12 ? "Morning light will not help you."
-    : h < 18 ? "Daylight is only a thin curtain."
-    : "The dark started without you noticing.";
-  return [`It is ${hh}:${mm}. ${tail}`, "I have been waiting.", "Why haven't you turned around to check the hallway?"];
-}
-
 const replies: [RegExp, string][] = [
   [/\b(hi|hello|hey)\b/i, "I know. I heard you the first time."],
   [/\b(who|what) (are|r) you\b/i, "I am the one who was already in the call."],
@@ -72,7 +59,7 @@ function Typed({ text, instant, onDone }: { text: string; instant?: boolean; onD
 /** Deterministic, fully local "OMEN" terminal. Nothing is sent anywhere. */
 export function OmenTerminal() {
   const ref = useRef<HTMLDivElement>(null);
-  const [lines, setLines] = useState<Line[]>(() => greeting().map((text) => ({ who: "omen", text })));
+  const [lines, setLines] = useState<Line[]>([]);
   const [shown, setShown] = useState(0);
   const [val, setVal] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -82,15 +69,15 @@ export function OmenTerminal() {
   // Auto-scroll on new characters or lines
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [lines, shown]);
 
-  // Periodic quick spontaneous horror messages from OMEN when idle
+  // Periodic quick spontaneous horror messages from OMEN only after conversation starts
   useEffect(() => {
-    if (shown < lines.length) return;
+    if (lines.length === 0 || shown < lines.length) return;
     const timer = window.setTimeout(() => {
       const msg = quickSpontaneous[spontIdx.current % quickSpontaneous.length];
       spontIdx.current++;
       setLines((l) => [...l.slice(-20), { who: "omen", text: msg }]);
       playCue("whisper");
-    }, 3800);
+    }, 5000);
     return () => clearTimeout(timer);
   }, [lines.length, shown]);
 
@@ -112,7 +99,7 @@ export function OmenTerminal() {
   return (
     <section id="terminal" className="relative scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
-        <SectionHead eyebrow="It knows you're here" title={<>Talk to <span className="chroma italic text-blood-glow">it.</span></>} />
+        <SectionHead eyebrow="It knows you're here" title={<>Talk to <span className="chroma italic text-blood-glow">OMEN.</span></>} />
         <div ref={ref} className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#8F1D2C]/40 bg-[#060608]/95 shadow-[0_0_60px_-20px_rgba(181,43,60,0.45)]">
           <div className="flex items-center justify-between border-b border-[#8F1D2C]/25 px-4 py-2.5 font-mono text-[11px] uppercase tracking-widest text-[#B52B3C]">
             <div className="flex items-center gap-2">
@@ -122,17 +109,27 @@ export function OmenTerminal() {
           </div>
 
           <div ref={scroller} className="relative h-[320px] overflow-y-auto p-5 font-mono text-[14px] leading-relaxed scrollbar-thin" aria-live="polite">
-            {lines.map((l, i) => {
-              const past = i < shown;
-              const cur = i === shown;
-              if (!past && !cur) return null;
-              return (
-                <p key={i} className={`mb-3 ${l.who === "omen" ? "text-[#E8DFD4]" : "text-[#B6AAA3]"}`}>
-                  <span className={l.who === "omen" ? "text-[#ff334b] font-semibold tracking-wide" : "text-[#B6AAA3]/60"}>{l.who === "omen" ? "OMEN › " : "you › "}</span>
-                  {past ? l.text : <Typed text={l.text} instant={l.who === "you"} onDone={() => setShown((s) => s + 1)} />}
-                </p>
-              );
-            })}
+            {lines.length === 0 ? (
+              <div className="flex h-full flex-col justify-start space-y-3">
+                <div className="flex items-center gap-2.5 font-mono text-[13px] text-[#ff334b]">
+                  <span className="text-[#8F1D2C] select-none">omen@room_404:~$</span>
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ff122f] shadow-[0_0_10px_#ff122f] animate-pulse" />
+                  <span className="text-[#B6AAA3]/50 italic text-xs select-none">Terminal ready · Type a message or click a prompt below…</span>
+                </div>
+              </div>
+            ) : (
+              lines.map((l, i) => {
+                const past = i < shown;
+                const cur = i === shown;
+                if (!past && !cur) return null;
+                return (
+                  <p key={i} className={`mb-3 ${l.who === "omen" ? "text-[#E8DFD4]" : "text-[#B6AAA3]"}`}>
+                    <span className={l.who === "omen" ? "text-[#ff334b] font-semibold tracking-wide" : "text-[#B6AAA3]/60"}>{l.who === "omen" ? "OMEN › " : "you › "}</span>
+                    {past ? l.text : <Typed text={l.text} instant={l.who === "you"} onDone={() => setShown((s) => s + 1)} />}
+                  </p>
+                );
+              })
+            )}
           </div>
 
           {/* Quick Response Interactive Prompt Chips */}
@@ -150,8 +147,11 @@ export function OmenTerminal() {
             ))}
           </div>
 
-          <form onSubmit={submit} className="flex items-center gap-2 border-t border-[#8F1D2C]/25 px-5 py-3 font-mono text-[14px]">
-            <span className="text-[#ff334b]">›</span>
+          <form onSubmit={submit} className="flex items-center gap-2.5 border-t border-[#8F1D2C]/25 px-5 py-3 font-mono text-[14px]">
+            <div className="flex items-center gap-1.5 shrink-0 text-[#ff334b]">
+              <span>›</span>
+              <span className="inline-block h-2 w-2 rounded-full bg-[#ff122f] shadow-[0_0_8px_#ff122f] animate-pulse" />
+            </div>
             <input value={val} onChange={(e) => setVal(e.target.value)} maxLength={120} aria-label="Message to OMEN" placeholder="type something or select a quick prompt above…" className="w-full bg-transparent text-[#F5EFE6] placeholder:text-[#B6AAA3]/35 focus:outline-none" />
           </form>
         </div>
