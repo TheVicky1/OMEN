@@ -46,7 +46,8 @@ export function BurningSkullCursor() {
         cursorScaleEl.className = "relative select-none scale-100";
       }
       if (glowEl) {
-        glowEl.style.display = isInteractive ? "block" : "none";
+        glowEl.style.transform = isInteractive ? "scale(1.3)" : "scale(1)";
+        glowEl.style.opacity = isInteractive ? "1" : "0.85";
       }
     };
 
@@ -139,21 +140,26 @@ export function BurningSkullCursor() {
           style={{ willChange: "transform" }}
         >
           <div ref={cursorScaleRef} className="relative select-none scale-100">
-            {/* Occult crimson back-glow on hover / interaction */}
+            {/* Bright, radiant occult crimson halo directly around the skull */}
             <div
               ref={glowRef}
-              style={{ display: "none" }}
-              className="pointer-events-none absolute -inset-2 rounded-full bg-[#ff1a35]/25 blur-md animate-pulse"
+              aria-hidden
+              className="pointer-events-none absolute -inset-3.5 rounded-full blur-[10px] transition-all duration-200"
+              style={{
+                opacity: 0.85,
+                background:
+                  "radial-gradient(circle, rgba(255, 30, 60, 0.95) 0%, rgba(240, 20, 50, 0.75) 40%, rgba(180, 10, 30, 0.4) 68%, transparent 100%)",
+              }}
             />
 
-            {/* The transparent bloody skull image (background removed) */}
+            {/* The transparent bloody skull image with bright radiant multi-tier drop-shadow */}
             <img
               src="/bloody-skull-cursor.png"
               alt=""
               width={38}
               height={44}
               draggable={false}
-              className="h-11 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] drop-shadow-[0_0_10px_rgba(200,20,30,0.55)] pointer-events-none select-none"
+              className="relative h-11 w-auto object-contain filter drop-shadow-[0_0_14px_rgba(255,30,60,0.95)] drop-shadow-[0_0_28px_rgba(255,15,45,0.7)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] pointer-events-none select-none"
             />
           </div>
         </div>
