@@ -287,6 +287,8 @@ function HangingSkeleton({ active }: { active: boolean }) {
                 if (!target.dataset.triedJpg) {
                   target.dataset.triedJpg = "true";
                   target.src = "/simulator/blood-skeleton.jpg";
+                } else {
+                  target.style.display = "none";
                 }
               }}
             />
@@ -412,7 +414,8 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   const active = glitch || omen || shadow || possessed || breach;
 
   // ── Directed Sequential Progression & Scroll Lock ──
-  const [sequenceStep, setSequenceStep] = useState(0); // 0: Evoke DREAD, 1: Check Signal, 2: ASSEMBLE DARK, 3: Completed
+  // Strict Sequence: 0: Evoke DREAD -> 1: Check Signal -> 2: Scan for any Possesion -> 3: ASSEMBLE DARK -> 4: Completed
+  const [sequenceStep, setSequenceStep] = useState(0);
   const [sequenceCompleted, setSequenceCompleted] = useState(false);
   const [isScrollLocked, setIsScrollLocked] = useState(false);
   const [confrontation, setConfrontation] = useState<ConfrontationState | null>(null);
@@ -470,8 +473,10 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
           sequenceStep === 0
             ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
             : sequenceStep === 1
-            ? "NEXT CHECK SIGNAL TO PROCEED"
-            : "ASSEMBLE DARK TO COMPLETE PROTOCOL";
+            ? "NEXT CHECK SIGNAL TO UNLOCK SCROLL"
+            : sequenceStep === 2
+            ? "SCAN FOR ANY POSSESION TO UNLOCK SCROLL"
+            : "CLICK ASSEMBLE DARK TO UNLOCK SCROLL";
         triggerConfrontation("SCROLL LOCKED", sub);
       }
     };
@@ -488,8 +493,10 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
             sequenceStep === 0
               ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
               : sequenceStep === 1
-              ? "NEXT CHECK SIGNAL TO PROCEED"
-              : "ASSEMBLE DARK TO COMPLETE PROTOCOL";
+              ? "NEXT CHECK SIGNAL TO UNLOCK SCROLL"
+              : sequenceStep === 2
+              ? "SCAN FOR ANY POSSESION TO UNLOCK SCROLL"
+              : "CLICK ASSEMBLE DARK TO UNLOCK SCROLL";
           triggerConfrontation("SCROLL LOCKED", sub);
         }
       }
@@ -592,6 +599,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   };
 
   // Handle sequential button interactions with exact ordered validation
+  // Strict Order: Evoke DREAD (1) -> Check Signal (2) -> Scan for any Possesion (3) -> ASSEMBLE DARK (4)
   const handleAction = (actionKey: "evoke" | "signal" | "scan" | "assemble") => {
     if (actionKey === "evoke") {
       summon();
@@ -608,19 +616,33 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         setSequenceStep(2);
       }
     } else if (actionKey === "scan") {
-      // Free exploration: Screen possession on Maya without blocking the user
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
+        return;
+      }
+      if (sequenceStep === 1) {
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' TO PROCEED");
+        return;
+      }
       triggerPossess();
+      if (sequenceStep === 2) {
+        setSequenceStep(3);
+      }
     } else if (actionKey === "assemble") {
       if (sequenceStep === 0) {
         triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' FIRST TO UNLOCK");
         return;
       }
       if (sequenceStep === 1) {
-        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' BEFORE DARK ASSEMBLY");
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' FIRST TO UNLOCK");
         return;
       }
-      // Step 2 -> Sequence Complete!
-      setSequenceStep(3);
+      if (sequenceStep === 2) {
+        triggerConfrontation("SCAN FOR POSSESSION", "CLICK 'SCAN FOR ANY POSSESION' FIRST");
+        return;
+      }
+      // Step 3 -> Sequence Complete!
+      setSequenceStep(4);
       setSequenceCompleted(true);
       setIsScrollLocked(false);
       setConfrontation(null);
