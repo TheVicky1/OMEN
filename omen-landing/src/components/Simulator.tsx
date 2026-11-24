@@ -54,13 +54,7 @@ function RockingChairVisual() {
   );
 }
 
-const CONFRONTATION_IMAGES = [
-  "/bloody-skull-cursor.png",
-  "/realistic-horror-presence.png",
-  "/realistic-horror-eyes.png",
-  "/simulator/omen-entity.jpg",
-  "/simulator/blood-skeleton.png",
-];
+const SKULL_CONFRONTATION_IMAGE = "/bloody-skull-cursor.png";
 
 type ConfrontationState = {
   title: string;
@@ -416,15 +410,12 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   const [isScrollLocked, setIsScrollLocked] = useState(false);
   const [confrontation, setConfrontation] = useState<ConfrontationState | null>(null);
   const confrontationTimer = useRef<number | null>(null);
-  const imageIndex = useRef(0);
   const lastScrollWarningTime = useRef(0);
   const experienceRef = useRef<HTMLElement>(null);
 
   const triggerConfrontation = useCallback((title: string, subtitle?: string) => {
-    const img = CONFRONTATION_IMAGES[imageIndex.current % CONFRONTATION_IMAGES.length];
-    imageIndex.current++;
     playCue("static");
-    setConfrontation({ title, subtitle, image: img });
+    setConfrontation({ title, subtitle, image: SKULL_CONFRONTATION_IMAGE });
 
     if (confrontationTimer.current) window.clearTimeout(confrontationTimer.current);
     confrontationTimer.current = window.setTimeout(() => {
