@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Skull } from "lucide-react";
 import { SectionHead } from "./Reveal";
 import { playCue } from "../hooks/audio";
 
@@ -80,9 +79,9 @@ export function OmenTerminal() {
         <div ref={ref} className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#8F1D2C]/40 bg-[#060608]/95 shadow-[0_0_60px_-20px_rgba(181,43,60,0.45)]">
           <div className="flex items-center justify-between border-b border-[#8F1D2C]/25 px-4 py-2.5 font-mono text-[11px] uppercase tracking-widest text-[#B52B3C]">
             <div className="flex items-center gap-2">
-              <span className="rec-dot h-1.5 w-1.5 rounded-full bg-[#ff122f] shadow-[0_0_8px_#ff122f]" /> omen@room_404 — tty1
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff122f] shadow-[0_0_8px_#ff122f]" /> omen@room_404 — tty1
             </div>
-            <span className="text-[10px] text-[#ff334b]/80 tracking-wider animate-pulse">STREAM ACTIVE</span>
+            <span className="text-[10px] text-[#ff334b]/80 tracking-wider">STREAM ACTIVE</span>
           </div>
 
           <div ref={scroller} className="relative h-[320px] overflow-y-auto p-5 font-mono text-[14px] leading-relaxed scrollbar-thin" aria-live="polite">
@@ -90,7 +89,11 @@ export function OmenTerminal() {
               <div className="flex h-full flex-col justify-start space-y-3">
                 <div className="flex items-center gap-2.5 font-mono text-[13px] text-[#ff334b]">
                   <span className="text-[#8F1D2C] select-none">omen@room_404:~$</span>
-                  <Skull size={14} className="inline-block text-[#ff122f] filter drop-shadow-[0_0_8px_#ff122f] animate-pulse" />
+                  <img
+                    src="/bloody-skull-cursor.png"
+                    alt=""
+                    className="inline-block h-[18px] w-[18px] object-contain filter drop-shadow-[0_0_8px_#ff122f] animate-pulse select-none"
+                  />
                   <span className="text-[#B6AAA3]/50 italic text-xs select-none">Terminal ready · Type a message or click a prompt below…</span>
                 </div>
               </div>
@@ -127,7 +130,11 @@ export function OmenTerminal() {
           <form onSubmit={submit} className="flex items-center gap-2.5 border-t border-[#8F1D2C]/25 px-5 py-3 font-mono text-[14px]">
             <div className="flex items-center gap-1.5 shrink-0 text-[#ff334b]">
               <span>›</span>
-              <Skull size={13} className="inline-block text-[#ff122f] filter drop-shadow-[0_0_6px_#ff122f] animate-pulse" />
+              <img
+                src="/bloody-skull-cursor.png"
+                alt=""
+                className="inline-block h-3.5 w-3.5 object-contain filter drop-shadow-[0_0_6px_#ff122f] select-none"
+              />
             </div>
             <input value={val} onChange={(e) => setVal(e.target.value)} maxLength={120} aria-label="Message to OMEN" placeholder="type something or select a quick prompt above…" className="w-full bg-transparent text-[#F5EFE6] placeholder:text-[#B6AAA3]/35 focus:outline-none" />
           </form>
