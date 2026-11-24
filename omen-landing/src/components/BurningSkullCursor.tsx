@@ -125,7 +125,7 @@ export function BurningSkullCursor() {
 
   return (
     <>
-      {/* ── Permanent Controlled-Dimness Irregular Lantern Spotlight (z-[48], gradient brightness falloff, 20% increased outer darkness) ── */}
+      {/* ── Permanent Controlled-Dimness Patchy Horror Lantern Spotlight (z-[48], non-circular organic mottled falloff, 10% reduced radius) ── */}
       <div
         ref={lightRef}
         aria-hidden
@@ -133,8 +133,16 @@ export function BurningSkullCursor() {
         style={{
           ["--lx" as string]: "50vw",
           ["--ly" as string]: "50vh",
-          background:
-            "radial-gradient(ellipse 280px 228px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, transparent 38px, rgba(2, 2, 4, 0.06) 62px, rgba(2, 2, 4, 0.17) 109px, rgba(2, 2, 4, 0.35) 166px, rgba(2, 2, 4, 0.58) 223px, rgba(2, 2, 4, 0.82) 275px, rgba(2, 2, 4, 0.82) 100%)",
+          background: [
+            /* Patchy irregular dark shadow intrusions that break the circle into organic ragged horror patches */
+            "radial-gradient(ellipse 115px 75px at calc(var(--lx, 50vw) - 68px) calc(var(--ly, 50vh) - 38px), rgba(2, 2, 4, 0.52) 0%, rgba(2, 2, 4, 0.28) 42%, transparent 75%)",
+            "radial-gradient(ellipse 95px 68px at calc(var(--lx, 50vw) + 52px) calc(var(--ly, 50vh) + 48px), rgba(2, 2, 4, 0.48) 0%, rgba(2, 2, 4, 0.22) 48%, transparent 75%)",
+            "radial-gradient(ellipse 85px 80px at calc(var(--lx, 50vw) - 48px) calc(var(--ly, 50vh) + 58px), rgba(2, 2, 4, 0.44) 0%, transparent 70%)",
+            "radial-gradient(ellipse 78px 65px at calc(var(--lx, 50vw) + 62px) calc(var(--ly, 50vh) - 45px), rgba(2, 2, 4, 0.42) 0%, transparent 68%)",
+            "radial-gradient(ellipse 55px 42px at calc(var(--lx, 50vw) + 12px) calc(var(--ly, 50vh) - 18px), rgba(2, 2, 4, 0.18) 0%, transparent 80%)",
+            /* Core beam with 10% reduced radius (252px x 205px) */
+            "radial-gradient(ellipse 252px 205px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, transparent 34px, rgba(2, 2, 4, 0.06) 56px, rgba(2, 2, 4, 0.17) 98px, rgba(2, 2, 4, 0.35) 150px, rgba(2, 2, 4, 0.58) 200px, rgba(2, 2, 4, 0.82) 248px, rgba(2, 2, 4, 0.82) 100%)",
+          ].join(", "),
         }}
       />
 
