@@ -54,6 +54,20 @@ function RockingChairVisual() {
   );
 }
 
+const CONFRONTATION_IMAGES = [
+  "/bloody-skull-cursor.png",
+  "/realistic-horror-presence.png",
+  "/realistic-horror-eyes.png",
+  "/simulator/omen-entity.jpg",
+  "/simulator/blood-skeleton.png",
+];
+
+type ConfrontationState = {
+  title: string;
+  subtitle?: string;
+  image: string;
+};
+
 // ── Participant Video Tile ───────────────────────────────────────────────────
 
 type Kind = "host" | "target" | "arjun";
@@ -400,8 +414,23 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   const [sequenceStep, setSequenceStep] = useState(0); // 0: Evoke DREAD, 1: Check Signal, 2: ASSEMBLE DARK, 3: Completed
   const [sequenceCompleted, setSequenceCompleted] = useState(false);
   const [isScrollLocked, setIsScrollLocked] = useState(false);
-  const [warning, setWarning] = useState<string | null>(null);
+  const [confrontation, setConfrontation] = useState<ConfrontationState | null>(null);
+  const confrontationTimer = useRef<number | null>(null);
+  const imageIndex = useRef(0);
+  const lastScrollWarningTime = useRef(0);
   const experienceRef = useRef<HTMLElement>(null);
+
+  const triggerConfrontation = useCallback((title: string, subtitle?: string) => {
+    const img = CONFRONTATION_IMAGES[imageIndex.current % CONFRONTATION_IMAGES.length];
+    imageIndex.current++;
+    playCue("static");
+    setConfrontation({ title, subtitle, image: img });
+
+    if (confrontationTimer.current) window.clearTimeout(confrontationTimer.current);
+    confrontationTimer.current = window.setTimeout(() => {
+      setConfrontation(null);
+    }, 2200);
+  }, []);
 
   // Detect when user arrives at "Be the Director" section
   useEffect(() => {
@@ -434,14 +463,19 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   useEffect(() => {
     if (!isScrollLocked || sequenceCompleted) return;
 
-    const preventScroll = (e: Event) => {
+    const onScrollAttempt = (e: Event) => {
       e.preventDefault();
-      setWarning((w) => {
-        if (w) return w;
-        if (sequenceStep === 0) return "Click 'Evoke DREAD' first to unlock navigation.";
-        if (sequenceStep === 1) return "Click 'Check Signal' next to continue.";
-        return "Click 'ASSEMBLE DARK' to complete ritual and unlock.";
-      });
+      const now = Date.now();
+      if (now - lastScrollWarningTime.current > 1400) {
+        lastScrollWarningTime.current = now;
+        const sub =
+          sequenceStep === 0
+            ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
+            : sequenceStep === 1
+            ? "NEXT CHECK SIGNAL TO PROCEED"
+            : "ASSEMBLE DARK TO COMPLETE PROTOCOL";
+        triggerConfrontation("SCROLL LOCKED", sub);
+      }
     };
 
     const preventKeyScroll = (e: KeyboardEvent) => {
@@ -449,25 +483,30 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         const target = e.target as HTMLElement | null;
         if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
         e.preventDefault();
-        setWarning((w) => {
-          if (w) return w;
-          if (sequenceStep === 0) return "Click 'Evoke DREAD' first to unlock navigation.";
-          if (sequenceStep === 1) return "Click 'Check Signal' next to continue.";
-          return "Click 'ASSEMBLE DARK' to complete ritual and unlock.";
-        });
+        const now = Date.now();
+        if (now - lastScrollWarningTime.current > 1400) {
+          lastScrollWarningTime.current = now;
+          const sub =
+            sequenceStep === 0
+              ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
+              : sequenceStep === 1
+              ? "NEXT CHECK SIGNAL TO PROCEED"
+              : "ASSEMBLE DARK TO COMPLETE PROTOCOL";
+          triggerConfrontation("SCROLL LOCKED", sub);
+        }
       }
     };
 
-    window.addEventListener("wheel", preventScroll, { passive: false });
-    window.addEventListener("touchmove", preventScroll, { passive: false });
+    window.addEventListener("wheel", onScrollAttempt, { passive: false });
+    window.addEventListener("touchmove", onScrollAttempt, { passive: false });
     window.addEventListener("keydown", preventKeyScroll, { passive: false });
 
     return () => {
-      window.removeEventListener("wheel", preventScroll);
-      window.removeEventListener("touchmove", preventScroll);
+      window.removeEventListener("wheel", onScrollAttempt);
+      window.removeEventListener("touchmove", onScrollAttempt);
       window.removeEventListener("keydown", preventKeyScroll);
     };
-  }, [isScrollLocked, sequenceCompleted, sequenceStep]);
+  }, [isScrollLocked, sequenceCompleted, sequenceStep, triggerConfrontation]);
 
   const release = useCallback(() => {
     timers.current.forEach(clearTimeout);
@@ -484,7 +523,10 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   // Esc key always purges
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") release();
+      if (e.key === "Escape") {
+        release();
+        setConfrontation(null);
+      }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -547,30 +589,28 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
       summon();
       if (sequenceStep === 0) {
         setSequenceStep(1);
-        setWarning(null);
       } else if (sequenceStep === 1) {
-        setWarning("⚠️ Step already completed! Click 'Check Signal' next.");
+        triggerConfrontation("NEXT CHECK SIGNAL", "YOU MUST CHECK SIGNAL TO PROCEED");
       } else if (sequenceStep === 2) {
-        setWarning("⚠️ Step already completed! Click 'ASSEMBLE DARK' next.");
+        triggerConfrontation("ASSEMBLE DARK", "CLICK 'ASSEMBLE DARK' TO COMPLETE RITUAL");
       }
     } else if (actionKey === "signal") {
       triggerGlitch();
       if (sequenceStep === 1) {
         setSequenceStep(2);
-        setWarning(null);
       } else if (sequenceStep === 0) {
-        setWarning("⚠️ Incorrect order! You must click 'Evoke DREAD' first.");
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
       } else if (sequenceStep === 2) {
-        setWarning("⚠️ Step already completed! Click 'ASSEMBLE DARK' next.");
+        triggerConfrontation("ASSEMBLE DARK", "CLICK 'ASSEMBLE DARK' TO COMPLETE RITUAL");
       }
     } else if (actionKey === "scan") {
       triggerPossess();
       if (sequenceStep === 0) {
-        setWarning("⚠️ Instruction: You must click 'Evoke DREAD' first.");
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
       } else if (sequenceStep === 1) {
-        setWarning("⚠️ Instruction: You must click 'Check Signal' next.");
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' TO PROCEED");
       } else if (sequenceStep === 2) {
-        setWarning("⚠️ Instruction: You must click 'ASSEMBLE DARK' next.");
+        triggerConfrontation("ASSEMBLE DARK", "CLICK 'ASSEMBLE DARK' TO COMPLETE RITUAL");
       }
     } else if (actionKey === "assemble") {
       fullPossession();
@@ -578,19 +618,19 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         setSequenceStep(3);
         setSequenceCompleted(true);
         setIsScrollLocked(false);
-        setWarning(null);
+        setConfrontation(null);
       } else if (sequenceStep === 0) {
-        setWarning("⚠️ Incorrect order! You must click 'Evoke DREAD' first.");
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' FIRST");
       } else if (sequenceStep === 1) {
-        setWarning("⚠️ Incorrect order! You must click 'Check Signal' first.");
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' FIRST");
       }
     }
   };
 
-  const controls: { label: string; icon: typeof Zap; fn: () => void; isTargetStep: boolean }[] = [
-    { label: "Evoke DREAD", icon: Ghost, fn: () => handleAction("evoke"), isTargetStep: isScrollLocked && sequenceStep === 0 },
-    { label: "Check Signal", icon: Zap, fn: () => handleAction("signal"), isTargetStep: isScrollLocked && sequenceStep === 1 },
-    { label: "Scan for any Possesion", icon: Skull, fn: () => handleAction("scan"), isTargetStep: false },
+  const controls: { label: string; icon: typeof Zap; fn: () => void }[] = [
+    { label: "Evoke DREAD", icon: Ghost, fn: () => handleAction("evoke") },
+    { label: "Check Signal", icon: Zap, fn: () => handleAction("signal") },
+    { label: "Scan for any Possesion", icon: Skull, fn: () => handleAction("scan") },
   ];
 
   return (
@@ -772,50 +812,13 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
               </span>
             </div>
 
-            {/* Sequence Status / Instructional Warning Banner */}
-            {isScrollLocked && !sequenceCompleted && (
-              <div
-                className={`mt-3 rounded-[10px] border px-3 py-2 text-center transition-all duration-300 ${
-                  warning
-                    ? "border-[#ff122f] bg-[#ff122f]/20 shadow-[0_0_20px_rgba(255,18,47,0.4)] animate-pulse"
-                    : "border-[#8F1D2C]/40 bg-[#160a0f]/60"
-                }`}
-              >
-                <div className="flex items-center justify-center gap-1.5 font-ibm text-[10px] uppercase tracking-wider text-[#ff334b] font-bold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff122f] animate-ping" />
-                  <span>LOCKED · STEP {sequenceStep + 1} OF 3</span>
-                </div>
-                <p className="mt-1 font-dmsans text-[12px] font-medium text-[#E8DFD4] leading-snug">
-                  {warning ?? (
-                    sequenceStep === 0
-                      ? "Click 'Evoke DREAD' to begin sequence"
-                      : sequenceStep === 1
-                      ? "Click 'Check Signal' next"
-                      : "Click 'ASSEMBLE DARK' to unlock"
-                  )}
-                </p>
-              </div>
-            )}
-
-            {sequenceCompleted && (
-              <div className="mt-3 rounded-[10px] border border-emerald-500/40 bg-emerald-950/20 px-3 py-2 text-center">
-                <span className="font-ibm text-[10px] uppercase tracking-wider text-emerald-400 font-bold">
-                  ✓ SEQUENCE COMPLETED · SCROLL UNLOCKED
-                </span>
-              </div>
-            )}
-
             {/* Action Buttons with equal balanced spacing */}
             <div className="my-auto space-y-3.5 py-4">
-              {controls.map(({ label, icon: I, fn, isTargetStep }) => (
+              {controls.map(({ label, icon: I, fn }) => (
                 <button
                   key={label}
                   onClick={fn}
-                  className={`group flex h-[48px] w-full items-center justify-between rounded-[10px] border px-4 text-left font-dmsans text-[13px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_14px_rgba(181,43,60,0.25)] active:scale-[0.98] ${
-                    isTargetStep
-                      ? "border-[#ff122f] bg-[#ff122f]/15 shadow-[0_0_16px_rgba(255,18,47,0.35)]"
-                      : "border-[#8F1D2C]/25 bg-[#0c0c10]"
-                  }`}
+                  className="group flex h-[48px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-4 text-left font-dmsans text-[13px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_14px_rgba(181,43,60,0.25)] active:scale-[0.98]"
                 >
                   <span className="flex items-center gap-3">
                     <I size={15} className="text-[#B52B3C] transition-transform group-hover:scale-110" />
@@ -831,11 +834,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
               {/* Dominant Call-to-Action: ASSEMBLE DARK */}
               <button
                 onClick={() => handleAction("assemble")}
-                className={`relative mt-2 flex h-[58px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-4 font-dmsans text-[13px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98] ${
-                  isScrollLocked && sequenceStep === 2
-                    ? "border-[#ff122f] shadow-[0_0_35px_rgba(255,18,47,0.75)] animate-pulse"
-                    : "border-[#B52B3C]"
-                }`}
+                className="relative mt-2 flex h-[58px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-4 font-dmsans text-[13px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
               >
                 <Siren size={16} className="rec-dot text-white" />
                 <span>ASSEMBLE DARK</span>
@@ -849,6 +848,44 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         </p>
       </div>
 
+      {/* ── Supernatural Confrontation Takeover (Image 2 style) ── */}
+      <AnimatePresence>
+        {confrontation && (
+          <motion.div
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setConfrontation(null)}
+            className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center p-6 select-none backdrop-blur-md"
+            style={{
+              background:
+                "radial-gradient(circle at center, rgba(143, 29, 44, 0.45) 0%, rgba(6, 4, 8, 0.96) 65%, #020204 100%)",
+            }}
+          >
+            {/* Centerpiece Occult Graphic with Eerie Red Aura */}
+            <div className="relative mb-6 flex items-center justify-center">
+              <div className="absolute -inset-10 rounded-full bg-[#ff122f]/25 blur-3xl animate-pulse" />
+              <img
+                src={confrontation.image}
+                alt=""
+                className="relative max-h-[170px] max-w-[240px] object-contain filter drop-shadow-[0_0_35px_rgba(255,18,47,0.95)] contrast-125"
+              />
+            </div>
+
+            {/* Glowing All-Caps Horror Typography */}
+            <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl uppercase tracking-[0.2em] font-bold text-[#F5EFE6] text-center drop-shadow-[0_0_35px_rgba(255,18,47,0.95)] leading-tight">
+              {confrontation.title}
+            </h2>
+
+            {confrontation.subtitle && (
+              <p className="mt-4 font-mono text-xs sm:text-sm uppercase tracking-[0.25em] text-[#B52B3C] text-center drop-shadow-[0_0_12px_rgba(255,18,47,0.6)] font-semibold">
+                {confrontation.subtitle}
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

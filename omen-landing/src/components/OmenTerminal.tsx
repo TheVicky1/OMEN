@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Skull } from "lucide-react";
 import { SectionHead } from "./Reveal";
 import { playCue } from "../hooks/audio";
 
@@ -19,17 +20,6 @@ const fallback = [
   "I have written that down.",
   "Do not look at the corner of your screen.",
   "You type faster when you are afraid.",
-];
-
-const quickSpontaneous = [
-  "I hear you breathing.",
-  "Do not look away from your screen.",
-  "Look at the doorway behind your chair.",
-  "I was already in your last video call.",
-  "Your camera indicator flickered. Did you see it?",
-  "Why are you hesitating?",
-  "I am already in your audio feed.",
-  "You cannot close this tab fast enough.",
 ];
 
 const quickChips = [
@@ -64,22 +54,9 @@ export function OmenTerminal() {
   const [val, setVal] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const fb = useRef(0);
-  const spontIdx = useRef(0);
 
   // Auto-scroll on new characters or lines
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [lines, shown]);
-
-  // Periodic quick spontaneous horror messages from OMEN only after conversation starts
-  useEffect(() => {
-    if (lines.length === 0 || shown < lines.length) return;
-    const timer = window.setTimeout(() => {
-      const msg = quickSpontaneous[spontIdx.current % quickSpontaneous.length];
-      spontIdx.current++;
-      setLines((l) => [...l.slice(-20), { who: "omen", text: msg }]);
-      playCue("whisper");
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [lines.length, shown]);
 
   const sendMessage = (text: string) => {
     const q = text.trim().slice(0, 120);
@@ -113,7 +90,7 @@ export function OmenTerminal() {
               <div className="flex h-full flex-col justify-start space-y-3">
                 <div className="flex items-center gap-2.5 font-mono text-[13px] text-[#ff334b]">
                   <span className="text-[#8F1D2C] select-none">omen@room_404:~$</span>
-                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ff122f] shadow-[0_0_10px_#ff122f] animate-pulse" />
+                  <Skull size={14} className="inline-block text-[#ff122f] filter drop-shadow-[0_0_8px_#ff122f] animate-pulse" />
                   <span className="text-[#B6AAA3]/50 italic text-xs select-none">Terminal ready · Type a message or click a prompt below…</span>
                 </div>
               </div>
@@ -150,7 +127,7 @@ export function OmenTerminal() {
           <form onSubmit={submit} className="flex items-center gap-2.5 border-t border-[#8F1D2C]/25 px-5 py-3 font-mono text-[14px]">
             <div className="flex items-center gap-1.5 shrink-0 text-[#ff334b]">
               <span>›</span>
-              <span className="inline-block h-2 w-2 rounded-full bg-[#ff122f] shadow-[0_0_8px_#ff122f] animate-pulse" />
+              <Skull size={13} className="inline-block text-[#ff122f] filter drop-shadow-[0_0_6px_#ff122f] animate-pulse" />
             </div>
             <input value={val} onChange={(e) => setVal(e.target.value)} maxLength={120} aria-label="Message to OMEN" placeholder="type something or select a quick prompt above…" className="w-full bg-transparent text-[#F5EFE6] placeholder:text-[#B6AAA3]/35 focus:outline-none" />
           </form>

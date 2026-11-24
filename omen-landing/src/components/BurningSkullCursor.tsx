@@ -134,7 +134,7 @@ export function BurningSkullCursor() {
           ["--lx" as string]: "50vw",
           ["--ly" as string]: "50vh",
           background:
-            "radial-gradient(ellipse 295px 240px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, transparent 40px, rgba(2, 2, 4, 0.06) 65px, rgba(2, 2, 4, 0.17) 115px, rgba(2, 2, 4, 0.35) 175px, rgba(2, 2, 4, 0.58) 235px, rgba(2, 2, 4, 0.82) 290px, rgba(2, 2, 4, 0.82) 100%)",
+            "radial-gradient(ellipse 280px 228px at calc(var(--lx, 50vw) - 10px) calc(var(--ly, 50vh) + 6px), transparent 0px, transparent 38px, rgba(2, 2, 4, 0.06) 62px, rgba(2, 2, 4, 0.17) 109px, rgba(2, 2, 4, 0.35) 166px, rgba(2, 2, 4, 0.58) 223px, rgba(2, 2, 4, 0.82) 275px, rgba(2, 2, 4, 0.82) 100%)",
         }}
       />
 
