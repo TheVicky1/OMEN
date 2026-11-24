@@ -9,7 +9,6 @@ import {
   Mic,
   MonitorUp,
   PhoneOff,
-  RotateCcw,
   Siren,
   Skull,
   Video,
@@ -840,17 +839,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
               >
                 <Siren size={16} className="rec-dot text-white" />
                 <span>ASSEMBLE DARK</span>
-              </button>
-
-              {/* Emergency Recovery Button */}
-              <button
-                type="button"
-                onClick={release}
-                aria-label="Emergency purge and restore simulation"
-                className="mt-2.5 flex h-[40px] w-full items-center justify-center gap-2 rounded-[10px] border border-white/10 bg-white/[0.03] px-3 font-dmsans text-[12px] font-medium text-[#B6AAA3] transition hover:border-[#B52B3C]/50 hover:bg-[#1a0a0f] hover:text-[#E8DFD4] active:scale-[0.98]"
-              >
-                <RotateCcw size={13} />
-                <span>Emergency Purge / Restore</span>
               </button>
             </div>
           </aside>
