@@ -6,7 +6,6 @@ import { Scanner } from "./components/Scanner";
 import { Stages } from "./components/Stages";
 import { OmenTerminal } from "./components/OmenTerminal";
 import { DualReality } from "./components/DualReality";
-import { Encounters } from "./components/Encounters";
 import { Safety } from "./components/Safety";
 import { FAQ } from "./components/FAQ";
 import { FinalCTA, Footer } from "./components/FinalCTA";
@@ -26,7 +25,7 @@ export default function App() {
   const [intro, setIntro] = useState(false);
   const [assembleDark, setAssembleDark] = useState(false);
   const [revealing, setRevealing] = useState(false);
-  const soundBefore = useRef(false);
+  const soundBefore = useRef(true);
   const possessionButton = useRef<HTMLElement | null>(null);
   const finishPossession = (_calm: boolean, sound: boolean) => {
     setIntro(false);
@@ -49,6 +48,7 @@ export default function App() {
   }, [mode]);
   useEffect(() => {
     const cleanup = initGlobalSoundEffects();
+    setAmbience(true);
     return cleanup;
   }, []);
   useEffect(() => {
@@ -90,7 +90,6 @@ export default function App() {
             <Simulator onFullPossession={triggerPossession} />
             <Scanner />
             <Stages />
-            <Encounters />
             <OmenTerminal />
             <DualReality />
             <Safety />

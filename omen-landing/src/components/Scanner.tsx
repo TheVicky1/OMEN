@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Activity, Radio, RotateCcw, ScanLine, ShieldAlert } from "lucide-react";
-import { isAmbienceOn, playCue } from "../hooks/audio";
+import { isAmbienceOn, playSound } from "../hooks/audio";
 import { fx } from "../hooks/fx";
 
 type Phase = "idle" | "initializing" | "scanning" | "anomaly-1" | "anomaly-2" | "final-event" | "complete";
@@ -337,18 +337,21 @@ export function Scanner() {
     setLogs([]);
     setPhase("initializing");
     audio.startAmbience();
-    playCue("static");
+    playSound("iseeyou", 1.0);
+    playSound("sonar", 0.7);
 
     addLog("INITIALIZING PARANORMAL FREQUENCY CALIBRATION...");
 
     timers.current.push(
       window.setTimeout(() => {
+        playSound("charge", 0.85);
         addLog("LOCKING SURVEILLANCE SENSOR AT 28.4 Hz...");
       }, 600)
     );
 
     timers.current.push(
       window.setTimeout(() => {
+        playSound("emf", 0.95);
         addLog("SURVEILLANCE OPTICS CALIBRATED. ANOMALY DETECTED...", true);
       }, 1200)
     );
@@ -357,7 +360,7 @@ export function Scanner() {
     timers.current.push(
       window.setTimeout(() => {
         setPhase("final-event");
-        audio.playCloseWhisper();
+        playSound("iseeyou", 1.0);
         addLog("CRITICAL: BREACH AT LENS PERIMETER.", true, true);
       }, 1700)
     );
@@ -376,6 +379,7 @@ export function Scanner() {
   const resetScan = () => {
     clearTimers();
     audio.stopAmbience();
+    playSound("click", 0.7);
     setPhase("idle");
     setLogs([]);
   };
@@ -495,7 +499,7 @@ export function Scanner() {
                   className="flex w-full items-center justify-center gap-2.5 rounded-full bg-bone px-6 py-3 font-omen text-xs font-bold uppercase tracking-[0.16em] text-void transition hover:bg-white hover:shadow-[0_0_24px_rgba(255,255,255,0.4)] active:scale-95"
                 >
                   <ScanLine size={15} />
-                  <span>Scan for anomalies</span>
+                  <span>Run anomalies scan</span>
                 </button>
               )}
 

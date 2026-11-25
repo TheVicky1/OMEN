@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
 import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
+import { playSound } from "../hooks/audio";
 
 export function FinalCTA() {
   const [email, setEmail] = useState("");
@@ -12,7 +13,13 @@ export function FinalCTA() {
   // Frontend-only for now: no backend is wired, nothing is sent or stored.
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (/^\S+@\S+\.\S+$/.test(email)) setDone(true);
+    if (/^\S+@\S+\.\S+$/.test(email)) {
+      setDone(true);
+      playSound("latch", 0.95);
+      window.setTimeout(() => {
+        playSound("drip", 0.7);
+      }, 650);
+    }
   };
 
   return (

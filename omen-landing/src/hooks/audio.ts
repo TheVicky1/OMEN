@@ -1,56 +1,133 @@
 /**
- * Landing-page ambience and horror stings, fully synthesised with Web Audio
- * (no audio assets). Created lazily after a user gesture. All sound routes
- * through a compressor so peaks stay bounded.
+ * OMEN Landing Page Audio Engine:
+ * - Persistent atmospheric dark background audio loop (omen-website-dark.mp3)
+ * - Intelligent zero-latency ducking: smoothly reduces ambient audio by ~80%
+ *   whenever clicks or horror SFX play, guaranteeing zero clashing and pristine clarity.
+ * - Hardware-style dynamics compressor to prevent clipping and maintain punchy transients.
+ * - Complete sound asset preloading and Web Audio API decoding with HTMLAudioElement fallback pool.
  */
 import { fx } from "./fx";
 
 let ctx: AudioContext | null = null;
+let masterComp: DynamicsCompressorNode | null = null;
+let ambientGain: GainNode | null = null;
 let drone: GainNode | null = null;
 let sfx: GainNode | null = null;
 let uiGain: GainNode | null = null;
+let ambientSource: AudioBufferSourceNode | null = null;
+let ambientAudioEl: HTMLAudioElement | null = null;
 let droneNodes: { stop: () => void } | null = null;
 let hbTimer: number | null = null;
-let enabled = false;
+let unduckTimer: number | null = null;
+let enabled = true; // Ambient soundscape enabled by default!
+
+const NORMAL_AMBIENT_VOL = 0.38;
+const DUCKED_AMBIENT_VOL = 0.07;
 
 export type SoundEffect =
+  | "ambient"
   | "click"
   | "blood"
   | "metal"
   | "glitch"
   | "chair"
   | "surge"
-  | "possession";
+  | "possession"
+  | "sonar"
+  | "charge"
+  | "emf"
+  | "mechanical"
+  | "clock"
+  | "whisper"
+  | "parchment"
+  | "bone"
+  | "latch"
+  | "drip"
+  | "iseeyou"
+  | "glassbreaking"
+  | "horrorimpact"
+  | "echoscream"
+  | "ghostlaugh";
 
-const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
-  click: {
-    primary: "/sounds/mouse-click.wav",
-    fallback: "/sounds/mouse click.mp3",
-  },
-  blood: {
-    primary: "/sounds/blood-splatter.wav",
-    fallback: "/sounds/blood splater.mp3",
-  },
-  metal: {
-    primary: "/sounds/metal-clink.wav",
-    fallback: "/sounds/metal clink.mp3",
-  },
-  glitch: {
-    primary: "/sounds/glitch-hover.wav",
-    fallback: "/sounds/Gltiching video title hover.mp3",
-  },
-  chair: {
-    primary: "/sounds/arjun-chair.wav",
-    fallback: "/sounds/arjun rocking chair.mp3",
-  },
-  surge: {
-    primary: "/sounds/voltage-surge.wav",
-    fallback: "/sounds/high voltage surge.mp3",
-  },
-  possession: {
-    primary: "/sounds/full-possession.wav",
-    fallback: "/sounds/full possession.mp3",
-  },
+const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback?: string }> = {
+  ambient: { primary: "/sounds/omen-website-dark.mp3" },
+  click: { primary: "/sounds/mouse-click.wav" },
+  blood: { primary: "/sounds/blood-splatter.wav" },
+  metal: { primary: "/sounds/metal-clink.wav" },
+  glitch: { primary: "/sounds/glitch-hover.wav" },
+  chair: { primary: "/sounds/arjun-chair.wav" },
+  surge: { primary: "/sounds/voltage-surge.wav" },
+  possession: { primary: "/sounds/full-possession.wav" },
+  sonar: { primary: "/sounds/sonar-ping.mp3" },
+  charge: { primary: "/sounds/high-pitch-charge.mp3" },
+  emf: { primary: "/sounds/emf-anomaly-spike.mp3" },
+  mechanical: { primary: "/sounds/mechanical.mp3" },
+  clock: { primary: "/sounds/clock-ticking.mp3" },
+  whisper: { primary: "/sounds/demonic-whisper.mp3" },
+  parchment: { primary: "/sounds/crisp-parchment-slide.mp3" },
+  bone: { primary: "/sounds/soft-bone-tap.mp3" },
+  latch: { primary: "/sounds/casket-latch.mp3" },
+  drip: { primary: "/sounds/pipe-drip.mp3" },
+  iseeyou: { primary: "/sounds/i-see-you.mp3" },
+  glassbreaking: { primary: "/sounds/glass-breaking.mp3" },
+  horrorimpact: { primary: "/sounds/horror-impact.mp3" },
+  echoscream: { primary: "/sounds/echo-scream.mp3" },
+  ghostlaugh: { primary: "/sounds/ghost-laugh.mp3" },
+};
+
+export const SFX_DURATIONS: Record<SoundEffect, number> = {
+  ambient: 36600,
+  click: 220,
+  bone: 350,
+  parchment: 650,
+  metal: 500,
+  latch: 850,
+  mechanical: 450,
+  chair: 1200,
+  blood: 850,
+  glitch: 900,
+  charge: 1800,
+  sonar: 2200,
+  emf: 2400,
+  whisper: 2400,
+  clock: 2500,
+  surge: 2500,
+  possession: 3500,
+  drip: 2800,
+  iseeyou: 2900,
+  glassbreaking: 1600,
+  horrorimpact: 4100,
+  echoscream: 4500,
+  ghostlaugh: 4600,
+};
+
+export type Cue =
+  | "static"
+  | "whisper"
+  | "breath"
+  | "sting"
+  | "release"
+  | "screech"
+  | "steps"
+  | "knock"
+  | "glass"
+  | "thunder"
+  | "skull_smash"
+  | "blood_splat";
+
+export const CUE_DURATIONS: Record<Cue, number> = {
+  static: 600,
+  whisper: 2800,
+  breath: 2400,
+  sting: 1200,
+  release: 400,
+  screech: 1600,
+  steps: 2500,
+  knock: 1200,
+  glass: 1200,
+  thunder: 3000,
+  skull_smash: 1200,
+  blood_splat: 400,
 };
 
 const rawArrayBuffers = new Map<SoundEffect, ArrayBuffer>();
@@ -65,19 +142,27 @@ export function preloadSoundAssets() {
   (Object.keys(SOUND_ASSETS) as SoundEffect[]).forEach((key) => {
     const asset = SOUND_ASSETS[key];
 
-    // Pre-create HTMLAudioElement fallback pool
-    const pool: HTMLAudioElement[] = [];
-    for (let i = 0; i < 3; i++) {
+    // Pre-create HTMLAudioElement fallback pool (for ambient: single looping element)
+    if (key === "ambient") {
       const audio = new Audio(asset.primary);
       audio.preload = "auto";
-      pool.push(audio);
+      audio.loop = true;
+      audio.volume = NORMAL_AMBIENT_VOL;
+      ambientAudioEl = audio;
+    } else {
+      const pool: HTMLAudioElement[] = [];
+      for (let i = 0; i < 3; i++) {
+        const audio = new Audio(asset.primary);
+        audio.preload = "auto";
+        pool.push(audio);
+      }
+      audioElementsPool.set(key, pool);
     }
-    audioElementsPool.set(key, pool);
 
     // Fetch array buffer for Web Audio decoding
     fetch(asset.primary)
       .then((res) => {
-        if (!res.ok) return fetch(asset.fallback).then((r) => r.arrayBuffer());
+        if (!res.ok && asset.fallback) return fetch(asset.fallback).then((r) => r.arrayBuffer());
         return res.arrayBuffer();
       })
       .then((buf) => {
@@ -94,7 +179,13 @@ function decodeAsset(key: SoundEffect, buf: ArrayBuffer, c: AudioContext) {
   try {
     c.decodeAudioData(
       buf.slice(0),
-      (decoded) => decodedBuffers.set(key, decoded),
+      (decoded) => {
+        decodedBuffers.set(key, decoded);
+        // If ambient buffer just finished decoding and ambient is enabled, start Web Audio ambient loop
+        if (key === "ambient" && enabled) {
+          startAmbientLoop(c);
+        }
+      },
       () => {}
     );
   } catch {}
@@ -112,38 +203,169 @@ if (typeof window !== "undefined") {
   preloadSoundAssets();
 }
 
+function startAmbientLoop(c: AudioContext) {
+  if (!enabled || !ambientGain) return;
+  const buf = decodedBuffers.get("ambient");
+  if (!buf) {
+    // If not decoded yet or context not ready, use HTMLAudioElement fallback
+    if (!ambientAudioEl && typeof Audio !== "undefined") {
+      ambientAudioEl = new Audio(SOUND_ASSETS.ambient.primary);
+      ambientAudioEl.loop = true;
+      ambientAudioEl.volume = NORMAL_AMBIENT_VOL;
+    }
+    if (ambientAudioEl && ambientAudioEl.paused && enabled) {
+      ambientAudioEl.play().catch(() => {});
+    }
+    return;
+  }
+
+  // If HTMLAudioElement fallback was playing, pause it now that Web Audio buffer is ready
+  if (ambientAudioEl && !ambientAudioEl.paused) {
+    ambientAudioEl.pause();
+  }
+
+  // If already playing buffer source, do not duplicate
+  if (ambientSource) {
+    return;
+  }
+
+  try {
+    ambientSource = c.createBufferSource();
+    ambientSource.buffer = buf;
+    ambientSource.loop = true;
+    ambientSource.connect(ambientGain);
+    ambientSource.start(0);
+  } catch {}
+}
+
+function stopAmbientLoop() {
+  if (ambientSource) {
+    try {
+      ambientSource.stop();
+      ambientSource.disconnect();
+    } catch {}
+    ambientSource = null;
+  }
+  if (ambientAudioEl && !ambientAudioEl.paused) {
+    ambientAudioEl.pause();
+  }
+}
+
 function ensure(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
-    try { ctx = new Ctor(); } catch { return null; }
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18;
-    comp.ratio.value = 8;
-    comp.connect(ctx.destination);
+    try {
+      ctx = new Ctor();
+    } catch {
+      return null;
+    }
+
+    // Hardware-style master compressor: stops harsh clipping, evens out dynamics, keeps transients punchy
+    masterComp = ctx.createDynamicsCompressor();
+    masterComp.threshold.value = -18;
+    masterComp.knee.value = 12;
+    masterComp.ratio.value = 8;
+    masterComp.attack.value = 0.003;
+    masterComp.release.value = 0.15;
+    masterComp.connect(ctx.destination);
+
+    // Dedicated Persistent Ambient Gain Node
+    ambientGain = ctx.createGain();
+    ambientGain.gain.value = enabled ? NORMAL_AMBIENT_VOL : 0;
+    ambientGain.connect(masterComp);
+
+    // Drone Gain Node (Subtle synth sub-bass underpinning)
     drone = ctx.createGain();
     drone.gain.value = 0;
-    drone.connect(comp);
+    drone.connect(masterComp);
+
+    // SFX Gain Node (Procedural horror cues)
     sfx = ctx.createGain();
     sfx.gain.value = 0.85;
-    sfx.connect(comp);
+    sfx.connect(masterComp);
+
+    // UI SFX Gain Node (Zero-latency preloaded audio assets)
     uiGain = ctx.createGain();
     uiGain.gain.value = 0.95;
-    uiGain.connect(comp);
+    uiGain.connect(masterComp);
 
     decodeAllPendingAssets(ctx);
+
+    if (enabled) {
+      startAmbientLoop(ctx);
+      startDrone(ctx);
+    }
   }
   return ctx;
 }
 
 /**
+ * Intelligent Auto-Ducking:
+ * Instantly lowers the persistent background audio by ~80% whenever a click or SFX plays,
+ * completely preventing audio clashing and keeping clicks and stingers crisp, punchy, and clear.
+ * Once foreground audio completes, ambient smoothly ramps back to full presence.
+ */
+export function duckAmbient(durationMs = 300): void {
+  if (!enabled) return;
+
+  const targetVol = DUCKED_AMBIENT_VOL;
+
+  // Web Audio Ducking: 35ms linear ramp down to prevent pops/clicks
+  if (ctx && ambientGain) {
+    const t = ctx.currentTime;
+    ambientGain.gain.cancelScheduledValues(t);
+    ambientGain.gain.setValueAtTime(ambientGain.gain.value, t);
+    ambientGain.gain.linearRampToValueAtTime(targetVol, t + 0.035);
+  }
+
+  // Fallback HTMLAudioElement Ducking
+  if (ambientAudioEl && !ambientAudioEl.paused) {
+    ambientAudioEl.volume = targetVol;
+  }
+
+  // Clear existing unduck timer so rapid sequential sounds maintain ducking
+  if (unduckTimer !== null) {
+    window.clearTimeout(unduckTimer);
+    unduckTimer = null;
+  }
+
+  // Schedule smooth musical ramp back to normal volume
+  unduckTimer = window.setTimeout(() => {
+    unduckTimer = null;
+    if (!enabled) return;
+
+    if (ctx && ambientGain) {
+      const rt = ctx.currentTime;
+      ambientGain.gain.cancelScheduledValues(rt);
+      ambientGain.gain.setValueAtTime(ambientGain.gain.value, rt);
+      // Gentle 400ms linear ramp back to normal ambient presence
+      ambientGain.gain.linearRampToValueAtTime(NORMAL_AMBIENT_VOL, rt + 0.4);
+    }
+
+    if (ambientAudioEl && !ambientAudioEl.paused) {
+      ambientAudioEl.volume = NORMAL_AMBIENT_VOL;
+    }
+  }, durationMs);
+}
+
+/**
  * Plays a discrete zero-latency UI sound effect (Web Audio API buffer-backed).
+ * Automatically ducks background ambience to ensure maximum clarity and punch.
  */
 export function playSound(sound: SoundEffect, volume = 0.85): void {
   const c = ensure();
   if (c && c.state === "suspended") {
     void c.resume();
+  }
+
+  // Auto-duck persistent background music so foreground sounds cut through cleanly
+  if (sound !== "ambient") {
+    const duration = SFX_DURATIONS[sound] ?? 350;
+    duckAmbient(duration);
   }
 
   const buf = decodedBuffers.get(sound);
@@ -169,10 +391,69 @@ export function playSound(sound: SoundEffect, volume = 0.85): void {
   }
 }
 
+let lastHoverTime = 0;
+let activeHoverSource: AudioBufferSourceNode | null = null;
+
+/**
+ * Plays a throttled hover sound effect with automatic cooldown and single-instance replacement.
+ * Prevents audio stacking and cacophony when rapidly moving the cursor across interactive cards.
+ */
+export function playHoverSound(sound: SoundEffect, volume = 0.55, cooldownMs = 320): void {
+  const now = performance.now();
+  if (now - lastHoverTime < cooldownMs) return;
+  lastHoverTime = now;
+
+  // Stop previous hover sound if still playing to prevent overlapping stack
+  if (activeHoverSource) {
+    try {
+      activeHoverSource.stop();
+      activeHoverSource.disconnect();
+    } catch {}
+    activeHoverSource = null;
+  }
+
+  const c = ensure();
+  if (c && c.state === "suspended") {
+    void c.resume();
+  }
+
+  // Auto-duck persistent background music
+  const duration = SFX_DURATIONS[sound] ?? 350;
+  duckAmbient(duration);
+
+  const buf = decodedBuffers.get(sound);
+  if (c && buf && uiGain) {
+    const source = c.createBufferSource();
+    source.buffer = buf;
+    const gain = c.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(uiGain);
+    source.start(0);
+    activeHoverSource = source;
+    source.onended = () => {
+      if (activeHoverSource === source) {
+        activeHoverSource = null;
+      }
+    };
+    return;
+  }
+
+  // Fallback to preloaded HTMLAudioElement pool
+  const pool = audioElementsPool.get(sound);
+  if (pool && pool.length > 0) {
+    const el = pool.find((a) => a.paused || a.ended) || pool[0];
+    try {
+      el.volume = Math.min(1, Math.max(0, volume));
+      el.currentTime = 0;
+      void el.play().catch(() => {});
+    } catch {}
+  }
+}
+
 let globalSoundsInitialized = false;
 
 /**
- * Initializes global click sounds across all interactive elements on the website.
+ * Initializes global click sounds and ambient audio unlock across all interactive elements.
  * Captures pointerdown for instant zero-latency feedback without waiting for mouseup/click.
  */
 export function initGlobalSoundEffects(): () => void {
@@ -181,9 +462,25 @@ export function initGlobalSoundEffects(): () => void {
 
   preloadSoundAssets();
 
+  // Try immediate unlock / start if browser permits
+  const initialCtx = ensure();
+  if (initialCtx && initialCtx.state === "running" && enabled) {
+    startAmbientLoop(initialCtx);
+  }
+
   let lastClickTime = 0;
 
   const triggerSound = (target: HTMLElement | null) => {
+    // Wake Web Audio context and ensure persistent ambient is running on first user gesture
+    const c = ensure();
+    if (c && c.state === "suspended") {
+      void c.resume().then(() => {
+        if (enabled) startAmbientLoop(c);
+      });
+    } else if (c && enabled && !ambientSource) {
+      startAmbientLoop(c);
+    }
+
     if (!target) return;
     const interactive = target.closest<HTMLElement>(
       'button, a, [role="button"], input[type="submit"], input[type="button"], summary, [data-sound], [data-interactive]'
@@ -193,12 +490,6 @@ export function initGlobalSoundEffects(): () => void {
     const now = performance.now();
     if (now - lastClickTime < 35) return;
     lastClickTime = now;
-
-    // Wake Web Audio context
-    const c = ensure();
-    if (c && c.state === "suspended") {
-      void c.resume();
-    }
 
     const soundType = interactive.getAttribute("data-sound");
     if (soundType === "none") return;
@@ -215,6 +506,18 @@ export function initGlobalSoundEffects(): () => void {
       playSound("chair", 0.75);
     } else if (soundType === "possession") {
       playSound("possession", 1.0);
+    } else if (soundType === "whisper") {
+      playSound("whisper", 0.8);
+    } else if (soundType === "bone") {
+      playSound("bone", 0.75);
+    } else if (soundType === "parchment") {
+      playSound("parchment", 0.85);
+    } else if (soundType === "clock") {
+      playSound("clock", 0.8);
+    } else if (soundType === "latch") {
+      playSound("latch", 0.95);
+    } else if (soundType === "mechanical") {
+      playSound("mechanical", 0.85);
     } else {
       playSound("click", 0.8);
     }
@@ -230,13 +533,31 @@ export function initGlobalSoundEffects(): () => void {
     triggerSound(e.target as HTMLElement | null);
   };
 
+  // One-time gesture listener for scroll or touch to start ambient immediately
+  const handleAnyGesture = () => {
+    const c = ensure();
+    if (c && c.state === "suspended") {
+      void c.resume().then(() => {
+        if (enabled) startAmbientLoop(c);
+      });
+    } else if (c && enabled && !ambientSource) {
+      startAmbientLoop(c);
+    }
+    window.removeEventListener("scroll", handleAnyGesture);
+    window.removeEventListener("touchstart", handleAnyGesture);
+  };
+
   window.addEventListener("pointerdown", handlePointerDown, { capture: true, passive: true });
   window.addEventListener("keydown", handleKeyDown, { capture: true, passive: true });
+  window.addEventListener("scroll", handleAnyGesture, { passive: true });
+  window.addEventListener("touchstart", handleAnyGesture, { passive: true });
 
   return () => {
     globalSoundsInitialized = false;
     window.removeEventListener("pointerdown", handlePointerDown, { capture: true });
     window.removeEventListener("keydown", handleKeyDown, { capture: true });
+    window.removeEventListener("scroll", handleAnyGesture);
+    window.removeEventListener("touchstart", handleAnyGesture);
   };
 }
 
@@ -250,17 +571,17 @@ function noiseBuffer(c: AudioContext, seconds = 2): AudioBuffer {
 function startDrone(c: AudioContext) {
   if (droneNodes || !drone) return;
   const out = c.createGain();
-  out.gain.value = 0.6;
+  out.gain.value = 0.25;
   out.connect(drone);
   const oscs = [41.2, 41.6, 61.7, 98.4].map((f, i) => {
     const o = c.createOscillator();
     o.type = i < 2 ? "sawtooth" : "sine";
     o.frequency.value = f;
     const g = c.createGain();
-    g.gain.value = i < 2 ? 0.05 : 0.035;
+    g.gain.value = i < 2 ? 0.03 : 0.02;
     const lp = c.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 180;
+    lp.frequency.value = 160;
     o.connect(lp).connect(g).connect(out);
     o.start();
     return o;
@@ -274,7 +595,11 @@ function startDrone(c: AudioContext) {
   droneNodes = {
     stop: () => {
       [...oscs, lfo].forEach((o) => {
-        try { o.stop(); } catch { /* already stopped */ }
+        try {
+          o.stop();
+        } catch {
+          /* already stopped */
+        }
       });
       out.disconnect();
     },
@@ -315,36 +640,76 @@ function stopHeartbeat() {
   }
 }
 
+/**
+ * Toggles or sets persistent ambient soundscape state.
+ */
 export function setAmbience(on: boolean): boolean {
-  if (!on && !ctx) return true;
-  const c = ensure();
-  if (!c || !drone) return false;
   enabled = on;
-  if (sfx) sfx.gain.setValueAtTime(on ? 0.85 : 0, c.currentTime);
   window.dispatchEvent(new Event("omen-sound-change"));
+
+  const c = ensure();
+  if (!c) {
+    if (ambientAudioEl) {
+      if (on) {
+        ambientAudioEl.volume = NORMAL_AMBIENT_VOL;
+        ambientAudioEl.play().catch(() => {});
+      } else {
+        ambientAudioEl.pause();
+      }
+    }
+    return true;
+  }
+
   void c.resume().catch(() => {});
   const t = c.currentTime;
-  drone.gain.cancelScheduledValues(t);
-  drone.gain.setTargetAtTime(on ? 0.3 : 0, t, on ? 1.4 : 0.3);
+
+  if (ambientGain) {
+    ambientGain.gain.cancelScheduledValues(t);
+    ambientGain.gain.setValueAtTime(ambientGain.gain.value, t);
+    ambientGain.gain.linearRampToValueAtTime(on ? NORMAL_AMBIENT_VOL : 0, t + (on ? 0.8 : 0.3));
+  }
+
+  if (sfx) {
+    sfx.gain.setValueAtTime(on ? 0.85 : 0, t);
+  }
+
+  if (drone) {
+    drone.gain.cancelScheduledValues(t);
+    drone.gain.setTargetAtTime(on ? 0.2 : 0, t, on ? 1.4 : 0.3);
+  }
+
   if (on) {
+    startAmbientLoop(c);
     startDrone(c);
     if (!fx.calm) startHeartbeat();
   } else {
     stopHeartbeat();
+    stopAmbientLoop();
     const d = droneNodes;
     droneNodes = null;
     window.setTimeout(() => d?.stop(), 1500);
   }
+
   return true;
 }
 
-export function isAmbienceOn() {
+export function isAmbienceOn(): boolean {
   return enabled;
 }
 
-export type Cue = "static" | "whisper" | "breath" | "sting" | "release" | "screech" | "steps" | "knock" | "glass" | "thunder" | "skull_smash" | "blood_splat";
-
-function burst(c: AudioContext, t: number, opts: { type: BiquadFilterType; freq: number; q?: number; peak: number; attack: number; dur: number; pan?: number }) {
+function burst(
+  c: AudioContext,
+  t: number,
+  opts: {
+    type: BiquadFilterType;
+    freq: number;
+    q?: number;
+    peak: number;
+    attack: number;
+    dur: number;
+    pan?: number;
+  }
+) {
   if (!sfx) return;
   const src = c.createBufferSource();
   src.buffer = noiseBuffer(c, Math.max(0.5, opts.dur + 0.1));
@@ -363,22 +728,41 @@ function burst(c: AudioContext, t: number, opts: { type: BiquadFilterType; freq:
   src.stop(t + opts.dur + 0.05);
 }
 
-/** One-shot cues. Only play if the visitor enabled sound. */
+/** One-shot procedural cues. Automatically ducks ambient audio for maximum impact. */
 export function playCue(cue: Cue) {
   if (!enabled) return;
   const c = ensure();
   if (!c || !sfx) return;
+
+  // Duck ambient background sound during procedural horror cues
+  const duration = CUE_DURATIONS[cue] ?? 500;
+  duckAmbient(duration);
+
   const t = c.currentTime;
   switch (cue) {
     case "static":
-      burst(c, t, { type: "bandpass", freq: 3200, q: 0.5, peak: 0.28, attack: 0.04, dur: 0.6, pan: Math.random() - 0.5 });
+      burst(c, t, {
+        type: "bandpass",
+        freq: 3200,
+        q: 0.5,
+        peak: 0.28,
+        attack: 0.04,
+        dur: 0.6,
+        pan: Math.random() - 0.5,
+      });
       break;
     case "whisper": {
       // formant-filtered noise chopped into pseudo-syllables, drifting across the stereo field
       const src = c.createBufferSource();
       src.buffer = noiseBuffer(c, 3);
-      const f1 = c.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = 1700; f1.Q.value = 5;
-      const f2 = c.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = 3300; f2.Q.value = 6;
+      const f1 = c.createBiquadFilter();
+      f1.type = "bandpass";
+      f1.frequency.value = 1700;
+      f1.Q.value = 5;
+      const f2 = c.createBiquadFilter();
+      f2.type = "bandpass";
+      f2.frequency.value = 3300;
+      f2.Q.value = 6;
       const g = c.createGain();
       g.gain.setValueAtTime(0.0001, t);
       for (let i = 0; i < 9; i++) {
@@ -391,10 +775,13 @@ export function playCue(cue: Cue) {
       const startPan = Math.random() > 0.5 ? -0.95 : 0.95;
       p.pan.setValueAtTime(startPan, t);
       p.pan.linearRampToValueAtTime(-startPan, t + 2.8);
-      const mix = c.createGain(); mix.gain.value = 0.7;
-      src.connect(f1).connect(g); src.connect(f2).connect(g);
+      const mix = c.createGain();
+      mix.gain.value = 0.7;
+      src.connect(f1).connect(g);
+      src.connect(f2).connect(g);
       g.connect(p).connect(mix).connect(sfx);
-      src.start(t); src.stop(t + 3);
+      src.start(t);
+      src.stop(t + 3);
       break;
     }
     case "breath":
@@ -410,7 +797,14 @@ export function playCue(cue: Cue) {
       break;
     case "steps":
       for (let i = 0; i < 5; i++) {
-        burst(c, t + i * 0.62, { type: "lowpass", freq: 240, peak: 0.7, attack: 0.012, dur: 0.18, pan: -0.85 + i * 0.12 });
+        burst(c, t + i * 0.62, {
+          type: "lowpass",
+          freq: 240,
+          peak: 0.7,
+          attack: 0.012,
+          dur: 0.18,
+          pan: -0.85 + i * 0.12,
+        });
       }
       break;
     case "knock":
@@ -471,13 +865,24 @@ export function playCue(cue: Cue) {
       g.gain.setValueAtTime(0.32, t + 0.7);
       g.gain.exponentialRampToValueAtTime(0.0005, t + 1.5);
       g.connect(sfx);
-      const o1 = c.createOscillator(); o1.type = "sawtooth";
-      o1.frequency.setValueAtTime(1300, t); o1.frequency.exponentialRampToValueAtTime(3300, t + 1.1);
-      const o2 = c.createOscillator(); o2.type = "square";
-      o2.frequency.setValueAtTime(1900, t); o2.frequency.exponentialRampToValueAtTime(950, t + 1.1);
-      const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
-      o1.connect(hp); o2.connect(hp); hp.connect(g);
-      o1.start(t); o2.start(t); o1.stop(t + 1.6); o2.stop(t + 1.6);
+      const o1 = c.createOscillator();
+      o1.type = "sawtooth";
+      o1.frequency.setValueAtTime(1300, t);
+      o1.frequency.exponentialRampToValueAtTime(3300, t + 1.1);
+      const o2 = c.createOscillator();
+      o2.type = "square";
+      o2.frequency.setValueAtTime(1900, t);
+      o2.frequency.exponentialRampToValueAtTime(950, t + 1.1);
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 900;
+      o1.connect(hp);
+      o2.connect(hp);
+      hp.connect(g);
+      o1.start(t);
+      o2.start(t);
+      o1.stop(t + 1.6);
+      o2.stop(t + 1.6);
       thump(c, t, 90, 0.9);
       burst(c, t, { type: "bandpass", freq: 4200, q: 0.8, peak: 0.35, attack: 0.02, dur: 1.2 });
       break;

@@ -7,7 +7,6 @@ import { isAmbienceOn, setAmbience } from "../hooks/audio";
 const navLinks = [
   { href: "#experience", label: "Experience" },
   { href: "#stages", label: "Stages" },
-  { href: "#encounters", label: "Encounters" },
   { href: "#safety", label: "Safety" },
   { href: "#faq", label: "FAQ" },
 ];
@@ -68,6 +67,7 @@ export function Navbar() {
               <li key={link.href}>
                 <a
                   href={link.href}
+                  data-sound="metal"
                   className="group relative py-1 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-bone-dim transition-colors duration-200 hover:text-bone"
                 >
                   <span>{link.label}</span>
@@ -84,6 +84,7 @@ export function Navbar() {
           {/* Sound Toggle */}
           <button
             onClick={toggleSound}
+            data-sound="metal"
             aria-pressed={sound}
             aria-label={sound ? "Mute ambient audio" : "Enable ambient audio"}
             title={sound ? "Ambient Audio: Active" : "Ambient Audio: Muted"}
@@ -102,6 +103,7 @@ export function Navbar() {
           {/* Primary CTA (Visible on tablet/desktop, available in drawer on mobile) */}
           <a
             href="#join"
+            data-sound="blood"
             className="hidden sm:inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-bone px-4 sm:px-5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-void transition-all duration-300 hover:bg-white hover:shadow-[0_0_24px_rgba(255,48,80,0.45)]"
           >
             Get early access
@@ -110,6 +112,7 @@ export function Navbar() {
           {/* Mobile Hamburger Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            data-sound="metal"
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
             className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-bone-dim transition hover:text-bone lg:hidden"

@@ -28,11 +28,6 @@ const STORY_SCENES: StoryScene[] = [
     alt: "Dark apartment hallway with clawed hands on an ajar door",
   },
   {
-    id: "encounters",
-    src: "/backgrounds/omen-bg-encounters.jpg",
-    alt: "Abandoned dark room with cold shadows and presence",
-  },
-  {
     id: "terminal",
     src: "/backgrounds/omen-bg-5-terminal.jpg",
     alt: "Corrupted CCTV surveillance chamber with demonic presence",
@@ -54,12 +49,11 @@ const SECTION_TO_SCENE: { sectionId: string; sceneIndex: number }[] = [
   { sectionId: "experience", sceneIndex: 1 },  // Simulator ("Be the director")
   { sectionId: "scanner", sceneIndex: 2 },     // Scanner
   { sectionId: "stages", sceneIndex: 3 },      // Stages
-  { sectionId: "encounters", sceneIndex: 4 },  // Encounters
-  { sectionId: "terminal", sceneIndex: 5 },    // Terminal
-  { sectionId: "realities", sceneIndex: 6 },   // Dual Reality
-  { sectionId: "safety", sceneIndex: 7 },      // Safety
-  { sectionId: "faq", sceneIndex: 7 },         // FAQ
-  { sectionId: "join", sceneIndex: 7 },        // Final CTA
+  { sectionId: "terminal", sceneIndex: 4 },    // Terminal
+  { sectionId: "realities", sceneIndex: 5 },   // Dual Reality
+  { sectionId: "safety", sceneIndex: 6 },      // Safety
+  { sectionId: "faq", sceneIndex: 6 },         // FAQ
+  { sectionId: "join", sceneIndex: 6 },        // Final CTA
 ];
 
 /**

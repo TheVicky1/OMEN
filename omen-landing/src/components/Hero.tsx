@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
 import { Logo } from "./Logo";
-import { playSound } from "../hooks/audio";
+import { playHoverSound } from "../hooks/audio";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -18,7 +18,7 @@ export function Hero({ active: _active = true }: { active?: boolean }) {
         <a
           href="#top"
           data-sound="metal"
-          onMouseEnter={() => playSound("metal", 0.45)}
+          onMouseEnter={() => playHoverSound("metal", 0.45, 300)}
           aria-label="OMEN Home"
           className="transition-transform duration-200 hover:scale-105 active:scale-95"
         >

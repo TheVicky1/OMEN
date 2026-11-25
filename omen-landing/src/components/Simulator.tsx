@@ -14,7 +14,7 @@ import {
   Video,
   Zap,
 } from "lucide-react";
-import { playCue, playSound } from "../hooks/audio";
+import { playCue, playSound, playHoverSound } from "../hooks/audio";
 import { SectionHead } from "./Reveal";
 
 type Msg = { id: number; from: string; text: string; omen?: boolean };
@@ -94,7 +94,7 @@ function Tile({
 
   return (
     <div
-      onMouseEnter={() => playSound("glitch", 0.45)}
+      onMouseEnter={() => playHoverSound("glitch", 0.45, 300)}
       className={`relative aspect-video overflow-hidden rounded-[13px] border bg-[#0c0a0f] transition-[border-color,box-shadow] duration-500 ${
         kind === "target"
           ? "border-[#B52B3C]/60 shadow-[inset_0_0_20px_rgba(181,43,60,0.3),0_0_15px_rgba(181,43,60,0.35)]"
