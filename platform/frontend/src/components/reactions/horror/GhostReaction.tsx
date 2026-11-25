@@ -25,13 +25,13 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const TOTAL_DURATION_MS = 1350;
+const TOTAL_DURATION_MS = 900;
 
 /**
- * 👻 GHOST — "The Phantom Crossing" (1,350 ms)
- * - Plays 👻-horror-animation smoothly across 1,350ms with 60fps cross-blended frames
+ * 👻 GHOST — "The Phantom Crossing" (900 ms)
+ * - Plays 👻-horror-animation smoothly across 900ms with 60fps cross-blended frames
  *   and continuous forward lunge scaling.
- * - Plays 👻-sound-horror.mp3 synchronized with the animation.
+ * - Plays 👻-sound-horror.mp3 at 2.5x speed synchronized with the animation.
  */
 export const GhostReaction: React.FC<HorrorAnimationProps> = ({
   intensity,
@@ -40,10 +40,11 @@ export const GhostReaction: React.FC<HorrorAnimationProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // 1. Play 👻-sound-horror.mp3 immediately and stop cleanly at 3,500 ms
+  // 1. Play 👻-sound-horror.mp3 at 2.5x speed and stop cleanly at 900 ms
   useEffect(() => {
     try {
       const audio = new Audio(ghostAudioUrl);
+      audio.playbackRate = 2.5;
       audio.volume = 0.9;
       audioRef.current = audio;
       audio.play().catch(() => {});
@@ -108,12 +109,12 @@ export const GhostReaction: React.FC<HorrorAnimationProps> = ({
       const idxB = Math.min(idxA + 1, totalFrames - 1);
       const blend = exactFrame - idxA;
 
-      // Smooth fade-in (first 80ms) & fade-out (last 150ms)
+      // Smooth fade-in (first 60ms) & fade-out (last 110ms)
       let masterAlpha = isReduced ? 0.65 : 1;
-      if (elapsed < 80) {
-        masterAlpha *= elapsed / 80;
-      } else if (elapsed > TOTAL_DURATION_MS - 150) {
-        masterAlpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 150);
+      if (elapsed < 60) {
+        masterAlpha *= elapsed / 60;
+      } else if (elapsed > TOTAL_DURATION_MS - 110) {
+        masterAlpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 110);
       }
 
       // Subtle continuous forward lunge zoom
