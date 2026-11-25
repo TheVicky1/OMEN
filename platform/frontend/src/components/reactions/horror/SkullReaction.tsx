@@ -2,11 +2,12 @@ import React, { useEffect, useRef } from 'react';
 import type { HorrorAnimationProps } from './types';
 import hangingSkeletonImg from './hanging-skeleton.png';
 import skullAudioUrl from '../sound/💀-sound-horror.mp3';
+import skullAudioExtraUrl from '../sound/💀-sound-extra.mp3';
 
 /**
  * 💀 SKULL — "The Suspended Skeleton" (4,500 ms)
  * Drops from top-left suspended by rope, swinging with realistic
- * decaying pendulum physics via requestAnimationFrame, synchronized with eerie horror audio.
+ * decaying pendulum physics via requestAnimationFrame, synchronized with layered eerie horror audio tracks.
  */
 export const SkullReaction: React.FC<HorrorAnimationProps> = ({
   reaction,
@@ -15,14 +16,24 @@ export const SkullReaction: React.FC<HorrorAnimationProps> = ({
   const isReduced = intensity === 'reduced';
   const skeletonRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioExtraRef = useRef<HTMLAudioElement | null>(null);
 
-  // Play synchronized horror voice/sound on reaction trigger
+  // Play synchronized horror audio tracks simultaneously on reaction trigger
   useEffect(() => {
     try {
       const audio = new Audio(skullAudioUrl);
+      const audioExtra = new Audio(skullAudioExtraUrl);
+
       audioRef.current = audio;
+      audioExtraRef.current = audioExtra;
+
       audio.volume = 0.85;
+      audioExtra.volume = 0.85;
+
       audio.play().catch(() => {
+        // Safe fallback for autoplay policies in automated test runners
+      });
+      audioExtra.play().catch(() => {
         // Safe fallback for autoplay policies in automated test runners
       });
     } catch {
@@ -34,6 +45,11 @@ export const SkullReaction: React.FC<HorrorAnimationProps> = ({
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
         audioRef.current = null;
+      }
+      if (audioExtraRef.current) {
+        audioExtraRef.current.pause();
+        audioExtraRef.current.currentTime = 0;
+        audioExtraRef.current = null;
       }
     };
   }, []);
