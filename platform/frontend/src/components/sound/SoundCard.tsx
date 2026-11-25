@@ -56,7 +56,7 @@ export const SoundCard: React.FC<SoundCardProps> = ({
 
         {/* Sound Name (Discord typography) */}
         <span className="text-xs sm:text-[13px] font-medium text-[#dbdee1] group-hover:text-white truncate">
-          {sound.name.toLowerCase()}
+          {sound.name}
         </span>
       </button>
 

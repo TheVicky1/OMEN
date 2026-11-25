@@ -28,10 +28,10 @@ describe('SoundBarPanel', () => {
 
     expect(screen.getByRole('dialog')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Preview Ghost Scream privately' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preview Scream privately' }));
     expect(defaultProps.onPreviewSound).toHaveBeenCalledWith('ghost-scream');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Play Ghost Scream for everyone' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Scream for everyone' }));
     expect(defaultProps.onBroadcastSound).toHaveBeenCalledWith('ghost-scream');
   });
 
@@ -48,7 +48,7 @@ describe('SoundBarPanel', () => {
 
     expect(screen.getByText('Audio asset pending')).toBeTruthy();
     const broadcastBtn = screen.getByRole('button', {
-      name: 'Play Ghost Scream for everyone',
+      name: 'Play Scream for everyone',
     }) as HTMLButtonElement;
     expect(broadcastBtn.disabled).toBe(true);
   });
