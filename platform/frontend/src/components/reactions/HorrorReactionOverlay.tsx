@@ -102,6 +102,7 @@ export const HorrorReactionOverlay: React.FC<HorrorReactionOverlayProps> = ({
                   reaction={reaction}
                   intensity={intensity}
                   isLowPower={isLowPower}
+                  onTriggerStageShake={onTriggerStageShake}
                 />
               );
             case '🦇':
