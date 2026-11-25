@@ -1,8 +1,11 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 6 (Layer 2 Phase 1) — Horror Emoji System
+## Current Milestone: Milestone 7 (Layer 2 Phase 2) — The Horror Sound Bar (Phase A Complete)
+- **Status:** **PHASE A COMPLETE & VERIFIED (TASK-701 – TASK-705).** Implemented `omen-sound` protocol, `horrorSoundManifest.ts` (6 categories), `HorrorAudioManager` (Web Audio API with 24 MB decoded PCM budget + 16-buffer LRU cache, full `AudioBufferSourceNode`/`GainNode` cleanup, autoplay unlock, and 404 handling), `useHorrorSounds.ts` (never broadcasting unavailable assets), and lazy-loaded `SoundBarPanel` UI. All 173 unit/integration tests (139 frontend + 34 backend), 0 TS errors, 13/13 bundle budgets (`316.80 kB` gzip), 41/41 Layer 1 E2E, and 16/16 Phase 1 Horror E2E passed. **Pending:** `TASK-706` (licensed audio asset files) and `TASK-707` (post-asset live SFU audio sign-off).
+- **Target:** Interactive Horror Sound Bar with Private Preview, Room Broadcast, independent Master Volume/Mute, and browser autoplay consent.
+
+### Previous Milestone: Milestone 6 (Layer 2 Phase 1) — Horror Emoji System
 - **Status:** **COMPLETE & VERIFIED.** Replaced the 6 Layer 1 reactions with custom cinematic horror animations (`👻 💀 🧟 🦇 🔪 🕯️`) synchronized over the `omen-reaction` WebRTC data channel. All 154 unit/integration tests (120 frontend + 34 backend), 41 Layer 1 E2E assertions, 16 Horror E2E & 4× CPU-throttled mobile performance assertions (`82 ms` click-to-DOM-update latency), Axe-core WCAG 2.1 AA audits (0 violations), live two-browser SFU verification across all 6 reactions, and all 11 production bundle budgets (`308.40 kB` gzip) passed with zero Layer 1 regressions.
-- **Target:** Six custom multi-layered SVG/CSS/Canvas horror animations (`HorrorReactionOverlay`), FIFO 6-reaction cap, 1s cooldown UX, `DeviceSettingsModal` Horror Effects toggle/intensity, and `prefers-reduced-motion` support.
 
 ### Previous Milestone: Milestone 5 — Layer 1 Finalization & Formal Sign-Off
 - **Status:** **COMPLETE — LAYER 1 OFFICIALLY CERTIFIED & SIGNED OFF.**

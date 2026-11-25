@@ -4,6 +4,7 @@ export const PROTOCOL_VERSION = '1.0.0';
 export const MAX_PAYLOAD_BYTES = 16384; // 16 KB strict wire limit
 export const TOPIC_CHAT = 'omen-chat';
 export const TOPIC_REACTION = 'omen-reaction';
+export const TOPIC_SOUND = 'omen-sound';
 
 export const ALLOWED_EMOJIS = ['👻', '💀', '🧟', '🦇', '🔪', '🕯️'] as const;
 export type AllowedEmoji = (typeof ALLOWED_EMOJIS)[number];
@@ -114,4 +115,20 @@ export interface EnrichedReaction {
   timestamp: number;
   isLocal: boolean;
 }
+
+/**
+ * Horror Sound Bar Wire Payload Schema (Layer 2 Phase 2)
+ * Note: senderIdentity and senderName are intentionally omitted on the wire.
+ * Arbitrary URLs/paths are forbidden; soundId is validated against horrorSoundManifest.
+ */
+export const SoundEventWireSchema = z.object({
+  version: z.literal(PROTOCOL_VERSION),
+  type: z.literal('sound_effect'),
+  id: z.string().uuid(),
+  soundId: z.string().trim().min(1).max(64),
+  action: z.enum(['play', 'stop_ambience']),
+  timestamp: z.number().int().positive(),
+});
+
+export type SoundEventWire = z.infer<typeof SoundEventWireSchema>;
 

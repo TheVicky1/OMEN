@@ -4,6 +4,13 @@ All notable changes, architectural decisions, and development milestones are doc
 
 ## [Unreleased]
 
+### Added - 2026-11-25 (Phase 2: Horror Sound Bar — Phase A)
+- **Milestone 7 (Layer 2 Phase 2): Horror Sound Bar Core Engine, Protocol & UI (`TASK-701` – `TASK-705`)**
+  - **Protocol & Manifest (`TASK-701`)**: Added `TOPIC_SOUND = 'omen-sound'` and `SoundEventWireSchema` in `collaborationProtocol.ts` + `parseSoundEventWire` in `collaborationTransport.ts`, `horrorSoundManifest.ts` across 6 horror categories (`ghost`, `creatures`, `jumpscares`, `haunted-house`, `atmosphere`, `suspense`), and `useSoundPreferences.ts`.
+  - **Web Audio API Engine (`TASK-702`)**: Implemented `HorrorAudioManager` (`horrorAudioManager.ts`) with a 24 MB decoded PCM memory budget alongside a 16-buffer LRU cache, max 4 concurrent SFX (FIFO) + 1 Ambience replacement, independent local mute/master volume `GainNode` graph, autoplay detection/unlock, and full `AudioBufferSourceNode`/`GainNode` cleanup on completion, eviction, error, and `dispose()`.
+  - **LiveKit Sound Sync (`TASK-703`)**: Implemented `useHorrorSounds.ts` supporting Private Preview (local only) vs. Room Broadcast (verifies local asset availability before publishing; suppresses local echo; enforces category cooldowns & 2/2s remote rate limits).
+  - **Lazy-Loaded Sound Bar UI (`TASK-704`, `TASK-705`)**: Built code-split `SoundBarPanel.tsx`, `SoundCategoryTabs.tsx`, and `SoundCard.tsx` wired into `MeetingControls.tsx` and `MeetingRoom.tsx`, plus code-split `HorrorReactionOverlay` to maintain all 13 production bundle budgets.
+
 ### Added - 2026-11-25
 - **Milestone 6 (Layer 2 Phase 1): Horror Emoji System**
   - **Horror Reaction Protocol & Preferences (`TASK-601`)**: Replaced Layer 1 emojis with `👻 💀 🧟 🦇 🔪 🕯️` in `collaborationProtocol.ts` with per-reaction durations (`3,200ms–5,500ms`), plus `useHorrorPreferences.ts` supporting enable/disable toggle, `Full` / `Reduced` intensity, and automatic OS `prefers-reduced-motion` enforcement.

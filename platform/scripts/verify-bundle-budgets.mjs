@@ -72,6 +72,20 @@ const BUDGETS = [
     description: 'Code-split ScheduleMeetingModal chunk',
   },
   {
+    name: 'lazy-sound-bar',
+    match: /^SoundBarPanel-.*\.js$/,
+    maxRawKb: 30,
+    maxGzipKb: 10,
+    description: 'Code-split Horror SoundBarPanel chunk',
+  },
+  {
+    name: 'lazy-horror-reactions',
+    match: /^HorrorReactionOverlay-.*\.js$/,
+    maxRawKb: 40,
+    maxGzipKb: 15,
+    description: 'Code-split HorrorReactionOverlay & 6 SVG animations',
+  },
+  {
     name: 'lazy-meeting-route',
     match: /^MeetingRoute-.*\.js$/,
     maxRawKb: 100,

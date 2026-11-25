@@ -2,8 +2,10 @@ import {
   MAX_PAYLOAD_BYTES,
   ChatMessageWireSchema,
   EmojiReactionWireSchema,
+  SoundEventWireSchema,
   type ChatMessageWire,
   type EmojiReactionWire,
+  type SoundEventWire,
 } from './collaborationProtocol';
 
 const encoder = new TextEncoder();
@@ -46,6 +48,14 @@ export function parseChatMessageWire(data: unknown): ChatMessageWire | null {
  */
 export function parseEmojiReactionWire(data: unknown): EmojiReactionWire | null {
   const result = EmojiReactionWireSchema.safeParse(data);
+  return result.success ? result.data : null;
+}
+
+/**
+ * Safely parses and validates a sound effect wire payload.
+ */
+export function parseSoundEventWire(data: unknown): SoundEventWire | null {
+  const result = SoundEventWireSchema.safeParse(data);
   return result.success ? result.data : null;
 }
 

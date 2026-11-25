@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { LiveKitRoom, RoomAudioRenderer, useRoomContext } from '@livekit/components-react';
 import type { Room, Participant } from 'livekit-client';
 import { RoomEvent, ConnectionQuality, DisconnectReason, ConnectionErrorReason } from 'livekit-client';
@@ -12,10 +12,16 @@ import { RoomConnectionManager } from './RoomConnectionManager.js';
 import { useMeetingChat } from '../../hooks/useMeetingChat.js';
 import { useMeetingReactions } from '../../hooks/useMeetingReactions.js';
 import { useHorrorPreferences } from '../../hooks/useHorrorPreferences.js';
+import { useHorrorSounds } from '../../hooks/useHorrorSounds.js';
 import { MeetingSidebar, type SidebarTab } from '../chat/MeetingSidebar.js';
-import { HorrorReactionOverlay } from '../reactions/HorrorReactionOverlay.js';
 import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
 import { RoomFullModal } from './RoomFullModal.js';
+
+const HorrorReactionOverlay = lazy(() =>
+  import('../reactions/HorrorReactionOverlay.js').then((m) => ({
+    default: m.HorrorReactionOverlay,
+  }))
+);
 
 function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
   const room = useRoomContext();
@@ -129,6 +135,8 @@ function MeetingContent({
     isCooldownActive: isReactionCooldownActive,
   } = useMeetingReactions({ room, localParticipantName: participantName });
 
+  const soundBar = useHorrorSounds({ room });
+
   const {
     enabled: horrorEnabled,
     intensity: horrorIntensity,
@@ -224,13 +232,17 @@ function MeetingContent({
         </div>
       )}
 
-      {/* Horror Reactions Overlay (pointer-events-none, z-30) */}
-      <HorrorReactionOverlay
-        activeReactions={activeReactions}
-        enabled={horrorEnabled}
-        intensity={effectiveHorrorIntensity}
-        onTriggerStageShake={handleTriggerStageShake}
-      />
+      {/* Horror Reactions Overlay (Code-split, pointer-events-none, z-30) */}
+      {horrorEnabled && activeReactions.length > 0 && (
+        <Suspense fallback={null}>
+          <HorrorReactionOverlay
+            activeReactions={activeReactions}
+            enabled={horrorEnabled}
+            intensity={effectiveHorrorIntensity}
+            onTriggerStageShake={handleTriggerStageShake}
+          />
+        </Suspense>
+      )}
 
       {/* Main Interactive Stage & Video Grid */}
       <main className={`flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative ${isStageShaking ? 'animate-omen-stage-shake' : ''}`}>
@@ -271,8 +283,14 @@ function MeetingContent({
         prefersReducedMotion={prefersReducedMotion}
         onToggleHorrorEnabled={setHorrorEnabled}
         onChangeHorrorIntensity={setHorrorIntensity}
+        soundBar={soundBar}
         meetingId={meetingId}
       />
+
+      {/* Screen reader announcements for remote sound broadcasts */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {soundBar.lastAnnouncement}
+      </div>
     </>
   );
 }

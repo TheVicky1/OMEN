@@ -4,6 +4,7 @@ import {
   MAX_PAYLOAD_BYTES,
   ChatMessageWireSchema,
   EmojiReactionWireSchema,
+  SoundEventWireSchema,
   ALLOWED_EMOJIS,
 } from './collaborationProtocol';
 import {
@@ -159,6 +160,50 @@ describe('Collaboration Protocol & Transport', () => {
       // Fallback when participant is undefined
       const res3 = resolveSenderIdentity(undefined);
       expect(res3.identity).toBe('unknown');
+    });
+  });
+
+  describe('SoundEventWireSchema', () => {
+    it('UT-PROT-12: validates valid sound_effect play and stop_ambience payloads', () => {
+      const playPayload = {
+        version: PROTOCOL_VERSION,
+        type: 'sound_effect',
+        id: validUUID,
+        soundId: 'ghost-whisper',
+        action: 'play',
+        timestamp: 1700000000000,
+      };
+      expect(SoundEventWireSchema.safeParse(playPayload).success).toBe(true);
+
+      const stopPayload = {
+        ...playPayload,
+        action: 'stop_ambience',
+      };
+      expect(SoundEventWireSchema.safeParse(stopPayload).success).toBe(true);
+    });
+
+    it('UT-PROT-13: rejects invalid sound actions or empty soundIds', () => {
+      expect(
+        SoundEventWireSchema.safeParse({
+          version: PROTOCOL_VERSION,
+          type: 'sound_effect',
+          id: validUUID,
+          soundId: '',
+          action: 'play',
+          timestamp: 1700000000000,
+        }).success
+      ).toBe(false);
+
+      expect(
+        SoundEventWireSchema.safeParse({
+          version: PROTOCOL_VERSION,
+          type: 'sound_effect',
+          id: validUUID,
+          soundId: 'ghost-whisper',
+          action: 'arbitrary_url',
+          timestamp: 1700000000000,
+        }).success
+      ).toBe(false);
     });
   });
 });

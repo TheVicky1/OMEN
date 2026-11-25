@@ -14,9 +14,11 @@ import {
   MessageSquare,
   Smile,
   Calendar,
+  AudioLines,
 } from 'lucide-react';
 import { useScreenShareHandler } from '../../hooks/useScreenShareHandler.js';
 import type { HorrorIntensity } from '../../hooks/useHorrorPreferences.js';
+import type { UseHorrorSoundsReturn } from '../../hooks/useHorrorSounds.js';
 import { ReactionPicker } from '../reactions/ReactionPicker.js';
 import type { AllowedEmoji } from '../../services/collaborationProtocol.js';
 
@@ -25,6 +27,9 @@ const DeviceSettingsModal = lazy(() =>
 );
 const ScheduleMeetingModal = lazy(() =>
   import('../schedule/ScheduleMeetingModal.js').then((m) => ({ default: m.ScheduleMeetingModal }))
+);
+const SoundBarPanel = lazy(() =>
+  import('../sound/SoundBarPanel.js').then((m) => ({ default: m.SoundBarPanel }))
 );
 
 interface MeetingControlsProps {
@@ -44,6 +49,7 @@ interface MeetingControlsProps {
   prefersReducedMotion?: boolean;
   onToggleHorrorEnabled?: (enabled: boolean) => void;
   onChangeHorrorIntensity?: (intensity: HorrorIntensity) => void;
+  soundBar?: UseHorrorSoundsReturn;
   meetingId?: string;
 }
 
@@ -64,6 +70,7 @@ export function MeetingControls({
   prefersReducedMotion = false,
   onToggleHorrorEnabled,
   onChangeHorrorIntensity,
+  soundBar,
   meetingId,
 }: MeetingControlsProps) {
   const { localParticipant } = useLocalParticipant();
@@ -72,11 +79,13 @@ export function MeetingControls({
   const [isCopied, setIsCopied] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isReactionPickerOpen, setIsReactionPickerOpen] = useState(false);
+  const [isSoundBarOpen, setIsSoundBarOpen] = useState(false);
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
   const [ariaAnnouncement, setAriaAnnouncement] = useState('');
 
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const scheduleTriggerRef = useRef<HTMLButtonElement>(null);
+  const soundBarTriggerRef = useRef<HTMLButtonElement>(null);
 
   const { isSharing, isTransitioning, startScreenShare, stopScreenShare } =
     useScreenShareHandler(localParticipant);
@@ -245,6 +254,29 @@ export function MeetingControls({
             />
           </div>
 
+          {/* Horror Sound Bar Trigger */}
+          {soundBar && (
+            <button
+              ref={soundBarTriggerRef}
+              type="button"
+              onClick={() => setIsSoundBarOpen((v) => !v)}
+              title="Horror Sound Bar"
+              aria-label={isSoundBarOpen ? 'Close horror sound bar' : 'Open horror sound bar'}
+              aria-haspopup="dialog"
+              aria-expanded={isSoundBarOpen}
+              className={`relative p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+                isSoundBarOpen
+                  ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                  : 'bg-neutral-800 hover:bg-neutral-700 text-white'
+              } active:scale-95`}
+            >
+              <AudioLines className="w-5 h-5" />
+              {soundBar.activeSounds.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+              )}
+            </button>
+          )}
+
           {/* In-Meeting Chat Toggle Button */}
           <button
             ref={chatTriggerRef}
@@ -342,6 +374,32 @@ export function MeetingControls({
             onClose={() => setIsScheduleOpen(false)}
             triggerRef={scheduleTriggerRef}
             meetingId={meetingId}
+          />
+        </Suspense>
+      )}
+
+      {/* Horror Sound Bar Panel (Code-split) */}
+      {isSoundBarOpen && soundBar && (
+        <Suspense fallback={null}>
+          <SoundBarPanel
+            isOpen={isSoundBarOpen}
+            onClose={() => setIsSoundBarOpen(false)}
+            triggerRef={soundBarTriggerRef}
+            activeSounds={soundBar.activeSounds}
+            autoplayBlocked={soundBar.autoplayBlocked}
+            unavailableSoundIds={soundBar.unavailableSoundIds}
+            masterVolume={soundBar.masterVolume}
+            muted={soundBar.muted}
+            canBroadcast={soundBar.canBroadcast}
+            isCooldownActive={soundBar.isCooldownActive}
+            lastError={soundBar.lastError}
+            onSetMasterVolume={soundBar.setMasterVolume}
+            onToggleMute={soundBar.toggleMute}
+            onUnlockAudio={soundBar.unlockAudio}
+            onPreviewSound={soundBar.previewSound}
+            onBroadcastSound={soundBar.broadcastSound}
+            onStopAll={soundBar.stopAll}
+            onClearError={soundBar.clearError}
           />
         </Suspense>
       )}
