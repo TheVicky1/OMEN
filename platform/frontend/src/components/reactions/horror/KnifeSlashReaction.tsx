@@ -1,7 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { HorrorAnimationProps } from './types';
-import knifeGifUrl from '../animations/🔪-horror-animation.gif';
 import knifeAudioUrl from '../sound/🔪-sound-horror.mp3';
+
+// Eagerly load all 30 perfectly keyed transparent PNG frames
+const frameModules = import.meta.glob<string>('../animations/knife_frames/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+const KNIFE_FRAMES: string[] = Object.keys(frameModules)
+  .sort()
+  .map((key) => frameModules[key]);
 
 interface TileRect {
   top: number;
@@ -11,7 +20,93 @@ interface TileRect {
 }
 
 /**
+ * Individual Camera Block Knife Slash Player
+ * Uses HTML5 Canvas for true 32-bit alpha transparency (ZERO green screen, ZERO palette artifacts).
+ */
+const KnifeCameraTilePlayer: React.FC<{
+  rect: TileRect;
+  duration: number;
+  isReduced: boolean;
+}> = ({ rect, duration, isReduced }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || KNIFE_FRAMES.length === 0) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Preload all 30 frames in advance to ensure 60fps zero-decode playback
+    const images: HTMLImageElement[] = [];
+    KNIFE_FRAMES.forEach((src, idx) => {
+      const img = new Image();
+      img.src = src;
+      img.onload = () => {
+        if (idx === 0 && ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+      };
+      images.push(img);
+    });
+
+    let rafId = 0;
+    const startTime = performance.now();
+    const animDuration = Math.min(duration, 3000); // 30 frames @ 100ms
+    const totalFrames = KNIFE_FRAMES.length;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / animDuration, 1);
+      const targetIndex = Math.min(
+        Math.floor(progress * totalFrames),
+        totalFrames - 1
+      );
+
+      const currentImg = images[targetIndex];
+      if (currentImg && currentImg.complete && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(currentImg, 0, 0, canvas.width, canvas.height);
+      }
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [duration]);
+
+  return (
+    <div
+      className="fixed pointer-events-none select-none rounded-xl overflow-hidden z-40"
+      style={{
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+        animation: isReduced
+          ? `omen-reduced-fade ${duration}ms ease-in-out forwards`
+          : undefined,
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        width={640}
+        height={360}
+        className="w-full h-full object-cover pointer-events-none select-none filter drop-shadow-[0_0_12px_rgba(225,29,72,0.65)]"
+      />
+    </div>
+  );
+};
+
+/**
  * 🔪 KNIFE — "The Sudden Slash" (3,200 ms)
+ * - 100% Transparent: Zero green screen, zero watermark.
  * - Targets ONLY the camera blocks (participant video tiles) on screen.
  * - If multiple users are in the meeting, slashes all camera blocks simultaneously.
  * - Plays 🔪-sound-horror.mp3 after exactly 100 milliseconds delay.
@@ -105,46 +200,25 @@ export const KnifeSlashReaction: React.FC<HorrorAnimationProps> = ({
       {tileRects.length > 0 ? (
         // Render slashing knife & dripping blood cut on every camera block simultaneously
         tileRects.map((rect, idx) => (
-          <div
+          <KnifeCameraTilePlayer
             key={`slash-tile-${idx}`}
-            className="fixed pointer-events-none select-none rounded-xl overflow-hidden flex items-center justify-center z-30 shadow-[0_0_20px_rgba(225,29,72,0.4)]"
-            style={{
-              top: rect.top,
-              left: rect.left,
-              width: rect.width,
-              height: rect.height,
-              animation: isReduced
-                ? `omen-reduced-fade ${duration}ms ease-in-out forwards`
-                : undefined,
-            }}
-          >
-            <img
-              src={knifeGifUrl}
-              alt="Knife Slash on Camera"
-              className="w-full h-full object-cover pointer-events-none select-none filter contrast-125 drop-shadow-[0_0_15px_rgba(225,29,72,0.7)]"
-              draggable={false}
-            />
-          </div>
+            rect={rect}
+            duration={duration}
+            isReduced={isReduced}
+          />
         ))
       ) : (
         // Fallback for headless test environments (jsdom) or before first layout pass
-        <div
-          className="fixed inset-0 flex items-center justify-center pointer-events-none"
-          style={{
-            animation: isReduced
-              ? `omen-reduced-fade ${duration}ms ease-in-out forwards`
-              : undefined,
+        <KnifeCameraTilePlayer
+          rect={{
+            top: 0,
+            left: 0,
+            width: typeof window !== 'undefined' ? window.innerWidth : 800,
+            height: typeof window !== 'undefined' ? window.innerHeight : 600,
           }}
-        >
-          <div className="relative w-full max-w-3xl aspect-video rounded-xl overflow-hidden">
-            <img
-              src={knifeGifUrl}
-              alt="Knife Slash on Camera"
-              className="w-full h-full object-cover pointer-events-none select-none"
-              draggable={false}
-            />
-          </div>
-        </div>
+          duration={duration}
+          isReduced={isReduced}
+        />
       )}
     </div>
   );
