@@ -139,7 +139,19 @@ export function OmenTerminal() {
                 className="inline-block h-3.5 w-3.5 object-contain filter drop-shadow-[0_0_6px_#ff122f] select-none"
               />
             </div>
-            <input value={val} onChange={(e) => setVal(e.target.value)} maxLength={120} aria-label="Message to OMEN" placeholder="type something or select a quick prompt above…" className="w-full bg-transparent text-[#F5EFE6] placeholder:text-[#B6AAA3]/35 focus:outline-none" />
+            <input
+              value={val}
+              onChange={(e) => setVal(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key.length === 1) {
+                  playSound("mechanical", 0.35);
+                }
+              }}
+              maxLength={120}
+              aria-label="Message to OMEN"
+              placeholder="type something or select a quick prompt above…"
+              className="w-full bg-transparent text-[#F5EFE6] placeholder:text-[#B6AAA3]/35 focus:outline-none"
+            />
           </form>
         </div>
       </div>

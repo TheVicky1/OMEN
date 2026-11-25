@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Check, Eye } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
+import { playSound } from "../hooks/audio";
 
 const realityA = [
   { text: "Live video & voice, indistinguishable from any call", detail: "HD peer-to-peer streaming — participants see a meeting, nothing more" },
@@ -75,7 +76,9 @@ function RealityColumn({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 + i * 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="group flex items-start gap-3.5"
+              onMouseEnter={() => playSound(isHaunting ? "whisper" : "metal", 0.35)}
+              data-sound={isHaunting ? "whisper" : "metal"}
+              className="group flex items-start gap-3.5 cursor-pointer"
             >
               <div
                 className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${

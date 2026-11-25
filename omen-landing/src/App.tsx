@@ -26,7 +26,7 @@ export default function App() {
   const [intro, setIntro] = useState(false);
   const [assembleDark, setAssembleDark] = useState(false);
   const [revealing, setRevealing] = useState(false);
-  const soundBefore = useRef(false);
+  const soundBefore = useRef(true);
   const possessionButton = useRef<HTMLElement | null>(null);
   const finishPossession = (_calm: boolean, sound: boolean) => {
     setIntro(false);
@@ -49,6 +49,7 @@ export default function App() {
   }, [mode]);
   useEffect(() => {
     const cleanup = initGlobalSoundEffects();
+    setAmbience(true);
     return cleanup;
   }, []);
   useEffect(() => {

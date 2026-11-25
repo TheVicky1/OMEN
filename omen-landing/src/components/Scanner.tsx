@@ -360,6 +360,7 @@ export function Scanner() {
       window.setTimeout(() => {
         setPhase("final-event");
         audio.playCloseWhisper();
+        playSound("whisper", 0.95);
         addLog("CRITICAL: BREACH AT LENS PERIMETER.", true, true);
       }, 1700)
     );
