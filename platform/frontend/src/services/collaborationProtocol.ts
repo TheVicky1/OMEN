@@ -26,7 +26,7 @@ export const HORROR_REACTION_META: Record<AllowedEmoji, HorrorReactionMetadata> 
     key: 'ghost',
     label: 'Ghost',
     title: 'The Phantom Crossing',
-    durationMs: 2000,
+    durationMs: 1350,
   },
   '💀': {
     emoji: '💀',
