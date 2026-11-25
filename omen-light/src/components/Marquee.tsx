@@ -32,7 +32,7 @@ export default function Marquee() {
   const isInView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
-    <section ref={ref} className="py-16 md:py-20 bg-white overflow-hidden border-y border-navy/[0.05]">
+    <section ref={ref} className="py-16 md:py-20 bg-white/45 backdrop-blur-[6px] overflow-hidden border-y border-navy/[0.06]">
       {/* Stats row */}
       <div className="section-container mb-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x divide-navy/5">

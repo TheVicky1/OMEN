@@ -8,6 +8,39 @@
 
 ## Roadmap & Milestones
 
+### Final creative landing overhaul — specification stage
+- [x] Read-only Git/source/prior-phase audit; fresh baseline40 tests, typecheck and production build pass (exit0).
+- [x] Live Möbius browser forensics:86 reference screenshots across three isolated Chromium passes; desktop/tablet/mobile, hover, sticky, reverse scroll, menu/media/FAQ evidence. Actual observations and limitations recorded separately from design proposals.
+- [x] Fresh OMEN desktop/mobile audit:16 captures; focused visual blueprint, asset gate, defect log and requirements/tasks/test plan in `docs/specs/11-mobius-inspired-final-overhaul/`.
+- [ ] Explicit new specification approval required before production implementation. Prior Checkpoint A preserved; no new source edits, branch switch, staging, commit, push or deployment. Public platform URL and production hero/portrait asset provenance remain to resolve during approved implementation.
+
+### Targeted landing structural correction
+- [x] Audited Product Tour/Simulator/Universe source and documented focused three-section specification in `docs/specs/10-landing-structural-correction/`.
+- [x] Checkpoint A approved and completed: four focused Tour demonstrations; 40 tests, typecheck/build, 158 Tour browser checks / 18 screenshots, 85 Phase 1 and 150 Phase 2 regression checks passed. See `docs/specs/10-landing-structural-correction/checkpoint-a-report.md`.
+- [ ] B/C await separate approval. Simulator/Universe and other excluded source unchanged. Prior Phase 3 Privacy/FAQ/CTA remains unimplemented. Referenced screenshots unavailable; no comparison claimed. No Git publication/deployment.
+
+### Premium Landing Phase 3
+- [x] Inspected current Git/source, Phase 1/2 implementation reports and relevant components/tokens. Baseline typecheck, 39 tests and production build passed (exit 0).
+- [x] Drafted focused requirements/design/tasks/test plan in `docs/specs/09-landing-premium-phase-3/`.
+- [ ] Explicit specification review required by skill; production edits have not begun. CTA handoff needs a real platform URL rather than existing simulated email success.
+
+### Premium Landing Phase 2
+- [x] User authorization, source/Git audit, Phase 1 baseline preserved, focused branch and specifications created.
+- [x] Baseline typecheck and 31/31 tests pass (exit 0).
+- [x] Simulator refinement: 100 browser checks across six widths, six focused tests, full baseline suite and build verified. Portrait intrinsic-sizing defect corrected.
+- [x] Universe editorial composition and settled motion complete; final verification: 39 tests, typecheck/build, 150 Phase 2 browser checks / 23 screenshots, 85 Phase 1 regression checks / 25 screenshots. All passed.
+- [x] Phase 1/excluded source unchanged against baseline. Report: `docs/specs/08-landing-premium-phase-2/implementation-report.md`. No staging, commits, pushes or deployment; stopped before Phase 3.
+
+### Premium Landing Phase 1 — audit and specification
+- [x] Inspected untracked `omen-landing-light/`, branch state, remote comparison, component architecture, motion, assets and baseline tests.
+- [x] Drafted `docs/specs/07-landing-premium-phase-1/` audit, requirements, design, tasks and test plan.
+- [x] Baseline build/typecheck and existing tests passed (exit 0; 22 tests).
+- [x] Repaired visual QA with fresh headless Chrome and isolated profiles on local Vite port 5175; original supplied screenshots remain unavailable.
+- [x] Explicit user approval received; safe `feat/landing-premium-phase-1` branch created without staging, commits or pushes.
+- [x] Milestones A–C implemented: scoped foundation/navbar, flat hero chain, synchronized Product Tour.
+- [x] Final verification: typecheck/build exit 0; 31/31 tests; 85 browser checks and 25 screenshots across six viewport sizes. No runtime exceptions recorded.
+- [x] Report and limits: `docs/specs/07-landing-premium-phase-1/implementation-report.md`. No commits, pushes, deployment or Phase 2 changes.
+
 ### Landing PR #7 — Lockfile correction
 - [x] Reproduced stale Three.js declarations in the lockfile and regenerated it with `npm install`.
 - [x] Verified matching manifest dependencies, no installed Three.js packages, clean `npm ci`, `npm ls --all`, `npm run typecheck`, and `npm run build` (exit code 0).
@@ -114,3 +147,20 @@
   - *Browser Verification*: Captured desktop, mobile, and portrait playback; verified Esc/skip dismiss, sound mute toggle, visibility pause, and focus restoration without layout shifts.
 - **Outstanding Limitations**: The current asset is an AI-interpolated 358×358 reference prototype (`omen-interpolated.mp4`). True full-resolution continuous-motion 3D CGI footage remains an open production dependency (TASK-10).
 
+
+## Daylight monumental footer — 2026-11-25
+- Inspected existing dirty worktree, omen-light footer, local fonts/tokens and Framer Motion. Verified GitHub from origin; no Privacy route found.
+- Drafted docs/specs/12-daylight-monumental-footer/{requirements,design,tasks,test-plan}.md. Awaiting specification approval required by Rule 3; no production code changed or implementation verification claimed.
+
+## Daylight monumental footer implementation — 2026-11-25
+- Approved footer implemented; typecheck and build passed (exit 0). Installed font metrics calculate 93.132% inner-width text.
+- Browser host unavailable; native Chrome loaded the footer accessibility content but reliable visual/interaction checks could not be completed.
+- Concurrent edit replaced the implemented Footer.tsx and removed Footer.css during verification. Preserved both versions in /private/tmp/omen-footer-approved-implementation; awaiting user decision before restoring. See docs/specs/12-daylight-monumental-footer/verification.md.
+
+## Daylight Typography & Section Heading Refinement — 2026-11-25
+- Installed and self-hosted authentic **Archivo Black** via `@fontsource/archivo-black` (`font-display: swap`, WOFF2/WOFF).
+- Configured Tailwind font family (`font-heading: Archivo Black`) while preserving Space Grotesk for UI, buttons, and badges.
+- Center-aligned all section heading groups (Eyebrow -> Large Archivo Black Heading -> Supporting Description) above section content.
+- Ensured single-line desktop headings across Features (`Less setup. More connection.`), Process (`Three steps. Zero friction.`), Trust (`Private calls. Zero tracking.`), Testimonials (`Loved by teams. Trusted everywhere.`), FAQ (`Questions? Clear answers.`), and CTA (`Ready to talk? Start in seconds.`).
+- Applied high-contrast brand color palette: Deep navy primary + vibrant OMEN orange (`#F97316`) accent.
+- Verified zero horizontal overflow and responsive typography across 1440px, 1280px, 1024px, 768px, 390px, and 320px via automated headless Chrome CDP testing.

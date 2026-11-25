@@ -1,91 +1,55 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+
+const EASE_SMOOTH = [0.16, 1, 0.3, 1] as const;
 
 export default function FinalCTA() {
-  const ref = useRef<HTMLElement>(null);
+  const ref      = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
-    <section ref={ref} id="cta" className="py-24 md:py-36 bg-ivory overflow-hidden">
-      <div className="section-container">
+    <section ref={ref} id="cta" className="py-24 md:py-32 overflow-hidden relative">
+      <div className="section-container relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 32 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative"
+          transition={{ duration: 0.7, ease: EASE_SMOOTH }}
+          className="text-center max-w-4xl mx-auto"
         >
-          {/* Big background card */}
-          <div className="relative bg-navy rounded-3xl overflow-hidden px-8 py-20 md:py-28 text-center">
-            {/* Decorative radial glows */}
-            <div
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
-              style={{
-                background: "radial-gradient(ellipse, rgba(249,115,22,0.18) 0%, transparent 70%)",
-              }}
-            />
-            <div
-              className="absolute bottom-0 right-0 w-[400px] h-[400px] pointer-events-none"
-              style={{
-                background: "radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%)",
-              }}
-            />
+          {/* Eyebrow */}
+          <span className="eyebrow mb-4 block">Get Started</span>
 
-            {/* Dot grid */}
-            <div
-              className="absolute inset-0 opacity-[0.04]"
-              style={{
-                backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
-                backgroundSize: "32px 32px",
-              }}
-            />
+          {/* Heading */}
+          <h2 className="font-heading text-section text-navy mb-5 tracking-[-0.025em]">
+            Ready to talk? <span className="text-coral">Start in seconds.</span>
+          </h2>
 
-            {/* Content */}
-            <div className="relative z-10 max-w-2xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ delay: 0.2, duration: 0.5 }}
-                className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-2 mb-8"
-              >
-                <Sparkles size={14} className="text-coral" />
-                <span className="text-xs font-medium text-white/80 tracking-wide">
-                  Free forever · No credit card
-                </span>
-              </motion.div>
+          {/* Subtitle */}
+          <p className="text-slate-600 max-w-xl mx-auto text-lg md:text-xl leading-relaxed mb-9">
+            No downloads, no accounts, no credit cards. Start a free video call with anyone directly in your browser.
+          </p>
 
-              <h2 className="font-display font-bold text-white mb-5" style={{ fontSize: "clamp(2.25rem, 5vw, 4rem)", lineHeight: 1.08, letterSpacing: "-0.025em" }}>
-                Ready to connect?
-              </h2>
-              <p className="text-white/60 text-lg mb-10 max-w-md mx-auto leading-relaxed">
-                Start a free video call in seconds. No sign-up, no download.
-                Just pure, clear connection.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <motion.a
-                  href="#"
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center gap-2.5 bg-coral text-white font-display font-bold text-base px-10 py-4 rounded-full"
-                  style={{ boxShadow: "0 4px 24px rgba(249,115,22,0.4)" }}
-                >
-                  Start a Free Call
-                  <ArrowRight size={18} />
-                </motion.a>
-                <a
-                  href="#features"
-                  className="text-white/50 hover:text-white/80 font-medium text-sm transition-colors"
-                >
-                  See all features →
-                </a>
-              </div>
-
-              <p className="mt-8 text-white/30 text-xs tracking-wide">
-                Works on Chrome, Firefox, Safari, Edge · Any device
-              </p>
-            </div>
+          {/* Single clean primary button */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <motion.a
+              href="#"
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              className="btn-primary group"
+            >
+              <span>Start a Free Call</span>
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </motion.a>
           </div>
+
+          {/* Minimal reassurance */}
+          <p className="mt-6 text-xs md:text-sm text-slate-500 tracking-wide font-medium">
+            Compatible with modern Chromium, Safari, Firefox, and Edge.
+          </p>
         </motion.div>
       </div>
     </section>
