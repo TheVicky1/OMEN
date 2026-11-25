@@ -193,24 +193,24 @@ export const CandleReaction: React.FC<HorrorAnimationProps> = ({
       {/* Hide native browser cursor across the entire page while candle cursor is active */}
       {cursorActive && <style>{`* { cursor: none !important; }`}</style>}
 
-      {/* 90% Full-screen dimness with 30%-smaller circular glow spotlight centered near the flame */}
+      {/* 90% Full-screen dimness with circular glow spotlight shifted up by half its radius */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
             !cursorActive || isReduced
               ? 'rgba(0, 0, 0, 0.9)'
-              : 'radial-gradient(circle 91px at var(--cx) calc(var(--cy) - 17px), rgba(251, 146, 60, 0.05) 0%, rgba(12, 6, 2, 0.22) 42%, rgba(0, 0, 0, 0.86) 80%, rgba(0, 0, 0, 0.9) 100%)',
+              : 'radial-gradient(circle 91px at var(--cx) calc(var(--cy) - 63px), rgba(251, 146, 60, 0.05) 0%, rgba(12, 6, 2, 0.22) 42%, rgba(0, 0, 0, 0.86) 80%, rgba(0, 0, 0, 0.9) 100%)',
         }}
       />
 
-      {/* Warm flickering candle-light aura circle centered on the flame */}
+      {/* Warm flickering candle-light aura circle concentric with spotlight */}
       {cursorActive && !isReduced && (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle 80px at var(--cx) calc(var(--cy) - 17px), rgba(251, 191, 36, 0.28) 0%, rgba(234, 88, 12, 0.14) 45%, rgba(0, 0, 0, 0) 78%)',
+              'radial-gradient(circle 80px at var(--cx) calc(var(--cy) - 63px), rgba(251, 191, 36, 0.28) 0%, rgba(234, 88, 12, 0.14) 45%, rgba(0, 0, 0, 0) 78%)',
           }}
         />
       )}
