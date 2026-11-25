@@ -9,6 +9,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { SectionHead } from "./Reveal";
+import { playSound } from "../hooks/audio";
 
 type Cue = {
   t: number;
@@ -118,6 +119,7 @@ export function Encounters() {
   const meta = kindMeta[current.kind];
 
   const pickEncounter = (i: number) => {
+    playSound("clock", 0.8);
     setActive(i);
     setActiveCueIdx(0);
     setIsPlaying(false);
@@ -132,11 +134,18 @@ export function Encounters() {
           setIsPlaying(false);
           return 0;
         }
-        return prev + 1;
+        const next = prev + 1;
+        const nextCue = enc.cues[next];
+        if (nextCue?.kind === "audio" || nextCue?.kind === "visual") {
+          playSound("whisper", 0.7);
+        } else {
+          playSound("click", 0.6);
+        }
+        return next;
       });
     }, 1800);
     return () => clearInterval(interval);
-  }, [isPlaying, enc.cues.length]);
+  }, [isPlaying, enc.cues]);
 
   return (
     <section id="encounters" className="relative scroll-mt-24 py-16 md:py-24">

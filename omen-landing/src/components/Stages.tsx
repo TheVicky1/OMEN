@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Flame, Radio } from "lucide-react";
 import { SectionHead } from "./Reveal";
-import { playCue } from "../hooks/audio";
+import { playCue, playSound } from "../hooks/audio";
 
 const stages = [
   {
@@ -214,6 +214,11 @@ export function Stages() {
 
   const pick = (n: number) => {
     setS(n);
+    if (n <= 2) {
+      playSound("clock", 0.85);
+    } else {
+      playSound("whisper", 0.95);
+    }
     playCue(stages[n - 1].cue);
   };
 

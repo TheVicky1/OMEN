@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionHead } from "./Reveal";
+import { playSound } from "../hooks/audio";
 
 const faqs: [string, string][] = [
   ["Is it a real video call?", "Yes. OMEN is built on real-time WebRTC video and audio. The horror is a separate presentation layer on top, so a normal meeting works with it switched off."],
@@ -14,6 +15,17 @@ const faqs: [string, string][] = [
 
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
+
+  const toggle = (i: number) => {
+    const willOpen = open !== i;
+    setOpen(willOpen ? i : null);
+    if (willOpen) {
+      playSound("bone", 0.75);
+      playSound("parchment", 0.9);
+    } else {
+      playSound("bone", 0.6);
+    }
+  };
 
   return (
     <section id="faq" className="relative z-10 scroll-mt-28 py-16 md:py-24">
@@ -44,7 +56,7 @@ export function FAQ() {
                 <h3>
                   <button
                     type="button"
-                    onClick={() => setOpen(isOpen ? null : i)}
+                    onClick={() => toggle(i)}
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left transition group cursor-pointer"
                   >

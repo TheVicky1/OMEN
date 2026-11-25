@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Activity, Radio, RotateCcw, ScanLine, ShieldAlert } from "lucide-react";
-import { isAmbienceOn, playCue } from "../hooks/audio";
+import { isAmbienceOn, playSound } from "../hooks/audio";
 import { fx } from "../hooks/fx";
 
 type Phase = "idle" | "initializing" | "scanning" | "anomaly-1" | "anomaly-2" | "final-event" | "complete";
@@ -337,18 +337,20 @@ export function Scanner() {
     setLogs([]);
     setPhase("initializing");
     audio.startAmbience();
-    playCue("static");
+    playSound("sonar", 0.9);
 
     addLog("INITIALIZING PARANORMAL FREQUENCY CALIBRATION...");
 
     timers.current.push(
       window.setTimeout(() => {
+        playSound("charge", 0.85);
         addLog("LOCKING SURVEILLANCE SENSOR AT 28.4 Hz...");
       }, 600)
     );
 
     timers.current.push(
       window.setTimeout(() => {
+        playSound("emf", 0.95);
         addLog("SURVEILLANCE OPTICS CALIBRATED. ANOMALY DETECTED...", true);
       }, 1200)
     );
@@ -376,6 +378,7 @@ export function Scanner() {
   const resetScan = () => {
     clearTimers();
     audio.stopAmbience();
+    playSound("click", 0.7);
     setPhase("idle");
     setLogs([]);
   };

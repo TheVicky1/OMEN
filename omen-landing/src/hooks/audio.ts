@@ -20,7 +20,17 @@ export type SoundEffect =
   | "glitch"
   | "chair"
   | "surge"
-  | "possession";
+  | "possession"
+  | "sonar"
+  | "charge"
+  | "emf"
+  | "mechanical"
+  | "clock"
+  | "whisper"
+  | "parchment"
+  | "bone"
+  | "latch"
+  | "drip";
 
 const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
   click: {
@@ -50,6 +60,46 @@ const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> =
   possession: {
     primary: "/sounds/full-possession.wav",
     fallback: "/sounds/full possession.mp3",
+  },
+  sonar: {
+    primary: "/sounds/sonar-ping.mp3",
+    fallback: "/sounds/sonar ping.mp3",
+  },
+  charge: {
+    primary: "/sounds/high-pitch-charge.mp3",
+    fallback: "/sounds/high pitch charge.mp3",
+  },
+  emf: {
+    primary: "/sounds/emf-anomaly-spike.mp3",
+    fallback: "/sounds/emf anomoly spike.mp3",
+  },
+  mechanical: {
+    primary: "/sounds/mechanical.mp3",
+    fallback: "/sounds/mechanical.mp3",
+  },
+  clock: {
+    primary: "/sounds/clock-ticking.mp3",
+    fallback: "/sounds/clock ticking.mp3",
+  },
+  whisper: {
+    primary: "/sounds/demonic-whisper.mp3",
+    fallback: "/sounds/demonic whisper.mp3",
+  },
+  parchment: {
+    primary: "/sounds/crisp-parchment-slide.mp3",
+    fallback: "/sounds/crisp dry parchment slide.mp3",
+  },
+  bone: {
+    primary: "/sounds/soft-bone-tap.mp3",
+    fallback: "/sounds/soft bone tap.mp3",
+  },
+  latch: {
+    primary: "/sounds/casket-latch.mp3",
+    fallback: "/sounds/casket latch.mp3",
+  },
+  drip: {
+    primary: "/sounds/pipe-drip.mp3",
+    fallback: "/sounds/pipe drip.mp3",
   },
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SectionHead } from "./Reveal";
-import { playCue } from "../hooks/audio";
+import { playSound } from "../hooks/audio";
 
 type Line = { who: "omen" | "you"; text: string };
 
@@ -60,11 +60,14 @@ export function OmenTerminal() {
   const sendMessage = (text: string) => {
     const q = text.trim().slice(0, 120);
     if (!q) return;
+    playSound("mechanical", 0.85);
     const hit = replies.find(([re]) => re.test(q));
     const reply = hit ? hit[1] : fallback[fb.current++ % fallback.length];
     setLines((l) => [...l.slice(-20), { who: "you", text: q }, { who: "omen", text: reply }]);
     setVal("");
-    playCue("whisper");
+    window.setTimeout(() => {
+      playSound("whisper", 0.65);
+    }, 180);
   };
 
   const submit = (e: FormEvent) => {
