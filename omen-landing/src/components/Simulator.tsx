@@ -14,7 +14,7 @@ import {
   Video,
   Zap,
 } from "lucide-react";
-import { playCue } from "../hooks/audio";
+import { playCue, playSound } from "../hooks/audio";
 import { SectionHead } from "./Reveal";
 
 type Msg = { id: number; from: string; text: string; omen?: boolean };
@@ -24,7 +24,10 @@ type ArjunPhase = "live" | "static" | "chair";
 
 function RockingChairVisual() {
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#070609]">
+    <div
+      onClick={() => playSound("chair", 0.75)}
+      className="absolute inset-0 overflow-hidden bg-[#070609] cursor-pointer"
+    >
       <div
         className="absolute inset-0"
         style={{
@@ -91,6 +94,7 @@ function Tile({
 
   return (
     <div
+      onMouseEnter={() => playSound("glitch", 0.45)}
       className={`relative aspect-video overflow-hidden rounded-[13px] border bg-[#0c0a0f] transition-[border-color,box-shadow] duration-500 ${
         kind === "target"
           ? "border-[#B52B3C]/60 shadow-[inset_0_0_20px_rgba(181,43,60,0.3),0_0_15px_rgba(181,43,60,0.35)]"
@@ -401,7 +405,8 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     let i = 0;
     let t = 0;
     const step = () => {
-      setArjun(seq[i][0]);
+      const nextPhase = seq[i][0];
+      setArjun(nextPhase);
       t = window.setTimeout(() => {
         i = (i + 1) % seq.length;
         step();
@@ -576,6 +581,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
 
   // Full possession: escalating supernatural takeover; auto-restores after 14s
   const fullPossession = () => {
+    playSound("possession", 1.0);
     release();
     if (onFullPossession) {
       onFullPossession();
@@ -602,6 +608,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   // Strict Order: Evoke DREAD (1) -> Check Signal (2) -> Scan for any Possesion (3) -> ASSEMBLE DARK (4)
   const handleAction = (actionKey: "evoke" | "signal" | "scan" | "assemble") => {
     if (actionKey === "evoke") {
+      playSound("surge", 0.85);
       summon();
       if (sequenceStep === 0) {
         setSequenceStep(1);
@@ -611,6 +618,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
         return;
       }
+      playSound("surge", 0.85);
       triggerGlitch();
       if (sequenceStep === 1) {
         setSequenceStep(2);
@@ -624,6 +632,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' TO PROCEED");
         return;
       }
+      playSound("surge", 0.85);
       triggerPossess();
       if (sequenceStep === 2) {
         setSequenceStep(3);
@@ -841,6 +850,8 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 <button
                   key={label}
                   onClick={fn}
+                  data-sound="surge"
+                  onPointerDown={() => playSound("surge", 0.85)}
                   className="group flex h-[48px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-4 text-left font-dmsans text-[13px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_14px_rgba(181,43,60,0.25)] active:scale-[0.98]"
                 >
                   <span className="flex items-center gap-3">
@@ -857,6 +868,12 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
               {/* Dominant Call-to-Action: ASSEMBLE DARK */}
               <button
                 onClick={() => handleAction("assemble")}
+                data-sound="possession"
+                onPointerDown={() => {
+                  if (sequenceStep >= 3) {
+                    playSound("possession", 1.0);
+                  }
+                }}
                 className="relative mt-2 flex h-[58px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-4 font-dmsans text-[13px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
               >
                 <Siren size={16} className="rec-dot text-white" />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { isAmbienceOn, setAmbience } from "../hooks/audio";
+import { isAmbienceOn, setAmbience, playSound } from "../hooks/audio";
 
 export function AmbientSoundToggle({ className = "" }: { className?: string }) {
   const [sound, setSound] = useState(isAmbienceOn());
@@ -13,6 +13,7 @@ export function AmbientSoundToggle({ className = "" }: { className?: string }) {
   }, []);
 
   const toggleSound = () => {
+    playSound("metal", 0.85);
     const next = !sound;
     if (setAmbience(next)) {
       setSound(next);
@@ -23,6 +24,7 @@ export function AmbientSoundToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggleSound}
+      data-sound="metal"
       aria-pressed={sound}
       aria-label={sound ? "Mute ambient audio" : "Enable ambient audio"}
       title={sound ? "Ambient Audio: Active" : "Ambient Audio: Muted"}
