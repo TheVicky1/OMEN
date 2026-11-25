@@ -1,11 +1,156 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { HorrorAnimationProps } from './types';
+import knifeAudioUrl from '../sound/🔪-sound-horror.mp3';
+
+// Eagerly load all 30 perfectly keyed transparent PNG frames
+const frameModules = import.meta.glob<string>('../animations/knife_frames/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+const KNIFE_FRAMES: string[] = Object.keys(frameModules)
+  .sort()
+  .map((key) => frameModules[key]);
+
+interface TileRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Preload all 30 PNG frames once globally to eliminate re-decoding
+ */
+const PRELOADED_KNIFE_IMAGES: HTMLImageElement[] = [];
+if (typeof window !== 'undefined') {
+  KNIFE_FRAMES.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+    PRELOADED_KNIFE_IMAGES.push(img);
+  });
+}
+
+/**
+ * Individual Camera Block Knife Slash Player
+ * Uses HTML5 Canvas for true 32-bit alpha transparency (ZERO green screen, ZERO palette artifacts).
+ */
+const KnifeCameraTilePlayer: React.FC<{
+  rect: TileRect;
+  duration: number;
+  isReduced: boolean;
+}> = ({ rect, duration, isReduced }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || PRELOADED_KNIFE_IMAGES.length === 0) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const startTime = performance.now();
+    const animDuration = Math.min(duration, 3000); // 30 frames @ 100ms
+    const totalFrames = PRELOADED_KNIFE_IMAGES.length;
+
+    // Draw initial frame
+    const firstImg = PRELOADED_KNIFE_IMAGES[0];
+    if (firstImg && firstImg.complete) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(firstImg, 0, 0, canvas.width, canvas.height);
+    }
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / animDuration, 1);
+      const targetIndex = Math.min(
+        Math.floor(progress * totalFrames),
+        totalFrames - 1
+      );
+
+      const currentImg = PRELOADED_KNIFE_IMAGES[targetIndex];
+      if (currentImg && currentImg.complete) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(currentImg, 0, 0, canvas.width, canvas.height);
+      }
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        // Cleanly wipe canvas at completion of animation
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+  }, [duration]);
+
+  return (
+    <div
+      className="fixed pointer-events-none select-none rounded-xl overflow-hidden z-40"
+      style={{
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+        animation: isReduced
+          ? `omen-reduced-fade ${duration}ms ease-in-out forwards`
+          : undefined,
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        width={640}
+        height={360}
+        className="w-full h-full object-cover pointer-events-none select-none filter drop-shadow-[0_0_12px_rgba(225,29,72,0.65)]"
+      />
+    </div>
+  );
+};
+
+/**
+ * Safely query exactly one bounding rect per participant camera tile
+ */
+function queryCameraTiles(): TileRect[] {
+  if (typeof document === 'undefined') return [];
+
+  // Target exclusively the top-level participant aspect-video containers
+  const tiles = document.querySelectorAll('.aspect-video');
+  const found: TileRect[] = [];
+  const seen = new Set<string>();
+
+  tiles.forEach((tile) => {
+    const r = tile.getBoundingClientRect();
+    // Validate visible camera tile dimensions on screen
+    if (r.width > 80 && r.height > 60) {
+      // Coarse grid bucket to guarantee zero duplicate registrations
+      const key = `${Math.round(r.left / 20)}_${Math.round(r.top / 20)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        found.push({
+          top: r.top,
+          left: r.left,
+          width: r.width,
+          height: r.height,
+        });
+      }
+    }
+  });
+
+  return found;
+}
 
 /**
  * 🔪 KNIFE — "The Sudden Slash" (3,200 ms)
- * Stylized metallic blade with specular steel reflections performs a fast diagonal slash
- * followed by a glowing crimson-white kinetic slash trail and a brief 180ms stage micro-shake.
- * Strictly non-graphic: zero blood splatter or gore.
+ * - Targets ONLY the camera blocks (participant video tiles) on screen.
+ * - Slashes all camera blocks simultaneously with exactly ONE instance per camera block.
+ * - Plays 🔪-sound-horror.mp3 after exactly 100 milliseconds delay.
+ * - Triggers stage shake on impact in full intensity mode.
  */
 export const KnifeSlashReaction: React.FC<HorrorAnimationProps> = ({
   reaction,
@@ -13,12 +158,36 @@ export const KnifeSlashReaction: React.FC<HorrorAnimationProps> = ({
   onTriggerStageShake,
 }) => {
   const isReduced = intensity === 'reduced';
-  const isRtl = reaction.seed % 2 === 1;
-  const steelGradId = `knife-steel-${reaction.id}`;
-  const edgeGradId = `knife-edge-${reaction.id}`;
-  const arcGradId = `knife-arc-${reaction.id}`;
+  const duration = reaction.durationMs || 3200;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Trigger brief 180ms micro-shake precisely at slash impact (~22% of 3200ms = 700ms)
+  // Synchronously compute tiles on initial mount to eliminate duplicate / delayed player mount
+  const [tileRects, setTileRects] = useState<TileRect[]>(() => queryCameraTiles());
+
+  // 1. Play audio after EXACTLY 100 milliseconds
+  useEffect(() => {
+    const audioTimer = setTimeout(() => {
+      try {
+        const audio = new Audio(knifeAudioUrl);
+        audio.volume = 0.9;
+        audioRef.current = audio;
+        audio.play().catch(() => {});
+      } catch {
+        // Safe fallback for autoplay policies in automated test runners
+      }
+    }, 100);
+
+    return () => {
+      clearTimeout(audioTimer);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // 2. Trigger brief stage micro-shake precisely at slash impact
   useEffect(() => {
     if (isReduced || !onTriggerStageShake) return;
     const impactTimer = setTimeout(() => {
@@ -27,125 +196,39 @@ export const KnifeSlashReaction: React.FC<HorrorAnimationProps> = ({
     return () => clearTimeout(impactTimer);
   }, [isReduced, onTriggerStageShake]);
 
-  if (isReduced) {
-    return (
-      <div
-        data-testid="horror-reaction-knife"
-        data-intensity="reduced"
-        className="absolute inset-0 pointer-events-none flex items-center justify-center"
-        style={{ animation: `omen-reduced-fade ${reaction.durationMs}ms ease-in-out forwards` }}
-      >
-        <svg className="w-64 h-64 opacity-85" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-          <path
-            d="M40 200L200 40"
-            stroke="#e11d48"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeOpacity="0.75"
-          />
-          <path d="M168 44L196 36L140 112L126 98L168 44Z" fill="#cbd5e1" />
-        </svg>
-      </div>
-    );
-  }
+  // 3. Keep tile coordinates updated on viewport resize
+  useEffect(() => {
+    const updateTiles = () => {
+      const updated = queryCameraTiles();
+      if (updated.length > 0) {
+        setTileRects(updated);
+      }
+    };
+
+    // If initial query didn't find tiles (e.g. initial DOM layout settling), check once more next tick
+    if (tileRects.length === 0) {
+      const settleTimer = setTimeout(updateTiles, 30);
+      return () => clearTimeout(settleTimer);
+    }
+
+    window.addEventListener('resize', updateTiles);
+    return () => window.removeEventListener('resize', updateTiles);
+  }, [tileRects.length]);
 
   return (
     <div
       data-testid="horror-reaction-knife"
-      data-intensity="full"
-      className="absolute inset-0 pointer-events-none overflow-hidden"
+      data-intensity={intensity}
+      className="fixed inset-0 pointer-events-none select-none z-30"
     >
-      {/* Brief subtle crimson-dark distortion flash at impact */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 50%, rgba(225, 29, 72, 0.14), rgba(10, 5, 10, 0.58) 85%)',
-          animation: `omen-slash-flash ${reaction.durationMs}ms ease-out forwards`,
-        }}
-      />
-
-      {/* Glowing kinetic slash arc across viewport */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        viewBox="0 0 1000 1000"
-        preserveAspectRatio="none"
-        fill="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fff1f2" stopOpacity="0" />
-            <stop offset="35%" stopColor="#fecdd3" stopOpacity="0.95" />
-            <stop offset="65%" stopColor="#e11d48" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#881337" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d={isRtl ? 'M 140 140 Q 520 460 880 860' : 'M 860 140 Q 480 460 120 860'}
-          stroke={`url(#${arcGradId})`}
-          strokeWidth="12"
-          strokeLinecap="round"
-          strokeDasharray="1200"
-          style={{
-            filter: 'drop-shadow(0 0 14px rgba(244, 63, 94, 0.85))',
-            animation: `omen-slash-arc-draw ${reaction.durationMs}ms cubic-bezier(0.12, 0.9, 0.2, 1) forwards`,
-          }}
+      {tileRects.map((rect, idx) => (
+        <KnifeCameraTilePlayer
+          key={`slash-tile-${idx}`}
+          rect={rect}
+          duration={duration}
+          isReduced={isReduced}
         />
-      </svg>
-
-      {/* Stylized Metallic Knife SVG */}
-      <div
-        className="absolute left-0 top-0 pointer-events-none will-change-transform"
-        style={{
-          animation: `${isRtl ? 'omen-knife-blade-rtl' : 'omen-knife-blade-ltr'} ${reaction.durationMs}ms cubic-bezier(0.12, 0.9, 0.2, 1) forwards`,
-        }}
-      >
-        <svg
-          className="w-44 h-44 sm:w-56 sm:h-56 drop-shadow-[0_0_22px_rgba(255,255,255,0.3)]"
-          viewBox="0 0 220 220"
-          fill="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id={steelGradId} x1="40" y1="30" x2="160" y2="150" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#f8fafc" />
-              <stop offset="45%" stopColor="#94a3b8" />
-              <stop offset="100%" stopColor="#334155" />
-            </linearGradient>
-            <linearGradient id={edgeGradId} x1="30" y1="150" x2="170" y2="25" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#e2e8f0" />
-              <stop offset="50%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#cbd5e1" />
-            </linearGradient>
-          </defs>
-
-          {/* Blade spine & body */}
-          <path
-            d="M174 22C134 40 84 82 54 134L82 162C126 124 162 72 174 22Z"
-            fill={`url(#${steelGradId})`}
-          />
-          {/* Razor specular bevel */}
-          <path
-            d="M174 22C150 64 114 114 74 154L82 162C126 124 162 72 174 22Z"
-            fill={`url(#${edgeGradId})`}
-            fillOpacity="0.72"
-          />
-          {/* Bolster guard */}
-          <path d="M50 130L86 166L78 174L42 138Z" fill="#475569" />
-          {/* Dark handle */}
-          <path
-            d="M46 142L74 170L38 206C30 214 18 214 12 206C6 198 6 186 14 178L46 142Z"
-            fill="#18181b"
-            stroke="#3f3f46"
-            strokeWidth="2"
-          />
-          {/* Handle rivets */}
-          <circle cx="44" cy="168" r="2.8" fill="#a1a1aa" />
-          <circle cx="30" cy="182" r="2.8" fill="#a1a1aa" />
-        </svg>
-      </div>
+      ))}
     </div>
   );
 };
-
