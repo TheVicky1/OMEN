@@ -4,7 +4,7 @@ import batAudio1Url from '../sound/🦇-1.mpeg?url';
 import batAudio2Url from '../sound/🦇-2.mpeg?url';
 import batAudio3Url from '../sound/🦇-3.mpeg?url';
 
-// Eagerly load all 30 crisp, pinhole-free native 640x360 transparent bat frames
+// Eagerly load all 30 crisp, pinhole-free transparent bat frames
 const frameModules = import.meta.glob<string>('../animations/bat_frames/*.png', {
   eager: true,
   import: 'default',
@@ -27,41 +27,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const TOTAL_DURATION_MS = 2500;
-const NATIVE_W = 640;
-const NATIVE_H = 360;
-
-interface SwarmStream {
-  startMs: number;
-  endMs: number;
-  fadeInMs: number;
-  fadeOutMs: number;
-  /** Normalized Y band center (0..1 of viewport height) */
-  yNorm: number;
-  /** Scale relative to native 640x360 (<= 1.05 guarantees zero upscaling blur!) */
-  scale: number;
-  /** Horizontal start/end drift across viewport width */
-  xStartNorm: number;
-  xEndNorm: number;
-}
-
-// Staggered native-scale swarm streams sweep across the entire viewport for 2,500 ms with zero blur
-const SWARM_STREAMS: SwarmStream[] = [
-  // Wave 1: immediate left-to-right sweep across top, middle, and bottom
-  { startMs: 0, endMs: 1650, fadeInMs: 0, fadeOutMs: 300, yNorm: 0.18, scale: 0.95, xStartNorm: -0.05, xEndNorm: 0.55 },
-  { startMs: 0, endMs: 1750, fadeInMs: 0, fadeOutMs: 300, yNorm: 0.52, scale: 1.05, xStartNorm: 0.05, xEndNorm: 0.68 },
-  { startMs: 100, endMs: 1850, fadeInMs: 150, fadeOutMs: 300, yNorm: 0.84, scale: 0.85, xStartNorm: -0.08, xEndNorm: 0.50 },
-
-  // Wave 2: overlapping mid-flight streams carrying cleanly to 2,500 ms
-  { startMs: 750, endMs: 2500, fadeInMs: 220, fadeOutMs: 350, yNorm: 0.30, scale: 1.0, xStartNorm: 0.0, xEndNorm: 0.68 },
-  { startMs: 850, endMs: 2500, fadeInMs: 220, fadeOutMs: 350, yNorm: 0.66, scale: 0.92, xStartNorm: 0.08, xEndNorm: 0.72 },
-  { startMs: 950, endMs: 2500, fadeInMs: 220, fadeOutMs: 350, yNorm: 0.88, scale: 0.84, xStartNorm: -0.02, xEndNorm: 0.65 },
-];
+const TOTAL_DURATION_MS = 1900;
 
 /**
- * 🦇 BAT — "The Midnight Swarm" (2,500 ms)
- * - Full-screen crisp native-resolution transparent bat swarm (zero green screen, zero blur).
- * - Multi-stream overlapping 2,500ms continuous flight across the entire screen.
+ * 🦇 BAT — "The Midnight Swarm" (1,900 ms)
+ * - Full-screen cohesive transparent bat swarm (zero green screen, zero scattered tiles).
+ * - Smooth, continuous 1,900ms sweep across the entire viewport.
  * - Starts 🦇-1 (1x speed), 🦇-2 (2x speed), and 🦇-3 (2x speed) simultaneously.
  */
 export const BatSwarmReaction: React.FC<HorrorAnimationProps> = ({
@@ -106,7 +77,7 @@ export const BatSwarmReaction: React.FC<HorrorAnimationProps> = ({
     };
   }, []);
 
-  // 2. Render crisp 1:1 native-scale bat swarm streams across full viewport for 5,000 ms
+  // 2. Render single cohesive full-screen bat swarm for 1,900 ms
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || PRELOADED_BAT_IMAGES.length === 0) return;
@@ -137,36 +108,32 @@ export const BatSwarmReaction: React.FC<HorrorAnimationProps> = ({
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
 
+      const progress = Math.min(elapsed / TOTAL_DURATION_MS, 1);
+      const frameIdx = Math.min(
+        Math.floor(progress * totalFrames),
+        totalFrames - 1
+      );
+
+      // Smooth fade out in the last 250ms
+      let alpha = isReduced ? 0.65 : 1;
+      const fadeOutStart = TOTAL_DURATION_MS - 250;
+      if (elapsed > fadeOutStart) {
+        alpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 250);
+      }
+
       ctx.clearRect(0, 0, vw, vh);
 
-      for (const stream of SWARM_STREAMS) {
-        if (elapsed < stream.startMs || elapsed > stream.endMs) continue;
+      const img = PRELOADED_BAT_IMAGES[frameIdx];
+      if (img && img.complete && img.naturalWidth > 0 && alpha > 0.01) {
+        // Cover the entire viewport cleanly as one cohesive flock
+        const scale = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
+        const drawW = img.naturalWidth * scale;
+        const drawH = img.naturalHeight * scale;
+        const drawX = (vw - drawW) / 2;
+        const drawY = (vh - drawH) / 2;
 
-        const streamElapsed = elapsed - stream.startMs;
-        const streamDuration = stream.endMs - stream.startMs;
-        const progress = Math.min(streamElapsed / streamDuration, 1);
-        const frameIdx = Math.min(
-          Math.floor(progress * totalFrames),
-          totalFrames - 1
-        );
-
-        let alpha = 1;
-        if (stream.fadeInMs > 0 && streamElapsed < stream.fadeInMs) {
-          alpha = streamElapsed / stream.fadeInMs;
-        } else if (stream.fadeOutMs > 0 && streamElapsed > streamDuration - stream.fadeOutMs) {
-          alpha = Math.max(0, (streamDuration - streamElapsed) / stream.fadeOutMs);
-        }
-
-        const img = PRELOADED_BAT_IMAGES[frameIdx];
-        if (img && img.complete && img.naturalWidth > 0 && alpha > 0.01) {
-          const drawW = NATIVE_W * stream.scale;
-          const drawH = NATIVE_H * stream.scale;
-          const drawX = (stream.xStartNorm + (stream.xEndNorm - stream.xStartNorm) * progress) * vw;
-          const drawY = stream.yNorm * vh - drawH / 2;
-
-          ctx.globalAlpha = isReduced ? alpha * 0.65 : alpha;
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
-        }
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
       }
 
       ctx.globalAlpha = 1;
