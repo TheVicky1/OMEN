@@ -337,7 +337,8 @@ export function Scanner() {
     setLogs([]);
     setPhase("initializing");
     audio.startAmbience();
-    playSound("sonar", 0.9);
+    playSound("iseeyou", 1.0);
+    playSound("sonar", 0.7);
 
     addLog("INITIALIZING PARANORMAL FREQUENCY CALIBRATION...");
 
@@ -359,8 +360,7 @@ export function Scanner() {
     timers.current.push(
       window.setTimeout(() => {
         setPhase("final-event");
-        audio.playCloseWhisper();
-        playSound("whisper", 0.95);
+        playSound("iseeyou", 1.0);
         addLog("CRITICAL: BREACH AT LENS PERIMETER.", true, true);
       }, 1700)
     );
@@ -499,7 +499,7 @@ export function Scanner() {
                   className="flex w-full items-center justify-center gap-2.5 rounded-full bg-bone px-6 py-3 font-omen text-xs font-bold uppercase tracking-[0.16em] text-void transition hover:bg-white hover:shadow-[0_0_24px_rgba(255,255,255,0.4)] active:scale-95"
                 >
                   <ScanLine size={15} />
-                  <span>Scan for anomalies</span>
+                  <span>Run anomalies scan</span>
                 </button>
               )}
 

@@ -6,7 +6,6 @@ import { Scanner } from "./components/Scanner";
 import { Stages } from "./components/Stages";
 import { OmenTerminal } from "./components/OmenTerminal";
 import { DualReality } from "./components/DualReality";
-import { Encounters } from "./components/Encounters";
 import { Safety } from "./components/Safety";
 import { FAQ } from "./components/FAQ";
 import { FinalCTA, Footer } from "./components/FinalCTA";
@@ -91,7 +90,6 @@ export default function App() {
             <Simulator onFullPossession={triggerPossession} />
             <Scanner />
             <Stages />
-            <Encounters />
             <OmenTerminal />
             <DualReality />
             <Safety />

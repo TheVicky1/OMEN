@@ -214,10 +214,14 @@ export function Stages() {
 
   const pick = (n: number) => {
     setS(n);
-    if (n <= 2) {
-      playSound("clock", 0.85);
+    if (n === 1) {
+      playSound("glassbreaking", 0.95);
+    } else if (n === 2) {
+      playSound("horrorimpact", 0.95);
+    } else if (n === 3) {
+      playSound("echoscream", 0.95);
     } else {
-      playSound("whisper", 0.95);
+      playSound("possession", 1.0);
     }
     playCue(stages[n - 1].cue);
   };

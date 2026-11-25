@@ -42,7 +42,11 @@ export type SoundEffect =
   | "parchment"
   | "bone"
   | "latch"
-  | "drip";
+  | "drip"
+  | "iseeyou"
+  | "glassbreaking"
+  | "horrorimpact"
+  | "echoscream";
 
 const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
   ambient: {
@@ -117,6 +121,22 @@ const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> =
     primary: "/sounds/pipe-drip.mp3",
     fallback: "/sounds/pipe drip.mp3",
   },
+  iseeyou: {
+    primary: "/sounds/i-see-you.mp3",
+    fallback: "/sounds/i see you.mp3",
+  },
+  glassbreaking: {
+    primary: "/sounds/glass-breaking.mp3",
+    fallback: "/sounds/glass breaking.mp3",
+  },
+  horrorimpact: {
+    primary: "/sounds/horror-impact.mp3",
+    fallback: "/sounds/horror impact.mp3",
+  },
+  echoscream: {
+    primary: "/sounds/echo-scream.mp3",
+    fallback: "/sounds/echo scream.mp3",
+  },
 };
 
 export const SFX_DURATIONS: Record<SoundEffect, number> = {
@@ -138,6 +158,10 @@ export const SFX_DURATIONS: Record<SoundEffect, number> = {
   surge: 2500,
   possession: 3500,
   drip: 2800,
+  iseeyou: 2900,
+  glassbreaking: 1600,
+  horrorimpact: 4100,
+  echoscream: 4500,
 };
 
 export type Cue =
