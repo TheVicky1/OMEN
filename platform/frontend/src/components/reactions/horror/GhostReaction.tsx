@@ -25,11 +25,11 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const TOTAL_DURATION_MS = 1000;
+const TOTAL_DURATION_MS = 1650;
 
 /**
- * 👻 GHOST — "The Phantom Crossing" (1,000 ms)
- * - Plays 👻-horror-animation across 1,000ms with solid-opacity frames (zero alpha-dip blinking)
+ * 👻 GHOST — "The Phantom Crossing" (1,650 ms)
+ * - Plays 👻-horror-animation across 1,650ms with solid-opacity frames (zero alpha-dip blinking)
  *   and continuous 60fps forward lunge scaling.
  * - Plays 👻-sound-horror.mp3 at 2.5x speed synchronized with the animation.
  */
@@ -40,7 +40,7 @@ export const GhostReaction: React.FC<HorrorAnimationProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // 1. Play 👻-sound-horror.mp3 at 2.5x speed and stop cleanly at 900 ms
+  // 1. Play 👻-sound-horror.mp3 at 2.5x speed and stop cleanly at 1,650 ms
   useEffect(() => {
     try {
       const audio = new Audio(ghostAudioUrl);
@@ -70,7 +70,7 @@ export const GhostReaction: React.FC<HorrorAnimationProps> = ({
     };
   }, []);
 
-  // 2. Smooth 60fps cross-blended 3,500 ms ghost lunge animation on full-screen HD canvas
+  // 2. Smooth 60fps solid-opacity 1,650 ms ghost lunge animation on full-screen HD canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || PRELOADED_GHOST_IMAGES.length === 0) return;
