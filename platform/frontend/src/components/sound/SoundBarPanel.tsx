@@ -8,10 +8,19 @@ import {
   AlertCircle,
   Search,
 } from 'lucide-react';
-import { HORROR_SOUND_MANIFEST } from '../../services/horrorSoundManifest';
+import { HORROR_SOUND_MANIFEST, type HorrorSoundEntry } from '../../services/horrorSoundManifest';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import type { ActiveSoundSnapshot } from '../../services/horrorAudioManager';
 import { SoundCard } from './SoundCard';
+
+export const COLLAPSED_SUGGESTED_SOUND_IDS = [
+  'ghost-scream',
+  'women-scream',
+  'coming-for-you',
+  'glitch',
+  'music-box',
+  'fm-static',
+] as const;
 
 export interface SoundBarPanelProps {
   isOpen: boolean;
@@ -78,12 +87,22 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
     return sounds;
   }, [searchQuery]);
 
+  const soundMap = useMemo(() => {
+    return new Map(HORROR_SOUND_MANIFEST.map((s) => [s.id, s]));
+  }, []);
+
+  const collapsedSounds = useMemo(() => {
+    return COLLAPSED_SUGGESTED_SOUND_IDS.map((id) => soundMap.get(id)).filter(
+      (s): s is HorrorSoundEntry => Boolean(s)
+    );
+  }, [soundMap]);
+
   if (!isOpen) return null;
 
   const activeIds = new Set(activeSounds.map((s) => s.soundId));
   const unavailableSet = new Set(unavailableSoundIds);
   const isExpanded = showAll || searchQuery.trim().length > 0;
-  const displayedSounds = isExpanded ? filteredSounds : filteredSounds.slice(0, 6);
+  const displayedSounds = isExpanded ? filteredSounds : collapsedSounds;
 
   return (
     <div
