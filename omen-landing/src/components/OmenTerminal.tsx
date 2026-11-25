@@ -53,21 +53,31 @@ export function OmenTerminal() {
   const [val, setVal] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const fb = useRef(0);
+  const hasLaughed = useRef(false);
+  const msgSoundIndex = useRef(0);
+  const msgSounds = ["latch", "surge", "charge"] as const;
 
   // Auto-scroll on new characters or lines
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [lines, shown]);
 
+  const handleSectionHover = () => {
+    if (!hasLaughed.current) {
+      hasLaughed.current = true;
+      playSound("ghostlaugh", 0.95);
+    }
+  };
+
   const sendMessage = (text: string) => {
     const q = text.trim().slice(0, 120);
     if (!q) return;
-    playSound("mechanical", 0.85);
+    const soundToPlay = msgSounds[msgSoundIndex.current % msgSounds.length];
+    msgSoundIndex.current++;
+    playSound(soundToPlay, 0.85);
+
     const hit = replies.find(([re]) => re.test(q));
     const reply = hit ? hit[1] : fallback[fb.current++ % fallback.length];
     setLines((l) => [...l.slice(-20), { who: "you", text: q }, { who: "omen", text: reply }]);
     setVal("");
-    window.setTimeout(() => {
-      playSound("whisper", 0.65);
-    }, 180);
   };
 
   const submit = (e: FormEvent) => {
@@ -76,7 +86,7 @@ export function OmenTerminal() {
   };
 
   return (
-    <section id="terminal" className="relative scroll-mt-24 py-14 md:py-18">
+    <section id="terminal" onMouseEnter={handleSectionHover} className="relative scroll-mt-24 py-14 md:py-18">
       <div className="container-x">
         <SectionHead eyebrow="It knows you're here" title={<>Talk to <span className="chroma italic text-blood-glow">OMEN.</span></>} />
         <div ref={ref} className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#8F1D2C]/40 bg-[#060608]/95 shadow-[0_0_60px_-20px_rgba(181,43,60,0.45)]">
@@ -142,11 +152,6 @@ export function OmenTerminal() {
             <input
               value={val}
               onChange={(e) => setVal(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter" && e.key.length === 1) {
-                  playSound("mechanical", 0.35);
-                }
-              }}
               maxLength={120}
               aria-label="Message to OMEN"
               placeholder="type something or select a quick prompt above…"

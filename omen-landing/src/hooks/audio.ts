@@ -46,7 +46,8 @@ export type SoundEffect =
   | "iseeyou"
   | "glassbreaking"
   | "horrorimpact"
-  | "echoscream";
+  | "echoscream"
+  | "ghostlaugh";
 
 const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
   ambient: {
@@ -137,6 +138,10 @@ const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> =
     primary: "/sounds/echo-scream.mp3",
     fallback: "/sounds/echo scream.mp3",
   },
+  ghostlaugh: {
+    primary: "/sounds/ghost-laugh.mp3",
+    fallback: "/sounds/ghost laugh.mp3",
+  },
 };
 
 export const SFX_DURATIONS: Record<SoundEffect, number> = {
@@ -162,6 +167,7 @@ export const SFX_DURATIONS: Record<SoundEffect, number> = {
   glassbreaking: 1600,
   horrorimpact: 4100,
   echoscream: 4500,
+  ghostlaugh: 4600,
 };
 
 export type Cue =
