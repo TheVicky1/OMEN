@@ -25,11 +25,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const TOTAL_DURATION_MS = 200;
+const TOTAL_DURATION_MS = 2000;
 
 /**
- * 👻 GHOST — "The Phantom Crossing" (200 ms)
- * - Plays 👻-horror-animation at high speed, finishing all 9 lunge frames completely within 200ms.
+ * 👻 GHOST — "The Phantom Crossing" (2,000 ms)
+ * - Plays 👻-horror-animation smoothly across 2,000ms with 60fps cross-blended frames
+ *   and continuous forward lunge scaling.
  * - Plays 👻-sound-horror.mp3 synchronized with the animation.
  */
 export const GhostReaction: React.FC<HorrorAnimationProps> = ({
@@ -107,12 +108,12 @@ export const GhostReaction: React.FC<HorrorAnimationProps> = ({
       const idxB = Math.min(idxA + 1, totalFrames - 1);
       const blend = exactFrame - idxA;
 
-      // Smooth fade-in (first 25ms) & fade-out (last 35ms)
+      // Smooth fade-in (first 120ms) & fade-out (last 220ms)
       let masterAlpha = isReduced ? 0.65 : 1;
-      if (elapsed < 25) {
-        masterAlpha *= elapsed / 25;
-      } else if (elapsed > TOTAL_DURATION_MS - 35) {
-        masterAlpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 35);
+      if (elapsed < 120) {
+        masterAlpha *= elapsed / 120;
+      } else if (elapsed > TOTAL_DURATION_MS - 220) {
+        masterAlpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 220);
       }
 
       // Subtle continuous forward lunge zoom
