@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { HorrorAnimationProps } from './types';
 import zombieAudioUrl from '../sound/🧟-sound-horror.mp3';
 import fallbackGifUrl from '../animations/🧟-horror-animation.gif';
 
-// Eagerly load all 30 HD transparent zombie frames
+// Eagerly load all 23 unbroken HD 1280x720 transparent zombie frames (zombie_07..zombie_29)
 const frameModules = import.meta.glob<string>('../animations/zombie_frames/*.png', {
   eager: true,
   import: 'default',
@@ -13,7 +13,7 @@ const ZOMBIE_FRAMES: string[] = Object.keys(frameModules)
   .sort()
   .map((key) => frameModules[key]);
 
-// Preload & pre-decode all 30 zombie frames once globally to eliminate any decode stutter
+// Preload & pre-decode all zombie frames once globally to eliminate decode stutter
 const PRELOADED_ZOMBIE_IMAGES: HTMLImageElement[] = [];
 if (typeof window !== 'undefined') {
   ZOMBIE_FRAMES.forEach((src) => {
@@ -27,12 +27,10 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * 🧟 ZOMBIE — "The Undead Jumpscare"
- * - Live-action realistic undead zombie with decaying rotten flesh, crazy eyes, bloody torn shirt,
- *   and roaring gaping jaw.
- * - 30 HD transparent frames rendered at 60fps on a hardware-accelerated full-screen canvas.
- * - Synchronized real guttural undead voice: low throat rattle rising into an ear-piercing snarling roar.
- * - Cinematic bloody vignette, explosive forward lunge scaling, screen tremor, and visceral blood splatters.
+ * 🧟 ZOMBIE — "The Undead Jumpscare" (2,800 ms)
+ * - 23 unbroken HD 1280x720 transparent frames rendered at 60fps on a DPR-aware canvas,
+ *   anchored flush to the bottom-center of the viewport with feathered edges.
+ * - Synchronized scary possession roar audio track (`🧟-sound-horror.mp3`).
  */
 export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
   reaction,
@@ -43,13 +41,13 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
   const duration = reaction.durationMs || 2800;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [showBloodSplatter, setShowBloodSplatter] = useState(false);
 
-  // 1. Play real undead voice audio track synchronized with reaction lifecycle
+  // 1. Play synchronized scary zombie roar audio
   useEffect(() => {
     try {
       const audio = new Audio(zombieAudioUrl);
-      audio.volume = isReduced ? 0.6 : 0.95;
+      audio.volume = isReduced ? 0.55 : 0.92;
+      audio.playbackRate = 1.3;
       audioRef.current = audio;
       audio.play().catch(() => {
         // Safe fallback for autoplay policies in automated test runners
@@ -76,21 +74,17 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
     };
   }, [duration, isReduced]);
 
-  // 2. Trigger stage shake and blood splatters right as the zombie lunges and roars
+  // 2. Trigger subtle stage shake when the zombie lunges into full roar
   useEffect(() => {
     if (isReduced) return;
-
-    // The zombie's jaw snaps open at ~40% into the duration (around 1,100ms)
-    const roarTime = duration * 0.4;
     const roarTimer = setTimeout(() => {
-      setShowBloodSplatter(true);
       onTriggerStageShake?.();
-    }, roarTime);
+    }, Math.round(duration * 0.4));
 
     return () => clearTimeout(roarTimer);
   }, [duration, isReduced, onTriggerStageShake]);
 
-  // 3. Smooth 60fps canvas frame rendering with dynamic jumpscare forward lunge
+  // 3. Smooth 60fps DPR-aware canvas rendering anchored flush at bottom center
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || PRELOADED_ZOMBIE_IMAGES.length === 0) return;
@@ -127,32 +121,29 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
         totalFrames - 1
       );
 
-      // Master opacity: quick 80ms fade-in, steady, then fade-out in last 180ms
-      let masterAlpha = isReduced ? 0.75 : 1;
-      if (elapsed < 80) {
-        masterAlpha *= elapsed / 80;
-      } else if (elapsed > duration - 180) {
-        masterAlpha *= Math.max(0, (duration - elapsed) / 180);
+      // Smooth fade-in (first 100ms) and fade-out (last 200ms)
+      let masterAlpha = isReduced ? 0.72 : 1;
+      if (elapsed < 100) {
+        masterAlpha *= elapsed / 100;
+      } else if (elapsed > duration - 200) {
+        masterAlpha *= Math.max(0, (duration - elapsed) / 200);
       }
 
-      // Dynamic cinematic jumpscare forward lunge:
-      // - Phase 1 (progress < 0.38): slow menacing creep (scale 0.88 -> 0.95)
-      // - Phase 2 (progress >= 0.38): explosive lunge forward (scale 0.95 -> 1.28) with screen shake
-      let lungeScale = 1.0;
+      // Crisp, restrained forward lunge (0.86 -> 1.04) so HD resolution stays sharp
+      let lungeScale = 0.92;
       let shakeX = 0;
       let shakeY = 0;
 
       if (!isReduced) {
         if (progress < 0.38) {
-          lungeScale = 0.88 + (progress / 0.38) * 0.07;
+          lungeScale = 0.86 + (progress / 0.38) * 0.06;
         } else {
           const lungeProgress = (progress - 0.38) / 0.62;
-          lungeScale = 0.95 + Math.pow(lungeProgress, 0.7) * 0.33;
-          // Violent tremor during the roar
-          if (lungeProgress < 0.75) {
-            const tremor = (1 - lungeProgress / 0.75) * 8;
+          lungeScale = 0.92 + Math.pow(lungeProgress, 0.75) * 0.12;
+          if (lungeProgress < 0.7) {
+            const tremor = (1 - lungeProgress / 0.7) * 4;
             shakeX = Math.sin(now * 0.08) * tremor;
-            shakeY = Math.cos(now * 0.09) * tremor;
+            shakeY = Math.cos(now * 0.09) * (tremor * 0.5);
           }
         }
       }
@@ -161,11 +152,13 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
 
       const img = PRELOADED_ZOMBIE_IMAGES[frameIdx];
       if (img && img.complete && img.naturalWidth > 0 && masterAlpha > 0.01) {
-        const fitScale = Math.min(vw / img.naturalWidth, vh / img.naturalHeight) * lungeScale;
+        const fitScale =
+          Math.min((vw * 0.9) / img.naturalWidth, (vh * 0.9) / img.naturalHeight) *
+          lungeScale;
         const drawW = img.naturalWidth * fitScale;
         const drawH = img.naturalHeight * fitScale;
         const drawX = (vw - drawW) / 2 + shakeX;
-        const drawY = (vh - drawH) / 2 + shakeY + 20;
+        const drawY = vh - drawH + Math.max(0, shakeY);
 
         ctx.globalAlpha = masterAlpha;
         ctx.drawImage(img, drawX, drawY, drawW, drawH);
@@ -194,62 +187,29 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
       data-intensity={intensity}
       className="fixed inset-0 w-screen h-screen pointer-events-none select-none z-30 overflow-hidden"
     >
-      {/* 1. Cinematic dark blood-red horror vignette */}
+      {/* Clean, subtle dark edge vignette */}
       {!isReduced && (
         <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 50% 50%, transparent 30%, rgba(35, 4, 4, 0.65) 75%, rgba(10, 0, 0, 0.88) 100%)',
-            animation: `omen-zombie-vignette ${duration}ms ease-in-out forwards`,
+              'radial-gradient(circle at 50% 55%, transparent 42%, rgba(0, 0, 0, 0.58) 100%)',
           }}
         />
       )}
 
-      {/* 2. Realistic blood splatters across the screen when the zombie roars */}
-      {showBloodSplatter && !isReduced && (
-        <div className="absolute inset-0 pointer-events-none z-40 overflow-hidden">
-          {/* Top-left splatter */}
-          <div
-            className="absolute top-6 left-10 w-44 h-44 rounded-full pointer-events-none opacity-80 filter blur-[0.5px]"
-            style={{
-              background: 'radial-gradient(circle at 35% 35%, rgba(185, 28, 28, 0.85), rgba(127, 29, 29, 0.4) 65%, transparent 75%)',
-              clipPath: 'polygon(20% 0%, 80% 10%, 100% 35%, 85% 70%, 95% 95%, 50% 80%, 15% 90%, 0% 50%, 10% 25%)',
-              animation: 'omen-blood-spray 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            }}
-          />
-          {/* Bottom-right splatter */}
-          <div
-            className="absolute bottom-10 right-14 w-56 h-56 rounded-full pointer-events-none opacity-75 filter blur-[0.5px]"
-            style={{
-              background: 'radial-gradient(circle at 45% 45%, rgba(153, 27, 27, 0.9), rgba(100, 15, 15, 0.45) 60%, transparent 75%)',
-              clipPath: 'polygon(30% 0%, 75% 15%, 90% 45%, 100% 85%, 65% 95%, 35% 85%, 10% 75%, 0% 30%, 15% 15%)',
-              animation: 'omen-blood-spray 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            }}
-          />
-          {/* Center spray drops */}
-          <div
-            className="absolute top-1/3 right-1/4 w-20 h-20 rounded-full pointer-events-none opacity-70"
-            style={{
-              background: 'radial-gradient(circle, rgba(220, 38, 38, 0.8), transparent 70%)',
-              animation: 'omen-blood-spray 1s ease-out forwards',
-            }}
-          />
-        </div>
-      )}
-
-      {/* 3. Hardware-accelerated full-screen 60fps canvas */}
+      {/* Hardware-accelerated full-screen 60fps canvas */}
       <canvas
         ref={canvasRef}
-        className="relative w-full h-full pointer-events-none select-none filter contrast-110 drop-shadow-[0_0_45px_rgba(185,28,28,0.35)]"
+        className="relative w-full h-full pointer-events-none select-none"
       />
 
-      {/* 4. Headless fallback for jsdom / automated testing environments */}
+      {/* Headless fallback for jsdom / automated testing environments */}
       <noscript>
         <img
           src={fallbackGifUrl}
           alt="Zombie Jumpscare Reaction"
-          className="w-auto h-[90vh] object-contain mx-auto"
+          className="w-auto h-[85vh] object-contain mx-auto"
         />
       </noscript>
     </div>
