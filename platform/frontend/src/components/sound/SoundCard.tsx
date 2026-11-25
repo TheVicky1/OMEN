@@ -1,5 +1,5 @@
 import React from 'react';
-import { Headphones, Radio, AlertTriangle } from 'lucide-react';
+import { Headphones, AlertTriangle, Volume2 } from 'lucide-react';
 import type { HorrorSoundEntry } from '../../services/horrorSoundManifest';
 
 interface SoundCardProps {
@@ -21,73 +21,80 @@ export const SoundCard: React.FC<SoundCardProps> = ({
   onPreview,
   onBroadcast,
 }) => {
-  const durationSec = (sound.durationMs / 1000).toFixed(1);
   const broadcastDisabled = !canBroadcast || isCooldownActive || isUnavailable;
 
   return (
     <div
       data-testid={`sound-card-${sound.id}`}
-      className={`p-3 rounded-xl border transition-all ${
+      className={`group relative flex items-center h-11 px-2.5 rounded-lg border transition-all duration-150 select-none ${
         isPlaying
-          ? 'bg-rose-950/35 border-rose-500/70 shadow-[0_0_18px_rgba(225,29,72,0.2)]'
-          : 'bg-zinc-900/70 border-zinc-800/90 hover:border-zinc-700'
+          ? 'bg-rose-950/70 border-rose-500 shadow-[0_0_14px_rgba(225,29,72,0.4)] ring-1 ring-rose-500/50'
+          : isUnavailable
+            ? 'bg-[#2b2d31]/50 border-[#383a40]/30 opacity-70 hover:opacity-85'
+            : 'bg-[#2b2d31] hover:bg-[#35373c] active:bg-[#3b3e45] border-[#383a40]/60 hover:border-zinc-500/40'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-xs font-semibold text-zinc-100 truncate">{sound.name}</h3>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">
-              {sound.kind === 'ambience' ? 'Ambience' : 'SFX'} · {durationSec}s
-            </span>
-            {isPlaying && (
-              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-rose-600/30 text-rose-300 animate-pulse">
-                Playing
-              </span>
-            )}
-          </div>
-          <p className="text-[11px] text-zinc-400 mt-1 line-clamp-2">{sound.description}</p>
-        </div>
-      </div>
+      {/* Main Broadcast Button (Discord-style Sound Tile) */}
+      <button
+        type="button"
+        onClick={() => onBroadcast(sound.id)}
+        disabled={broadcastDisabled}
+        aria-label={`Play ${sound.name} for everyone`}
+        title={
+          isUnavailable
+            ? 'Audio asset pending — cannot broadcast'
+            : isCooldownActive
+              ? 'Cooldown active — wait a moment'
+              : `Play ${sound.name} for everyone in room`
+        }
+        className="flex-1 flex items-center min-w-0 h-full text-left cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none"
+      >
+        {/* Resonant Icon / Emoji */}
+        <span className="text-lg sm:text-xl mr-2 shrink-0 transition-transform duration-150 group-hover:scale-110">
+          {sound.emoji || '🔊'}
+        </span>
 
-      {isUnavailable && (
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/40 border border-amber-800/50 rounded-lg px-2 py-1">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>Audio asset pending</span>
-        </div>
-      )}
+        {/* Sound Name (Discord typography) */}
+        <span className="text-xs sm:text-[13px] font-medium text-[#dbdee1] group-hover:text-white truncate">
+          {sound.name.toLowerCase()}
+        </span>
+      </button>
 
-      <div className="mt-2.5 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onPreview(sound.id)}
-          aria-label={`Preview ${sound.name} privately`}
-          title="Preview privately (only you hear this)"
-          className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-        >
-          <Headphones className="w-3.5 h-3.5 text-sky-400" />
-          <span>Preview</span>
-        </button>
+      {/* Trailing Controls: Status Badge & Private Preview */}
+      <div className="flex items-center gap-1 shrink-0 ml-1">
+        {isPlaying ? (
+          <span
+            title="Playing in room"
+            className="flex items-center text-rose-400 animate-pulse px-1"
+          >
+            <Volume2 className="w-3.5 h-3.5 animate-bounce" />
+          </span>
+        ) : (
+          /* Private Preview Button (Discord-style headphone audition icon) */
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onPreview(sound.id);
+            }}
+            aria-label={`Preview ${sound.name} privately`}
+            title="Preview privately (only you hear this)"
+            className="p-1 rounded text-zinc-400 hover:text-sky-300 hover:bg-zinc-700/60 opacity-60 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer focus-visible:outline-none"
+          >
+            <Headphones className="w-3.5 h-3.5" />
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onBroadcast(sound.id)}
-          disabled={broadcastDisabled}
-          aria-label={`Play ${sound.name} for everyone`}
-          title={
-            isUnavailable
-              ? 'Audio asset pending — cannot broadcast'
-              : isCooldownActive
-                ? 'Cooldown active — wait a moment'
-                : 'Play for everyone in room'
-          }
-          className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-        >
-          <Radio className="w-3.5 h-3.5" />
-          <span>Play for Room</span>
-        </button>
+        {isUnavailable && (
+          <span
+            title="Audio asset pending"
+            className="flex items-center gap-1 text-[10px] font-medium text-amber-300 bg-amber-950/70 border border-amber-800/60 rounded px-1 py-0.2 shrink-0"
+          >
+            <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+            <span className="text-[9px]">Audio asset pending</span>
+          </span>
+        )}
       </div>
     </div>
   );
 };
-
