@@ -20,20 +20,23 @@ interface TileRect {
 }
 
 /**
- * Preload all 30 PNG frames once globally to eliminate re-decoding
+ * Preload and pre-decode all 30 HD PNG frames once globally to eliminate playback stutter
  */
 const PRELOADED_KNIFE_IMAGES: HTMLImageElement[] = [];
 if (typeof window !== 'undefined') {
   KNIFE_FRAMES.forEach((src) => {
     const img = new Image();
     img.src = src;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
     PRELOADED_KNIFE_IMAGES.push(img);
   });
 }
 
 /**
  * Individual Camera Block Knife Slash Player
- * Uses HTML5 Canvas for true 32-bit alpha transparency (ZERO green screen, ZERO palette artifacts).
+ * Uses 1280x720 HD HTML5 Canvas for true 32-bit alpha transparency and buttery-smooth playback.
  */
 const KnifeCameraTilePlayer: React.FC<{
   rect: TileRect;
@@ -49,17 +52,27 @@ const KnifeCameraTilePlayer: React.FC<{
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
     let rafId = 0;
+    let lastDrawnIndex = -1;
     const startTime = performance.now();
     const animDuration = Math.min(duration, 3000); // 30 frames @ 100ms
     const totalFrames = PRELOADED_KNIFE_IMAGES.length;
 
-    // Draw initial frame
-    const firstImg = PRELOADED_KNIFE_IMAGES[0];
-    if (firstImg && firstImg.complete) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(firstImg, 0, 0, canvas.width, canvas.height);
-    }
+    const drawIndex = (idx: number) => {
+      if (idx === lastDrawnIndex) return;
+      const img = PRELOADED_KNIFE_IMAGES[idx];
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        lastDrawnIndex = idx;
+      }
+    };
+
+    // Draw initial frame immediately
+    drawIndex(0);
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
@@ -69,11 +82,7 @@ const KnifeCameraTilePlayer: React.FC<{
         totalFrames - 1
       );
 
-      const currentImg = PRELOADED_KNIFE_IMAGES[targetIndex];
-      if (currentImg && currentImg.complete) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(currentImg, 0, 0, canvas.width, canvas.height);
-      }
+      drawIndex(targetIndex);
 
       if (progress < 1) {
         rafId = requestAnimationFrame(tick);
@@ -86,7 +95,7 @@ const KnifeCameraTilePlayer: React.FC<{
     rafId = requestAnimationFrame(tick);
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
   }, [duration]);
 
@@ -105,9 +114,9 @@ const KnifeCameraTilePlayer: React.FC<{
     >
       <canvas
         ref={canvasRef}
-        width={640}
-        height={360}
-        className="w-full h-full object-cover pointer-events-none select-none filter drop-shadow-[0_0_12px_rgba(225,29,72,0.65)]"
+        width={1280}
+        height={720}
+        className="w-full h-full object-cover pointer-events-none select-none"
       />
     </div>
   );
