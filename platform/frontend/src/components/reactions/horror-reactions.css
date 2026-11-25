@@ -275,6 +275,47 @@
   }
 }
 
+@keyframes omen-zombie-vignette {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes omen-blood-spray {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translate3d(0, 0, 0);
+  }
+  15% {
+    opacity: 0.95;
+    transform: scale(1.08) translate3d(0, 4px, 0);
+  }
+  30% {
+    opacity: 0.85;
+    transform: scale(1.0) translate3d(0, 8px, 0);
+  }
+  80% {
+    opacity: 0.7;
+    transform: scale(1.0) translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.98) translate3d(0, 24px, 0);
+  }
+}
+
 /* --- 4. BAT SWARM: The Midnight Swarm (4.6s) --- */
 @keyframes omen-vignette-pulse {
   0% {

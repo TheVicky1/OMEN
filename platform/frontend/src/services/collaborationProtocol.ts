@@ -39,8 +39,8 @@ export const HORROR_REACTION_META: Record<AllowedEmoji, HorrorReactionMetadata> 
     emoji: '🧟',
     key: 'zombie',
     label: 'Zombie',
-    title: 'The Undead Awakening',
-    durationMs: 5200,
+    title: 'The Undead Jumpscare',
+    durationMs: 2800,
   },
   '🦇': {
     emoji: '🦇',
