@@ -1,161 +1,244 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { HorrorAnimationProps } from './types';
+import candleAudioUrl from '../sound/🕯️-sound-horror.mp3';
+
+// Eagerly load all 30 cropped, watermark-free transparent PNG frames
+const frameModules = import.meta.glob<string>('../animations/candle_frames/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+const CANDLE_FRAMES: string[] = Object.keys(frameModules)
+  .sort()
+  .map((key) => frameModules[key]);
+
+// Preload all 30 candle frames once globally for instant 60fps playback
+const PRELOADED_CANDLE_IMAGES: HTMLImageElement[] = [];
+if (typeof window !== 'undefined') {
+  CANDLE_FRAMES.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+    PRELOADED_CANDLE_IMAGES.push(img);
+  });
+}
+
+// Track latest cursor position globally so the candle spawns right under the pointer on click
+let lastKnownMouseX: number | null = null;
+let lastKnownMouseY: number | null = null;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      lastKnownMouseX = e.clientX;
+      lastKnownMouseY = e.clientY;
+    },
+    { passive: true }
+  );
+}
+
+const EFFECT_DURATION_MS = 5000;
+const CURSOR_AUDIO_DELAY_MS = 100;
 
 /**
- * 🕯️ CANDLE — "The Haunted Flame" (5,500 ms)
- * Screen dims gently, a foreground pillar candle materializes with warm candlelight,
- * flickers organically, surges and gutters as a mysterious dark shadow passes behind it,
- * then extinguishes instantaneously, leaving a rising curling smoke trail.
+ * 🕯️ CANDLE — "The Haunted Flame" (5,000 ms)
+ * - Immediately dims the entire screen to 100% darkness at t = 0ms.
+ * - After 100ms:
+ *   1. Replaces the native cursor with the animated 🕯️-horror-animation.
+ *   2. Plays 🕯️-sound-horror.mp3.
+ *   3. Casts a small circular candle glow / spotlight following the cursor wherever it goes.
+ * - Lasts 5,000ms total for both the animation and sound, then restores everything cleanly.
  */
 export const CandleReaction: React.FC<HorrorAnimationProps> = ({
-  reaction,
   intensity,
-  isLowPower,
 }) => {
   const isReduced = intensity === 'reduced';
-  const leftPercent = 44 + (reaction.seed % 12); // 44% - 55% foreground center
-  const waxGradId = `candle-wax-${reaction.id}`;
-  const auraGradId = `candle-aura-${reaction.id}`;
-  const flameGradId = `candle-flame-${reaction.id}`;
+  const [cursorActive, setCursorActive] = useState(false);
+  const [isExpired, setIsExpired] = useState(false);
 
-  return (
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const cursorWrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const initialX =
+    lastKnownMouseX ?? (typeof window !== 'undefined' ? window.innerWidth / 2 : 400);
+  const initialY =
+    lastKnownMouseY ?? (typeof window !== 'undefined' ? window.innerHeight / 2 : 300);
+
+  // 1. Orchestrate 100ms delay for cursor + sound and exact 5000ms termination
+  useEffect(() => {
+    const startDelayTimer = setTimeout(() => {
+      setCursorActive(true);
+      try {
+        const audio = new Audio(candleAudioUrl);
+        audio.volume = 0.9;
+        audioRef.current = audio;
+        audio.play().catch(() => {});
+      } catch {
+        // Safe fallback for autoplay policies in automated test runners
+      }
+    }, CURSOR_AUDIO_DELAY_MS);
+
+    const endTimer = setTimeout(() => {
+      setIsExpired(true);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current = null;
+      }
+    }, EFFECT_DURATION_MS);
+
+    return () => {
+      clearTimeout(startDelayTimer);
+      clearTimeout(endTimer);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // 2. Track cursor position at 60fps via CSS variables + direct transform (zero React re-renders)
+  useEffect(() => {
+    if (isExpired) return;
+
+    const updatePosition = (x: number, y: number) => {
+      lastKnownMouseX = x;
+      lastKnownMouseY = y;
+      if (overlayRef.current) {
+        overlayRef.current.style.setProperty('--cx', `${x}px`);
+        overlayRef.current.style.setProperty('--cy', `${y}px`);
+      }
+      if (cursorWrapRef.current) {
+        cursorWrapRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -42%)`;
+      }
+    };
+
+    updatePosition(initialX, initialY);
+
+    const onMouseMove = (e: MouseEvent) => {
+      updatePosition(e.clientX, e.clientY);
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+    };
+  }, [initialX, initialY, isExpired, cursorActive]);
+
+  // 3. Animate the 30 candle frames on canvas once cursorActive is true (t = 100ms -> 5000ms)
+  useEffect(() => {
+    if (!cursorActive || isExpired) return;
+    const canvas = canvasRef.current;
+    if (!canvas || PRELOADED_CANDLE_IMAGES.length === 0) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const startTime = performance.now();
+    const totalFrames = PRELOADED_CANDLE_IMAGES.length;
+    const loopDuration = 1500; // 30 frames @ 50ms -> 20fps smooth looping flicker
+
+    const drawFrame = (index: number) => {
+      const img = PRELOADED_CANDLE_IMAGES[index];
+      if (img && img.complete) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    drawFrame(0);
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const frameIdx = Math.floor(((elapsed % loopDuration) / loopDuration) * totalFrames);
+      drawFrame(Math.min(frameIdx, totalFrames - 1));
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+  }, [cursorActive, isExpired]);
+
+  if (isExpired) {
+    return (
+      <div
+        data-testid="horror-reaction-candle"
+        data-intensity={intensity}
+        className="hidden"
+      />
+    );
+  }
+
+  const darknessContent = (
     <div
+      ref={overlayRef}
       data-testid="horror-reaction-candle"
       data-intensity={intensity}
-      className="absolute inset-0 pointer-events-none overflow-hidden"
+      className="fixed inset-0 pointer-events-none select-none z-[9999] overflow-hidden"
+      style={
+        {
+          '--cx': `${initialX}px`,
+          '--cy': `${initialY}px`,
+        } as React.CSSProperties
+      }
     >
-      {/* Subtle warm dark surround */}
-      {!isReduced && (
+      {/* Hide native browser cursor across the entire page while candle cursor is active */}
+      {cursorActive && <style>{`* { cursor: none !important; }`}</style>}
+
+      {/* 93% Full-screen dimness with soft warm-amber candle glow (no harsh bright circle) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            !cursorActive || isReduced
+              ? 'rgba(0, 0, 0, 0.93)'
+              : 'radial-gradient(circle 91px at var(--cx) calc(var(--cy) - 63px), rgba(18, 10, 2, 0.62) 0%, rgba(10, 5, 1, 0.8) 45%, rgba(0, 0, 0, 0.91) 80%, rgba(0, 0, 0, 0.93) 100%)',
+        }}
+      />
+
+      {/* Soft warm flickering candle-light aura concentric with spotlight */}
+      {cursorActive && !isReduced && (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 50% 72%, rgba(245, 158, 11, 0.08), rgba(5, 5, 8, 0.78) 72%)',
-            animation: `omen-vignette-pulse ${reaction.durationMs}ms ease-in-out forwards`,
+              'radial-gradient(circle 80px at var(--cx) calc(var(--cy) - 63px), rgba(251, 191, 36, 0.22) 0%, rgba(217, 119, 6, 0.1) 45%, rgba(0, 0, 0, 0) 78%)',
           }}
         />
       )}
 
-      {/* Mysterious shadow silhouette passing behind candle */}
-      {!isReduced && (
+      {/* Custom animated candle cursor replacing the pointer after 100ms */}
+      {cursorActive && (
         <div
-          className="absolute bottom-28 left-1/2 -translate-x-1/2 w-56 h-72 pointer-events-none"
+          ref={cursorWrapRef}
+          className="fixed top-0 left-0 pointer-events-none select-none will-change-transform"
           style={{
-            animation: `omen-candle-shadow-pass ${reaction.durationMs}ms ease-in-out forwards`,
+            transform: `translate3d(${initialX}px, ${initialY}px, 0) translate(-50%, -42%)`,
           }}
         >
-          <svg viewBox="0 0 180 240" className="w-full h-full blur-[2px]" fill="none" aria-hidden="true">
-            <path
-              d="M90 18C66 18 52 38 54 64C55 78 62 88 52 104C34 128 24 178 24 235H156C156 178 146 128 128 104C118 88 125 78 126 64C128 38 114 18 90 18Z"
-              fill="#020204"
-              fillOpacity="0.88"
-            />
-          </svg>
+          <canvas
+            ref={canvasRef}
+            width={310}
+            height={360}
+            className="w-[64px] h-[120px] pointer-events-none select-none drop-shadow-[0_0_14px_rgba(251,191,36,0.55)]"
+          />
         </div>
       )}
-
-      {/* Foreground Candle Stage */}
-      <div
-        className="absolute bottom-16 sm:bottom-20 pointer-events-none will-change-transform"
-        style={{
-          left: `${leftPercent}%`,
-          animation: isReduced
-            ? `omen-reduced-fade ${reaction.durationMs}ms ease-in-out forwards`
-            : `omen-candle-stage ${reaction.durationMs}ms ease-in-out forwards`,
-          transform: isReduced ? 'translate3d(-50%, 0, 0)' : undefined,
-        }}
-      >
-        <svg
-          className="w-40 h-56 sm:w-48 sm:h-64 drop-shadow-[0_0_24px_rgba(245,158,11,0.28)]"
-          viewBox="0 0 180 240"
-          fill="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <radialGradient id={auraGradId} cx="50%" cy="35%" r="50%">
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
-              <stop offset="55%" stopColor="#ea580c" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#050507" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id={waxGradId} x1="90" y1="115" x2="90" y2="230" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#f5f5f4" />
-              <stop offset="45%" stopColor="#d6d3d1" />
-              <stop offset="100%" stopColor="#57534e" />
-            </linearGradient>
-            <linearGradient id={flameGradId} x1="90" y1="54" x2="90" y2="106" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#fef9c3" />
-              <stop offset="45%" stopColor="#fbbf24" />
-              <stop offset="100%" stopColor="#ea580c" />
-            </linearGradient>
-          </defs>
-
-          {/* Warm ambient light aura (dims when flame extinguishes) */}
-          <g
-            style={{
-              transformOrigin: '90px 82px',
-              animation: isReduced
-                ? undefined
-                : `omen-candle-flame-life ${reaction.durationMs}ms ease-in-out forwards`,
-            }}
-          >
-            {!isLowPower && <circle cx="90" cy="82" r="76" fill={`url(#${auraGradId})`} />}
-
-            {/* Outer flame teardrop */}
-            <path
-              d="M90 50C80 70 72 84 72 95C72 105 80 112 90 112C100 112 108 105 108 95C108 84 100 70 90 50Z"
-              fill={`url(#${flameGradId})`}
-            />
-            {/* Hot inner core */}
-            <path
-              d="M90 68C85 78 81 88 81 95C81 101 85 105 90 105C95 105 99 101 99 95C99 88 95 78 90 68Z"
-              fill="#fffbeb"
-            />
-          </g>
-
-          {/* Rising curling smoke trail after extinguish (~70% -> 100%) */}
-          {!isReduced && (
-            <g
-              style={{
-                transformOrigin: '90px 104px',
-                animation: `omen-candle-smoke ${reaction.durationMs}ms ease-out forwards`,
-              }}
-            >
-              <path
-                d="M90 104C82 88 98 74 88 56C78 40 98 24 86 10"
-                stroke="#cbd5e1"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeOpacity="0.65"
-                fill="none"
-              />
-              <path
-                d="M92 102C98 86 84 72 94 54"
-                stroke="#94a3b8"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeOpacity="0.45"
-                fill="none"
-              />
-            </g>
-          )}
-
-          {/* Wick */}
-          <path d="M90 104V118" stroke="#1c1917" strokeWidth="3" strokeLinecap="round" />
-
-          {/* Pillar Candle Body with melted wax drips */}
-          <rect x="60" y="118" width="60" height="110" rx="8" fill={`url(#${waxGradId})`} />
-          <ellipse cx="90" cy="119" rx="30" ry="6" fill="#e7e5e4" />
-          <ellipse cx="90" cy="119" rx="20" ry="3.5" fill="#a8a29e" fillOpacity="0.6" />
-          {/* Melted wax drips */}
-          <path
-            d="M66 122V150C66 153 71 153 71 150V124M104 123V164C104 168 110 168 110 164V123M82 124V140C82 143 86 143 86 140V124"
-            stroke="#f5f5f4"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
     </div>
   );
-};
 
+  // Portal to document.body so the 100% dimness and candle cursor sit above all meeting controls & modals
+  if (typeof document !== 'undefined') {
+    return createPortal(darknessContent, document.body);
+  }
+
+  return darknessContent;
+};
