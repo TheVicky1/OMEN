@@ -5,9 +5,9 @@ import { Lock, Globe, Fingerprint, Shield } from "lucide-react";
 const trusts = [
   {
     icon: Lock,
-    title: "Encrypted in Transit",
+    title: "Private by Default",
     description:
-      "All video, audio, and data streams are encrypted using industry-standard DTLS-SRTP and TLS. Your calls travel safely across networks.",
+      "Every conversation is automatically encrypted from end to end, keeping your personal and team calls strictly between the people in the room.",
     color: "#F97316",
     bg: "#FFF7ED",
   },
@@ -15,7 +15,7 @@ const trusts = [
     icon: Globe,
     title: "Works in Any Browser",
     description:
-      "Built on WebRTC — the same technology behind Google Meet. Runs in Chrome, Firefox, Safari, and Edge without plugins or installs.",
+      "Open your link in Chrome, Safari, Firefox, or Edge on laptop or mobile. There is nothing to download, update, or configure.",
     color: "#3B82F6",
     bg: "#EFF6FF",
   },
@@ -23,15 +23,15 @@ const trusts = [
     icon: Fingerprint,
     title: "No Account Required",
     description:
-      "Guests join through a shareable link. No email collection, no password creation, no personal data stored for participants.",
+      "Guests simply click your link and join right away. No sign-up forms, no forgotten passwords, and no friction for first-time callers.",
     color: "#8B5CF6",
     bg: "#F5F3FF",
   },
   {
     icon: Shield,
-    title: "Minimal Data Footprint",
+    title: "Your Calls Stay Yours",
     description:
-      "We don't sell your data, serve you ads, or build behavioral profiles. Meeting content stays between participants.",
+      "We never record your meetings, serve ads, or sell your personal information. Once a call ends, your conversation is completely yours.",
     color: "#10B981",
     bg: "#ECFDF5",
   },
@@ -56,7 +56,7 @@ export default function Trust() {
             Private calls. <span className="text-coral">Zero tracking.</span>
           </h2>
           <p className="text-slate-600 max-w-2xl mx-auto text-lg md:text-xl leading-relaxed">
-            Built on open web standards — no proprietary plugins, no opaque data handling, no surprises.
+            Designed around your privacy from day one, with no downloads, no accounts, and no surprises.
           </p>
         </motion.div>
 

@@ -3,8 +3,10 @@
 This steering configuration guides native Kiro Spec-Driven Development for OMEN.
 
 ## Architecture & Technology Stack
-- **Frontend:** React 19 + Vite 6 + Tailwind CSS 3.4 + strict TypeScript ESM.
-- **Backend:** Node.js + Express + `livekit-server-sdk` + Zod + Helmet + CORS.
+- **Daylight Landing (`omen-light/`):** React + Vite 6 + Tailwind CSS 3.4 + Framer Motion + strict TypeScript + The Descent Engine (`src/features/descent/`).
+- **Dark Horror Landing (`omen-landing/`):** React + Vite + Tailwind CSS + Framer Motion + Web Audio horror atmosphere.
+- **Core Platform (`platform/frontend/`):** React 19 + Vite 6 + Tailwind CSS 3.4 + strict TypeScript ESM.
+- **Backend (`platform/backend/`):** Node.js + Express + `livekit-server-sdk` + Zod + Helmet + CORS.
 - **Media Engine:** LiveKit Cloud (`livekit-client`, `@livekit/components-react`).
 - **Testing:** Vitest for unit & integration testing, Playwright for E2E.
 

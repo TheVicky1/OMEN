@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Video, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Logo } from "./Logo";
 
 const navLinks = [
   { label: "Features", href: "#features" },
@@ -25,33 +26,28 @@ export default function Navbar() {
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-0 left-0 right-0 z-50 px-5 md:px-8 lg:px-12 pt-4 md:pt-5 pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-50 px-4 md:px-6 lg:px-8 pt-3 md:pt-3.5 pointer-events-none"
     >
       <nav
-        className={`glass-nav max-w-7xl mx-auto flex items-center justify-between gap-6 px-6 md:px-10 py-3.5 rounded-full w-full pointer-events-auto transition-all duration-300 ${
+        className={`max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 md:px-6 py-2.5 rounded-full w-full pointer-events-auto backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 border ${
           scrolled
-            ? "shadow-[0_12px_40px_rgba(12,17,29,0.08)] !bg-white/65"
-            : "shadow-[0_4px_28px_rgba(12,17,29,0.04)] !bg-white/40"
+            ? "bg-white/55 border-white/70 shadow-[0_12px_36px_rgba(12,17,29,0.08),inset_0_1px_0_rgba(255,255,255,0.85)]"
+            : "bg-white/40 border-white/60 shadow-[0_8px_28px_rgba(12,17,29,0.04),inset_0_1px_0_rgba(255,255,255,0.75)]"
         }`}
         aria-label="Main Navigation"
       >
         {/* Brand Logo */}
         <a
           href="#"
-          className="flex items-center gap-3 shrink-0 group focus-visible:ring-2 focus-visible:ring-coral/40 rounded-full"
+          className="flex items-center shrink-0 group focus-visible:ring-2 focus-visible:ring-coral/40 rounded-md py-0.5 pl-1"
           aria-label="OMEN home"
         >
-          <div className="w-8 h-8 rounded-full bg-navy flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-sm shadow-navy/20">
-            <Video size={15} className="text-white" strokeWidth={2.5} />
-          </div>
-          <span className="font-heading text-2xl text-navy tracking-tight leading-none group-hover:text-coral transition-colors duration-200">
-            OMEN
-          </span>
+          <Logo height={21} />
         </a>
 
         {/* Desktop Nav Links */}
-        <div 
-          className="hidden md:flex items-center gap-1.5 relative px-1 py-0.5 rounded-full"
+        <div
+          className="hidden md:flex items-center gap-1 relative px-1 py-0.5 rounded-full"
           onMouseLeave={() => setHoveredIdx(null)}
         >
           {navLinks.map((link, idx) => (
@@ -59,7 +55,7 @@ export default function Navbar() {
               key={link.label}
               href={link.href}
               onMouseEnter={() => setHoveredIdx(idx)}
-              className="relative px-5 py-2 text-base font-display font-semibold tracking-wide text-navy/70 hover:text-navy rounded-full transition-colors duration-200 z-10 focus-visible:ring-2 focus-visible:ring-coral/40"
+              className="relative px-4 py-1.5 text-sm font-display font-semibold tracking-tight text-navy/85 hover:text-navy rounded-full transition-colors duration-200 z-10 focus-visible:ring-2 focus-visible:ring-coral/40"
             >
               {hoveredIdx === idx && (
                 <motion.div
@@ -77,9 +73,9 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           <motion.a
             href="#cta"
-            whileHover={{ scale: 1.05, y: -1 }}
-            whileTap={{ scale: 0.96 }}
-            className="group inline-flex items-center gap-2 px-6 py-2.5 bg-coral text-white font-display font-bold text-sm md:text-base rounded-full shrink-0 transition-all duration-200 hover:bg-coral-dark hover:shadow-lg hover:shadow-coral/30 focus-visible:ring-2 focus-visible:ring-coral/40"
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            className="group inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-b from-[#FF7B24] to-[#F97316] hover:from-[#F97316] hover:to-[#EA580C] text-white font-display font-semibold text-sm rounded-full shrink-0 transition-all duration-200 shadow-[0_2px_12px_rgba(249,115,22,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] hover:shadow-[0_6px_20px_rgba(249,115,22,0.4)] focus-visible:ring-2 focus-visible:ring-coral/40"
           >
             <span>Start a Call</span>
             <ArrowUpRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -127,7 +123,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-7xl mx-auto mt-2.5 glass-nav rounded-2xl p-5 md:hidden shadow-xl pointer-events-auto"
+            className="max-w-6xl mx-auto mt-2.5 bg-white/55 backdrop-blur-2xl backdrop-saturate-150 border border-white/70 rounded-2xl p-5 md:hidden shadow-[0_16px_40px_rgba(12,17,29,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] pointer-events-auto"
           >
             <div className="flex flex-col gap-1.5">
               {navLinks.map((link) => (

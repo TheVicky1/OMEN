@@ -19,7 +19,7 @@ const features = [
     title: "Instant Links",
     headline: "One click. Everyone's in.",
     description:
-      "Generate a room link instantly — no sign-up, no install, no waiting room. Share it via chat, email, or text. Guests join directly in their browser.",
+      "Generate a room link instantly with no sign-up, no install, and no waiting room. Share it via chat, email, or text, and guests join directly in their browser.",
     color: "#F97316",
     bg: "#FFF7ED",
   },
@@ -30,7 +30,7 @@ const features = [
     title: "HD Video",
     headline: "See every expression clearly.",
     description:
-      "Adaptive streaming maintains sharp, smooth video across any connection. Quality adjusts automatically — no choppy calls on slower networks.",
+      "Smart video quality keeps every face sharp and fluid across any connection. Quality adjusts automatically so calls never feel choppy.",
     color: "#3B82F6",
     bg: "#EFF6FF",
   },
@@ -431,22 +431,26 @@ function FeatureVisual({ feature }: { feature: (typeof features)[number] }) {
   return (
     <motion.div
       key={feature.id}
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.35, ease: EASE_SMOOTH }}
-      className="relative w-full h-full min-h-[460px] lg:min-h-[500px] flex flex-col justify-center overflow-hidden rounded-3xl border border-orange-200/50 shadow-[0_16px_48px_rgba(12,17,29,0.06)] bg-gradient-to-br from-white via-[#FFFDFB] to-[#FFF8F2]"
+      initial={{ opacity: 0, y: 6, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -6, scale: 0.99 }}
+      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+      className="relative w-full h-full min-h-[380px] lg:min-h-[420px] flex flex-col justify-center overflow-hidden rounded-3xl border bg-white transition-shadow duration-300"
+      style={{
+        borderColor: `${feature.color}28`,
+        boxShadow: `0 20px 48px -12px ${feature.color}1F, 0 8px 24px rgba(12,17,29,0.06)`,
+      }}
     >
       {/* Subtle tint overlay */}
-      <div 
-        className="absolute inset-0 opacity-40 transition-colors duration-500" 
-        style={{ backgroundColor: `${feature.color}10` }} 
+      <div
+        className="absolute inset-0 opacity-50 transition-colors duration-500"
+        style={{ backgroundColor: `${feature.color}0D` }}
       />
       {/* Dot grid background */}
       <div
-        className="absolute inset-0 opacity-40"
+        className="absolute inset-0 opacity-45"
         style={{
-          backgroundImage: `radial-gradient(circle, ${feature.color}25 1px, transparent 1px)`,
+          backgroundImage: `radial-gradient(circle, ${feature.color}28 1px, transparent 1px)`,
           backgroundSize: "24px 24px",
         }}
       />
@@ -465,26 +469,40 @@ function FeatureTab({
   feature,
   isActive,
   onClick,
+  onHover,
 }: {
   feature: (typeof features)[number];
   isActive: boolean;
   onClick: () => void;
+  onHover: () => void;
 }) {
   const Icon = feature.icon;
   return (
     <button
       onClick={onClick}
-      className={`group relative text-left w-full rounded-2xl p-5 md:p-6 overflow-hidden border transition-all duration-150 ease-out hover:translate-x-2 ${
+      onMouseEnter={onHover}
+      onFocus={onHover}
+      className={`group relative text-left w-full rounded-2xl p-4 md:p-5 overflow-hidden border transition-all duration-300 ease-out cursor-pointer ${
         isActive
-          ? "bg-gradient-to-r from-[#FFF8F2] via-white to-white border-orange-200/90 shadow-[0_8px_28px_rgba(249,115,22,0.12)]"
-          : "bg-white/70 hover:bg-[#FFFDFB] border-navy/5 hover:border-orange-200/60 shadow-xs hover:shadow-md"
+          ? "bg-white translate-x-1"
+          : "bg-white/95 hover:bg-white border-navy/10 shadow-[0_2px_10px_rgba(12,17,29,0.03)] hover:translate-x-1"
       }`}
+      style={
+        isActive
+          ? {
+              borderColor: `${feature.color}45`,
+              backgroundImage: `linear-gradient(135deg, #FFFFFF 45%, ${feature.color}0A 100%)`,
+              boxShadow: `0 16px 36px -10px ${feature.color}28, 0 4px 12px rgba(12,17,29,0.05)`,
+            }
+          : undefined
+      }
     >
-      {/* Active accent rail */}
+      {/* Active color-matched accent rail */}
       {isActive && (
         <motion.div
           layoutId="feature-rail"
-          className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-coral"
+          className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full"
+          style={{ backgroundColor: feature.color }}
           transition={{ duration: 0.25, ease: EASE_SMOOTH }}
         />
       )}
@@ -492,31 +510,39 @@ function FeatureTab({
       <div className="flex items-start gap-4 pl-2">
         {/* Icon */}
         <div
-          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-all duration-150 ${
-            isActive ? "shadow-sm scale-105" : "group-hover:scale-110"
+          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200 ${
+            isActive ? "shadow-md scale-105" : "group-hover:scale-105"
           }`}
-          style={{ backgroundColor: isActive ? `${feature.color}20` : "#F1F5F9" }}
+          style={{
+            backgroundColor: isActive ? feature.color : `${feature.color}16`,
+            boxShadow: isActive ? `0 6px 16px ${feature.color}38` : undefined,
+          }}
         >
           <Icon
             size={18}
-            style={{ color: isActive ? feature.color : "#64748B" }}
-            className="transition-colors duration-150"
+            style={{ color: isActive ? "#FFFFFF" : feature.color }}
+            className="transition-colors duration-200"
           />
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-2.5 mb-1.5">
-            <span className={`text-xs font-mono font-semibold transition-colors duration-150 ${
-              isActive ? "text-coral" : "text-slate-400 group-hover:text-slate-600"
-            }`}>
+          <div className="flex items-baseline gap-2.5">
+            <span
+              className="text-xs font-mono font-bold transition-colors duration-200"
+              style={{ color: isActive ? feature.color : "#64748B" }}
+            >
               {feature.label}
             </span>
-            <h3 className={`font-display font-bold text-lg md:text-xl transition-colors duration-150 ${
-              isActive ? "text-navy" : "text-slate-600 group-hover:text-navy"
-            }`}>
+            <h3 className="font-display font-bold text-base md:text-lg text-navy transition-colors duration-200">
               {feature.title}
             </h3>
           </div>
+
+          {!isActive && (
+            <p className="text-xs md:text-sm text-slate-500 font-medium mt-0.5 truncate">
+              {feature.headline}
+            </p>
+          )}
 
           <AnimatePresence>
             {isActive && (
@@ -526,7 +552,7 @@ function FeatureTab({
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.24, ease: "easeInOut" }}
               >
-                <p className="text-base text-slate-600 leading-relaxed pt-2 pr-4">
+                <p className="text-sm md:text-[15px] text-navy/80 leading-relaxed pt-2 pr-4 font-normal">
                   {feature.description}
                 </p>
               </motion.div>
@@ -536,11 +562,13 @@ function FeatureTab({
 
         {/* Arrow */}
         <div
-          className={`shrink-0 mt-2 transition-all duration-150 ${
-            isActive ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2 group-hover:opacity-60 group-hover:translate-x-0"
+          className={`shrink-0 mt-2.5 transition-all duration-200 ${
+            isActive
+              ? "opacity-100 translate-x-0"
+              : "opacity-35 -translate-x-1 group-hover:opacity-90 group-hover:translate-x-0"
           }`}
         >
-          <ArrowRight size={16} style={{ color: feature.color }} />
+          <ArrowRight size={16} style={{ color: isActive ? feature.color : "#475569" }} />
         </div>
       </div>
     </button>
@@ -600,6 +628,7 @@ export default function Features() {
                 feature={f}
                 isActive={i === active}
                 onClick={() => setActive(i)}
+                onHover={() => setActive(i)}
               />
             ))}
           </motion.div>

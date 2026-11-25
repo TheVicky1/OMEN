@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Spec & Progress Sync",
+  "description": "Ensure .kiro/specs/ and docs/PROGRESS.md stay aligned after feature milestones.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Verify that the active `.kiro/specs/<feature>/tasks.md` checkboxes and `docs/PROGRESS.md` match the verified implementation."
+  }
+}
+

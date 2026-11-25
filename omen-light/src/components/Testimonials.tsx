@@ -3,7 +3,7 @@ import { useRef } from "react";
 
 const testimonials = [
   {
-    quote: "Finally a video call tool that just works. No plugins, no account chaos. We use it for every standup.",
+    quote: "Finally a video call tool that just works. No downloads, no account chaos. We use it for every standup.",
     name: "Priya S.",
     role: "Design Lead",
     initials: "PS",
@@ -11,7 +11,7 @@ const testimonials = [
     bg: "#FFF7ED",
   },
   {
-    quote: "I sent a link to my entire extended family. They all joined without any help from me — that's the bar.",
+    quote: "I sent a link to my entire extended family. They all joined without any help from me, and that's the bar.",
     name: "Marcus T.",
     role: "Freelance Developer",
     initials: "MT",

@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "TypeScript Check on Save",
+  "description": "Verify strict TypeScript compilation whenever source files in omen-light or platform are modified.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "omen-light/src/**/*.ts",
+      "omen-light/src/**/*.tsx",
+      "platform/**/*.ts",
+      "platform/**/*.tsx"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npx tsc --noEmit` in the modified workspace (`omen-light` or `platform`) to verify zero TypeScript errors."
+  }
+}
+

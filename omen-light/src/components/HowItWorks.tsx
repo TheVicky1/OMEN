@@ -33,7 +33,7 @@ const steps = [
     num: "02",
     icon: Share2,
     title: "Share it",
-    description: "Drop the link in a chat, email, or text. Recipients click and join — no friction.",
+    description: "Drop the link in a chat, email, or text. Recipients click and join with zero friction.",
     color: "#3B82F6",
     bg: "#EFF6FF",
     visual: (
@@ -65,7 +65,7 @@ const steps = [
     num: "03",
     icon: Zap,
     title: "Connect",
-    description: "Everyone's in. Crystal-clear video, screen sharing, chat — straight in the browser.",
+    description: "Everyone's in. Enjoy crystal-clear video, screen sharing, and chat right in your browser.",
     color: "#10B981",
     bg: "#ECFDF5",
     visual: (
