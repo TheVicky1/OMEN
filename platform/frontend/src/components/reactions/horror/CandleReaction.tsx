@@ -193,14 +193,14 @@ export const CandleReaction: React.FC<HorrorAnimationProps> = ({
       {/* Hide native browser cursor across the entire page while candle cursor is active */}
       {cursorActive && <style>{`* { cursor: none !important; }`}</style>}
 
-      {/* 100% Full-screen dimness with small circular glow spotlight around the cursor */}
+      {/* 75% Full-screen dimness with small circular glow spotlight around the cursor */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
             !cursorActive || isReduced
-              ? 'rgba(0, 0, 0, 1)'
-              : 'radial-gradient(circle 130px at var(--cx) var(--cy), rgba(251, 146, 60, 0.06) 0%, rgba(12, 6, 2, 0.25) 42%, rgba(0, 0, 0, 0.96) 80%, rgba(0, 0, 0, 1) 100%)',
+              ? 'rgba(0, 0, 0, 0.75)'
+              : 'radial-gradient(circle 130px at var(--cx) var(--cy), rgba(251, 146, 60, 0.05) 0%, rgba(12, 6, 2, 0.18) 42%, rgba(0, 0, 0, 0.72) 80%, rgba(0, 0, 0, 0.75) 100%)',
         }}
       />
 
@@ -228,7 +228,7 @@ export const CandleReaction: React.FC<HorrorAnimationProps> = ({
             ref={canvasRef}
             width={310}
             height={360}
-            className="w-[104px] h-[120px] pointer-events-none select-none drop-shadow-[0_0_14px_rgba(251,191,36,0.55)]"
+            className="w-[64px] h-[120px] pointer-events-none select-none drop-shadow-[0_0_14px_rgba(251,191,36,0.55)]"
           />
         </div>
       )}
