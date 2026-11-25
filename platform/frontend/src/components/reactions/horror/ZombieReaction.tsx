@@ -129,17 +129,17 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
         masterAlpha *= Math.max(0, (duration - elapsed) / 200);
       }
 
-      // Crisp, restrained forward lunge (0.86 -> 1.04) so HD resolution stays sharp
-      let lungeScale = 0.92;
+      // Full-screen cover lunge (1.02 -> 1.10) so frame edges never clip inside viewport
+      let lungeScale = 1.02;
       let shakeX = 0;
       let shakeY = 0;
 
       if (!isReduced) {
         if (progress < 0.38) {
-          lungeScale = 0.86 + (progress / 0.38) * 0.06;
+          lungeScale = 1.02 + (progress / 0.38) * 0.03;
         } else {
           const lungeProgress = (progress - 0.38) / 0.62;
-          lungeScale = 0.92 + Math.pow(lungeProgress, 0.75) * 0.12;
+          lungeScale = 1.05 + Math.pow(lungeProgress, 0.75) * 0.06;
           if (lungeProgress < 0.7) {
             const tremor = (1 - lungeProgress / 0.7) * 4;
             shakeX = Math.sin(now * 0.08) * tremor;
@@ -152,13 +152,12 @@ export const ZombieReaction: React.FC<HorrorAnimationProps> = ({
 
       const img = PRELOADED_ZOMBIE_IMAGES[frameIdx];
       if (img && img.complete && img.naturalWidth > 0 && masterAlpha > 0.01) {
-        const fitScale =
-          Math.min((vw * 0.9) / img.naturalWidth, (vh * 0.9) / img.naturalHeight) *
-          lungeScale;
-        const drawW = img.naturalWidth * fitScale;
-        const drawH = img.naturalHeight * fitScale;
+        const coverScale =
+          Math.max(vw / img.naturalWidth, vh / img.naturalHeight) * lungeScale;
+        const drawW = img.naturalWidth * coverScale;
+        const drawH = img.naturalHeight * coverScale;
         const drawX = (vw - drawW) / 2 + shakeX;
-        const drawY = vh - drawH + Math.max(0, shakeY);
+        const drawY = (vh - drawH) / 2 + shakeY;
 
         ctx.globalAlpha = masterAlpha;
         ctx.drawImage(img, drawX, drawY, drawW, drawH);
