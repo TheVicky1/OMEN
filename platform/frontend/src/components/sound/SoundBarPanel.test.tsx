@@ -23,17 +23,16 @@ describe('SoundBarPanel', () => {
     onClearError: vi.fn(),
   };
 
-  it('renders categories, sound cards, Preview and Play for Room actions', () => {
+  it('renders sound cards, Preview and Play for Room actions', () => {
     render(<SoundBarPanel {...defaultProps} />);
 
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Ghost & Paranormal' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Preview Phantom Whisper privately' }));
-    expect(defaultProps.onPreviewSound).toHaveBeenCalledWith('ghost-whisper');
+    fireEvent.click(screen.getByRole('button', { name: 'Preview Scream privately' }));
+    expect(defaultProps.onPreviewSound).toHaveBeenCalledWith('ghost-scream');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Play Phantom Whisper for everyone' }));
-    expect(defaultProps.onBroadcastSound).toHaveBeenCalledWith('ghost-whisper');
+    fireEvent.click(screen.getByRole('button', { name: 'Play Scream for everyone' }));
+    expect(defaultProps.onBroadcastSound).toHaveBeenCalledWith('ghost-scream');
   });
 
   it('renders Enable OMEN Audio banner when autoplayBlocked is true', () => {
@@ -45,23 +44,23 @@ describe('SoundBarPanel', () => {
   });
 
   it('shows Audio asset pending state and disables broadcast for unavailable sounds', () => {
-    render(<SoundBarPanel {...defaultProps} unavailableSoundIds={['ghost-whisper']} />);
+    render(<SoundBarPanel {...defaultProps} unavailableSoundIds={['ghost-scream']} />);
 
     expect(screen.getByText('Audio asset pending')).toBeTruthy();
     const broadcastBtn = screen.getByRole('button', {
-      name: 'Play Phantom Whisper for everyone',
+      name: 'Play Scream for everyone',
     }) as HTMLButtonElement;
     expect(broadcastBtn.disabled).toBe(true);
   });
 
-  it('filters by category and triggers Stop All when sounds are active', () => {
+  it('filters sounds by search query and triggers Stop All when sounds are active', () => {
     render(
       <SoundBarPanel
         {...defaultProps}
         activeSounds={[
           {
             instanceId: '1',
-            soundId: 'ghost-whisper',
+            soundId: 'ghost-scream',
             kind: 'sfx',
             mode: 'preview',
             startedAt: Date.now(),
@@ -74,9 +73,11 @@ describe('SoundBarPanel', () => {
     fireEvent.click(stopBtn);
     expect(defaultProps.onStopAll).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Jump Scares' }));
-    expect(screen.queryByTestId('sound-card-ghost-whisper')).toBeNull();
-    expect(screen.getByTestId('sound-card-jumpscare-stinger')).toBeTruthy();
+    // Search for a specific sound
+    const searchInput = screen.getByPlaceholderText('Search sounds...');
+    fireEvent.change(searchInput, { target: { value: 'music' } });
+
+    expect(screen.queryByTestId('sound-card-ghost-scream')).toBeNull();
+    expect(screen.getByTestId('sound-card-music-box')).toBeTruthy();
   });
 });
-
