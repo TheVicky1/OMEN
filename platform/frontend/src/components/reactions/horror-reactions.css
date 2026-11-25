@@ -111,43 +111,58 @@
   }
 }
 
-/* --- 2. SKULL: The Flaming Skull (4.5s) --- */
-@keyframes omen-skull-stage {
+/* --- 2. SKULL: The Hanging Skeleton from Top-Left (4.5s) --- */
+@keyframes omen-hanging-skeleton-drop-swing {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, -45%, 0) scale(0.28);
-    filter: brightness(1) blur(0px);
+    transform: translate3d(0, -120%, 0) rotate(0deg);
   }
   14% {
     opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale(1);
-    filter: brightness(1) blur(0px);
+    transform: translate3d(0, 0%, 0) rotate(-14deg);
   }
-  34% {
+  28% {
     opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale(1.02);
-    filter: brightness(1) blur(0px);
+    transform: translate3d(0, 0%, 0) rotate(11deg);
   }
-  /* Dramatic forward lunge */
   42% {
     opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale(1.26);
-    filter: brightness(1.08) blur(0px);
+    transform: translate3d(0, 0%, 0) rotate(-8deg);
   }
-  52% {
+  56% {
     opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale(1.02);
-    filter: brightness(1) blur(0px);
+    transform: translate3d(0, 0%, 0) rotate(5deg);
   }
-  80% {
+  70% {
     opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale(1);
-    filter: brightness(1) blur(0px);
+    transform: translate3d(0, 0%, 0) rotate(-2.5deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 0%, 0) rotate(1deg);
+  }
+  92% {
+    opacity: 0.95;
+    transform: translate3d(0, 0%, 0) rotate(0deg);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -58%, 0) scale(0.82);
-    filter: brightness(1.6) blur(6px);
+    transform: translate3d(0, -15%, 0) scale(0.96);
+  }
+}
+
+@keyframes omen-hanging-skeleton-reduced {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -25px, 0);
+  }
+  15%, 85% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -15px, 0);
   }
 }
 
