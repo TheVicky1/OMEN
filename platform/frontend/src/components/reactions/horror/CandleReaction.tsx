@@ -228,7 +228,7 @@ export const CandleReaction: React.FC<HorrorAnimationProps> = ({
             ref={canvasRef}
             width={310}
             height={360}
-            className="w-[104px] h-[120px] pointer-events-none select-none mix-blend-screen drop-shadow-[0_0_16px_rgba(251,191,36,0.65)]"
+            className="w-[104px] h-[120px] pointer-events-none select-none drop-shadow-[0_0_14px_rgba(251,191,36,0.55)]"
           />
         </div>
       )}
