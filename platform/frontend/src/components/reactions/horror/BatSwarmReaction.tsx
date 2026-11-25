@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const TOTAL_DURATION_MS = 5000;
+const TOTAL_DURATION_MS = 2500;
 const NATIVE_W = 640;
 const NATIVE_H = 360;
 
@@ -45,27 +45,23 @@ interface SwarmStream {
   xEndNorm: number;
 }
 
-// Staggered native-scale swarm streams sweep across the entire viewport for 5,000 ms with zero blur
+// Staggered native-scale swarm streams sweep across the entire viewport for 2,500 ms with zero blur
 const SWARM_STREAMS: SwarmStream[] = [
   // Wave 1: immediate left-to-right sweep across top, middle, and bottom
-  { startMs: 0, endMs: 2700, fadeInMs: 0, fadeOutMs: 450, yNorm: 0.18, scale: 0.95, xStartNorm: -0.05, xEndNorm: 0.55 },
-  { startMs: 0, endMs: 2800, fadeInMs: 0, fadeOutMs: 450, yNorm: 0.52, scale: 1.05, xStartNorm: 0.05, xEndNorm: 0.68 },
-  { startMs: 150, endMs: 2900, fadeInMs: 200, fadeOutMs: 450, yNorm: 0.84, scale: 0.85, xStartNorm: -0.08, xEndNorm: 0.50 },
+  { startMs: 0, endMs: 1650, fadeInMs: 0, fadeOutMs: 300, yNorm: 0.18, scale: 0.95, xStartNorm: -0.05, xEndNorm: 0.55 },
+  { startMs: 0, endMs: 1750, fadeInMs: 0, fadeOutMs: 300, yNorm: 0.52, scale: 1.05, xStartNorm: 0.05, xEndNorm: 0.68 },
+  { startMs: 100, endMs: 1850, fadeInMs: 150, fadeOutMs: 300, yNorm: 0.84, scale: 0.85, xStartNorm: -0.08, xEndNorm: 0.50 },
 
-  // Wave 2: overlapping mid-flight streams so the swarm never thins out
-  { startMs: 1100, endMs: 3900, fadeInMs: 300, fadeOutMs: 450, yNorm: 0.34, scale: 1.0, xStartNorm: 0.0, xEndNorm: 0.65 },
-  { startMs: 1300, endMs: 4100, fadeInMs: 300, fadeOutMs: 450, yNorm: 0.72, scale: 0.9, xStartNorm: 0.12, xEndNorm: 0.72 },
-
-  // Wave 3: final continuous sweep carrying cleanly to 5,000 ms
-  { startMs: 2200, endMs: 5000, fadeInMs: 350, fadeOutMs: 550, yNorm: 0.22, scale: 0.9, xStartNorm: 0.08, xEndNorm: 0.70 },
-  { startMs: 2350, endMs: 5000, fadeInMs: 350, fadeOutMs: 550, yNorm: 0.58, scale: 1.02, xStartNorm: -0.02, xEndNorm: 0.65 },
-  { startMs: 2500, endMs: 5000, fadeInMs: 350, fadeOutMs: 550, yNorm: 0.88, scale: 0.82, xStartNorm: 0.15, xEndNorm: 0.75 },
+  // Wave 2: overlapping mid-flight streams carrying cleanly to 2,500 ms
+  { startMs: 750, endMs: 2500, fadeInMs: 220, fadeOutMs: 350, yNorm: 0.30, scale: 1.0, xStartNorm: 0.0, xEndNorm: 0.68 },
+  { startMs: 850, endMs: 2500, fadeInMs: 220, fadeOutMs: 350, yNorm: 0.66, scale: 0.92, xStartNorm: 0.08, xEndNorm: 0.72 },
+  { startMs: 950, endMs: 2500, fadeInMs: 220, fadeOutMs: 350, yNorm: 0.88, scale: 0.84, xStartNorm: -0.02, xEndNorm: 0.65 },
 ];
 
 /**
- * 🦇 BAT — "The Midnight Swarm" (5,000 ms)
+ * 🦇 BAT — "The Midnight Swarm" (2,500 ms)
  * - Full-screen crisp native-resolution transparent bat swarm (zero green screen, zero blur).
- * - Multi-stream overlapping 5,000ms continuous flight across the entire screen.
+ * - Multi-stream overlapping 2,500ms continuous flight across the entire screen.
  * - Starts 🦇-1 (1x speed), 🦇-2 (2x speed), and 🦇-3 (2x speed) simultaneously.
  */
 export const BatSwarmReaction: React.FC<HorrorAnimationProps> = ({
