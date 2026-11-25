@@ -26,12 +26,12 @@ export const SoundCard: React.FC<SoundCardProps> = ({
   return (
     <div
       data-testid={`sound-card-${sound.id}`}
-      className={`group relative flex items-center h-11 px-2.5 rounded-lg border transition-all duration-150 select-none ${
+      className={`group relative flex items-center h-10 px-2 rounded-lg border transition-all duration-150 select-none overflow-hidden ${
         isPlaying
-          ? 'bg-rose-950/70 border-rose-500 shadow-[0_0_14px_rgba(225,29,72,0.4)] ring-1 ring-rose-500/50'
+          ? 'bg-[#2b2d31] border-rose-500/80 ring-1 ring-rose-500/40 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
           : isUnavailable
-            ? 'bg-[#2b2d31]/50 border-[#383a40]/30 opacity-70 hover:opacity-85'
-            : 'bg-[#2b2d31] hover:bg-[#35373c] active:bg-[#3b3e45] border-[#383a40]/60 hover:border-zinc-500/40'
+            ? 'bg-[#2b2d31]/50 border-[#383a40]/30 opacity-60'
+            : 'bg-[#2b2d31] hover:bg-[#35373c] active:bg-[#3b3e45] border-[#383a40]/40'
       }`}
     >
       {/* Main Broadcast Button (Discord-style Sound Tile) */}
@@ -45,32 +45,32 @@ export const SoundCard: React.FC<SoundCardProps> = ({
             ? 'Audio asset pending — cannot broadcast'
             : isCooldownActive
               ? 'Cooldown active — wait a moment'
-              : `Play ${sound.name} for everyone in room`
+              : `Play ${sound.name} for everyone`
         }
-        className="flex-1 flex items-center min-w-0 h-full text-left cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none"
+        className="w-full h-full flex items-center justify-center gap-2 px-2 text-center cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none"
       >
-        {/* Resonant Icon / Emoji */}
-        <span className="text-lg sm:text-xl mr-2 shrink-0 transition-transform duration-150 group-hover:scale-110">
+        {/* Resonant Emoji */}
+        <span className="text-base shrink-0 select-none transition-transform duration-150 group-hover:scale-110">
           {sound.emoji || '🔊'}
         </span>
 
         {/* Sound Name (Discord typography) */}
-        <span className="text-xs sm:text-[13px] font-medium text-[#dbdee1] group-hover:text-white truncate">
+        <span className="text-xs font-medium text-[#dbdee1] group-hover:text-white capitalize truncate">
           {sound.name}
         </span>
       </button>
 
       {/* Trailing Controls: Status Badge & Private Preview */}
-      <div className="flex items-center gap-1 shrink-0 ml-1">
+      <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
         {isPlaying ? (
           <span
             title="Playing in room"
             className="flex items-center text-rose-400 animate-pulse px-1"
           >
-            <Volume2 className="w-3.5 h-3.5 animate-bounce" />
+            <Volume2 className="w-3.5 h-3.5" />
           </span>
         ) : (
-          /* Private Preview Button (Discord-style headphone audition icon) */
+          /* Private Preview Button (Audition headphone icon visible on hover) */
           <button
             type="button"
             onClick={(e) => {
@@ -78,8 +78,8 @@ export const SoundCard: React.FC<SoundCardProps> = ({
               onPreview(sound.id);
             }}
             aria-label={`Preview ${sound.name} privately`}
-            title="Preview privately (only you hear this)"
-            className="p-1 rounded text-zinc-400 hover:text-sky-300 hover:bg-zinc-700/60 opacity-60 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer focus-visible:outline-none"
+            title="Preview privately"
+            className="p-1 rounded text-zinc-400 hover:text-white bg-[#2b2d31]/90 hover:bg-[#35373c] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer focus-visible:outline-none shadow-sm"
           >
             <Headphones className="w-3.5 h-3.5" />
           </button>
@@ -88,10 +88,10 @@ export const SoundCard: React.FC<SoundCardProps> = ({
         {isUnavailable && (
           <span
             title="Audio asset pending"
-            className="flex items-center gap-1 text-[10px] font-medium text-amber-300 bg-amber-950/70 border border-amber-800/60 rounded px-1 py-0.2 shrink-0"
+            className="flex items-center gap-1 text-[9px] font-medium text-amber-300 bg-amber-950/80 border border-amber-800/60 rounded px-1 py-0.2 shrink-0"
           >
             <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
-            <span className="text-[9px]">Audio asset pending</span>
+            <span className="sr-only sm:not-sr-only">Audio asset pending</span>
           </span>
         )}
       </div>
