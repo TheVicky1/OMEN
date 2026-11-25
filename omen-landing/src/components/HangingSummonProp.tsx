@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { playSound } from "../hooks/audio";
+import { playHoverSound, playSound } from "../hooks/audio";
 
 export function HangingSummonProp() {
   return (
@@ -22,7 +22,7 @@ export function HangingSummonProp() {
           href="#experience"
           aria-label="Summon OMEN prop - Jump to simulator"
           data-sound="metal"
-          onMouseEnter={() => playSound("metal", 0.6)}
+          onMouseEnter={() => playHoverSound("metal", 0.6, 300)}
           onPointerDown={() => playSound("metal", 0.85)}
           className="pointer-events-auto block cursor-pointer transition-transform duration-300 hover:scale-[1.02] group"
         >

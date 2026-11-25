@@ -49,99 +49,30 @@ export type SoundEffect =
   | "echoscream"
   | "ghostlaugh";
 
-const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
-  ambient: {
-    primary: "/sounds/omen-website-dark.mp3",
-    fallback: "/sounds/omen-wesite-dark.mp3",
-  },
-  click: {
-    primary: "/sounds/mouse-click.wav",
-    fallback: "/sounds/mouse click.mp3",
-  },
-  blood: {
-    primary: "/sounds/blood-splatter.wav",
-    fallback: "/sounds/blood splater.mp3",
-  },
-  metal: {
-    primary: "/sounds/metal-clink.wav",
-    fallback: "/sounds/metal clink.mp3",
-  },
-  glitch: {
-    primary: "/sounds/glitch-hover.wav",
-    fallback: "/sounds/Gltiching video title hover.mp3",
-  },
-  chair: {
-    primary: "/sounds/arjun-chair.wav",
-    fallback: "/sounds/arjun rocking chair.mp3",
-  },
-  surge: {
-    primary: "/sounds/voltage-surge.wav",
-    fallback: "/sounds/high voltage surge.mp3",
-  },
-  possession: {
-    primary: "/sounds/full-possession.wav",
-    fallback: "/sounds/full possession.mp3",
-  },
-  sonar: {
-    primary: "/sounds/sonar-ping.mp3",
-    fallback: "/sounds/sonar ping.mp3",
-  },
-  charge: {
-    primary: "/sounds/high-pitch-charge.mp3",
-    fallback: "/sounds/high pitch charge.mp3",
-  },
-  emf: {
-    primary: "/sounds/emf-anomaly-spike.mp3",
-    fallback: "/sounds/emf anomoly spike.mp3",
-  },
-  mechanical: {
-    primary: "/sounds/mechanical.mp3",
-    fallback: "/sounds/mechanical.mp3",
-  },
-  clock: {
-    primary: "/sounds/clock-ticking.mp3",
-    fallback: "/sounds/clock ticking.mp3",
-  },
-  whisper: {
-    primary: "/sounds/demonic-whisper.mp3",
-    fallback: "/sounds/demonic whisper.mp3",
-  },
-  parchment: {
-    primary: "/sounds/crisp-parchment-slide.mp3",
-    fallback: "/sounds/crisp dry parchment slide.mp3",
-  },
-  bone: {
-    primary: "/sounds/soft-bone-tap.mp3",
-    fallback: "/sounds/soft bone tap.mp3",
-  },
-  latch: {
-    primary: "/sounds/casket-latch.mp3",
-    fallback: "/sounds/casket latch.mp3",
-  },
-  drip: {
-    primary: "/sounds/pipe-drip.mp3",
-    fallback: "/sounds/pipe drip.mp3",
-  },
-  iseeyou: {
-    primary: "/sounds/i-see-you.mp3",
-    fallback: "/sounds/i see you.mp3",
-  },
-  glassbreaking: {
-    primary: "/sounds/glass-breaking.mp3",
-    fallback: "/sounds/glass breaking.mp3",
-  },
-  horrorimpact: {
-    primary: "/sounds/horror-impact.mp3",
-    fallback: "/sounds/horror impact.mp3",
-  },
-  echoscream: {
-    primary: "/sounds/echo-scream.mp3",
-    fallback: "/sounds/echo scream.mp3",
-  },
-  ghostlaugh: {
-    primary: "/sounds/ghost-laugh.mp3",
-    fallback: "/sounds/ghost laugh.mp3",
-  },
+const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback?: string }> = {
+  ambient: { primary: "/sounds/omen-website-dark.mp3" },
+  click: { primary: "/sounds/mouse-click.wav" },
+  blood: { primary: "/sounds/blood-splatter.wav" },
+  metal: { primary: "/sounds/metal-clink.wav" },
+  glitch: { primary: "/sounds/glitch-hover.wav" },
+  chair: { primary: "/sounds/arjun-chair.wav" },
+  surge: { primary: "/sounds/voltage-surge.wav" },
+  possession: { primary: "/sounds/full-possession.wav" },
+  sonar: { primary: "/sounds/sonar-ping.mp3" },
+  charge: { primary: "/sounds/high-pitch-charge.mp3" },
+  emf: { primary: "/sounds/emf-anomaly-spike.mp3" },
+  mechanical: { primary: "/sounds/mechanical.mp3" },
+  clock: { primary: "/sounds/clock-ticking.mp3" },
+  whisper: { primary: "/sounds/demonic-whisper.mp3" },
+  parchment: { primary: "/sounds/crisp-parchment-slide.mp3" },
+  bone: { primary: "/sounds/soft-bone-tap.mp3" },
+  latch: { primary: "/sounds/casket-latch.mp3" },
+  drip: { primary: "/sounds/pipe-drip.mp3" },
+  iseeyou: { primary: "/sounds/i-see-you.mp3" },
+  glassbreaking: { primary: "/sounds/glass-breaking.mp3" },
+  horrorimpact: { primary: "/sounds/horror-impact.mp3" },
+  echoscream: { primary: "/sounds/echo-scream.mp3" },
+  ghostlaugh: { primary: "/sounds/ghost-laugh.mp3" },
 };
 
 export const SFX_DURATIONS: Record<SoundEffect, number> = {
@@ -231,7 +162,7 @@ export function preloadSoundAssets() {
     // Fetch array buffer for Web Audio decoding
     fetch(asset.primary)
       .then((res) => {
-        if (!res.ok) return fetch(asset.fallback).then((r) => r.arrayBuffer());
+        if (!res.ok && asset.fallback) return fetch(asset.fallback).then((r) => r.arrayBuffer());
         return res.arrayBuffer();
       })
       .then((buf) => {
@@ -445,6 +376,65 @@ export function playSound(sound: SoundEffect, volume = 0.85): void {
     gain.gain.value = volume;
     source.connect(gain).connect(uiGain);
     source.start(0);
+    return;
+  }
+
+  // Fallback to preloaded HTMLAudioElement pool
+  const pool = audioElementsPool.get(sound);
+  if (pool && pool.length > 0) {
+    const el = pool.find((a) => a.paused || a.ended) || pool[0];
+    try {
+      el.volume = Math.min(1, Math.max(0, volume));
+      el.currentTime = 0;
+      void el.play().catch(() => {});
+    } catch {}
+  }
+}
+
+let lastHoverTime = 0;
+let activeHoverSource: AudioBufferSourceNode | null = null;
+
+/**
+ * Plays a throttled hover sound effect with automatic cooldown and single-instance replacement.
+ * Prevents audio stacking and cacophony when rapidly moving the cursor across interactive cards.
+ */
+export function playHoverSound(sound: SoundEffect, volume = 0.55, cooldownMs = 320): void {
+  const now = performance.now();
+  if (now - lastHoverTime < cooldownMs) return;
+  lastHoverTime = now;
+
+  // Stop previous hover sound if still playing to prevent overlapping stack
+  if (activeHoverSource) {
+    try {
+      activeHoverSource.stop();
+      activeHoverSource.disconnect();
+    } catch {}
+    activeHoverSource = null;
+  }
+
+  const c = ensure();
+  if (c && c.state === "suspended") {
+    void c.resume();
+  }
+
+  // Auto-duck persistent background music
+  const duration = SFX_DURATIONS[sound] ?? 350;
+  duckAmbient(duration);
+
+  const buf = decodedBuffers.get(sound);
+  if (c && buf && uiGain) {
+    const source = c.createBufferSource();
+    source.buffer = buf;
+    const gain = c.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(uiGain);
+    source.start(0);
+    activeHoverSource = source;
+    source.onended = () => {
+      if (activeHoverSource === source) {
+        activeHoverSource = null;
+      }
+    };
     return;
   }
 

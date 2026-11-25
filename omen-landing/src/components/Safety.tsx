@@ -1,6 +1,6 @@
 import { Ban, EyeOff, Hand, MonitorOff } from "lucide-react";
 import { Reveal, SectionHead } from "./Reveal";
-import { playSound } from "../hooks/audio";
+import { playHoverSound } from "../hooks/audio";
 
 const promises = [
   {
@@ -43,7 +43,7 @@ export function Safety() {
           {promises.map((p, i) => (
             <Reveal key={p.t} delay={i * 0.07}>
               <div
-                onMouseEnter={() => playSound("surge", 0.75)}
+                onMouseEnter={() => playHoverSound("surge", 0.7, 300)}
                 data-sound="surge"
                 className="group relative flex h-full gap-5 rounded-2xl border border-white/10 border-t-white/20 bg-gradient-to-br from-white/[0.03] via-black/15 to-black/25 p-6 sm:p-7 backdrop-blur-[2.5px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_36px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/20 hover:border-t-white/30 hover:from-white/[0.05] hover:to-black/35 hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.2),0_20px_50px_-10px_rgba(0,0,0,0.7)] cursor-pointer"
               >
