@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import { playSound } from "../hooks/audio";
 
 interface DripConfig {
   xRatio: number;
@@ -289,6 +290,8 @@ export function CinematicBloodGlassButton({
         <button
           ref={buttonRef as React.RefObject<HTMLButtonElement>}
           type={type}
+          data-sound="blood"
+          onPointerDown={() => playSound("blood", 0.95)}
           className={buttonClasses}
           style={buttonStyle}
         >
@@ -298,6 +301,8 @@ export function CinematicBloodGlassButton({
         <a
           ref={buttonRef as React.RefObject<HTMLAnchorElement>}
           href={href}
+          data-sound="blood"
+          onPointerDown={() => playSound("blood", 0.95)}
           className={buttonClasses}
           style={buttonStyle}
         >

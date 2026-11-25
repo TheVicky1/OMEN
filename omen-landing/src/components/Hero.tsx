@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
 import { Logo } from "./Logo";
+import { playSound } from "../hooks/audio";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -14,7 +15,15 @@ export function Hero({ active: _active = true }: { active?: boolean }) {
         transition={{ duration: 0.8, ease }}
         className="absolute top-6 sm:top-8 left-6 sm:left-10 md:left-14 z-20 flex items-center select-none"
       >
-        <Logo height={26} />
+        <a
+          href="#top"
+          data-sound="metal"
+          onMouseEnter={() => playSound("metal", 0.45)}
+          aria-label="OMEN Home"
+          className="transition-transform duration-200 hover:scale-105 active:scale-95"
+        >
+          <Logo height={26} />
+        </a>
       </motion.div>
       {/* Ambient background glow */}
       <div

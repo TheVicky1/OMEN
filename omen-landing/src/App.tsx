@@ -13,12 +13,13 @@ import { FinalCTA, Footer } from "./components/FinalCTA";
 import { type EntryMode } from "./components/Gate";
 import { AmbientHorrorManager } from "./components/AmbientHorrorManager";
 import { fx } from "./hooks/fx";
-import { isAmbienceOn, setAmbience } from "./hooks/audio";
+import { isAmbienceOn, setAmbience, initGlobalSoundEffects } from "./hooks/audio";
 import { OmenOpeningSequence } from "./components/OmenOpeningSequence";
 import { AssembleDarkTakeover } from "./components/AssembleDarkTakeover";
 import { CinematicBackdrop } from "./components/CinematicBackdrop";
 import { BurningSkullCursor } from "./components/BurningSkullCursor";
 import { HangingSummonProp } from "./components/HangingSummonProp";
+import { AmbientSoundToggle } from "./components/AmbientSoundToggle";
 
 export default function App() {
   const [mode] = useState<EntryMode>(() => new URLSearchParams(window.location.search).get('mode') === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'full' : 'calm');
@@ -47,6 +48,10 @@ export default function App() {
     fx.calm = mode === 'calm';
   }, [mode]);
   useEffect(() => {
+    const cleanup = initGlobalSoundEffects();
+    return cleanup;
+  }, []);
+  useEffect(() => {
     if (!intro && !assembleDark) possessionButton.current?.focus({ preventScroll: true });
   }, [intro, assembleDark]);
 
@@ -67,6 +72,7 @@ export default function App() {
       {assembleDark && <AssembleDarkTakeover onComplete={finishAssembleDark} />}
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <CinematicBackdrop />
+          <AmbientSoundToggle />
           <HangingSummonProp />
           <BurningSkullCursor />
           <div aria-hidden className="ambient-bg-glow" />

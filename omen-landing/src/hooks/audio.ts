@@ -8,9 +8,90 @@ import { fx } from "./fx";
 let ctx: AudioContext | null = null;
 let drone: GainNode | null = null;
 let sfx: GainNode | null = null;
+let uiGain: GainNode | null = null;
 let droneNodes: { stop: () => void } | null = null;
 let hbTimer: number | null = null;
 let enabled = false;
+
+export type SoundEffect = "click" | "blood" | "metal" | "glitch";
+
+const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
+  click: {
+    primary: "/sounds/mouse-click.wav",
+    fallback: "/sounds/mouse click.mp3",
+  },
+  blood: {
+    primary: "/sounds/blood-splatter.wav",
+    fallback: "/sounds/blood splater.mp3",
+  },
+  metal: {
+    primary: "/sounds/metal-clink.wav",
+    fallback: "/sounds/metal clink.mp3",
+  },
+  glitch: {
+    primary: "/sounds/glitch-hover.wav",
+    fallback: "/sounds/Gltiching video title hover.mp3",
+  },
+};
+
+const rawArrayBuffers = new Map<SoundEffect, ArrayBuffer>();
+const decodedBuffers = new Map<SoundEffect, AudioBuffer>();
+const audioElementsPool = new Map<SoundEffect, HTMLAudioElement[]>();
+let preloadingStarted = false;
+
+export function preloadSoundAssets() {
+  if (preloadingStarted || typeof window === "undefined") return;
+  preloadingStarted = true;
+
+  (Object.keys(SOUND_ASSETS) as SoundEffect[]).forEach((key) => {
+    const asset = SOUND_ASSETS[key];
+
+    // Pre-create HTMLAudioElement fallback pool
+    const pool: HTMLAudioElement[] = [];
+    for (let i = 0; i < 3; i++) {
+      const audio = new Audio(asset.primary);
+      audio.preload = "auto";
+      pool.push(audio);
+    }
+    audioElementsPool.set(key, pool);
+
+    // Fetch array buffer for Web Audio decoding
+    fetch(asset.primary)
+      .then((res) => {
+        if (!res.ok) return fetch(asset.fallback).then((r) => r.arrayBuffer());
+        return res.arrayBuffer();
+      })
+      .then((buf) => {
+        rawArrayBuffers.set(key, buf);
+        if (ctx) {
+          decodeAsset(key, buf, ctx);
+        }
+      })
+      .catch(() => {});
+  });
+}
+
+function decodeAsset(key: SoundEffect, buf: ArrayBuffer, c: AudioContext) {
+  try {
+    c.decodeAudioData(
+      buf.slice(0),
+      (decoded) => decodedBuffers.set(key, decoded),
+      () => {}
+    );
+  } catch {}
+}
+
+function decodeAllPendingAssets(c: AudioContext) {
+  rawArrayBuffers.forEach((buf, key) => {
+    if (!decodedBuffers.has(key)) {
+      decodeAsset(key, buf, c);
+    }
+  });
+}
+
+if (typeof window !== "undefined") {
+  preloadSoundAssets();
+}
 
 function ensure(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -28,8 +109,110 @@ function ensure(): AudioContext | null {
     sfx = ctx.createGain();
     sfx.gain.value = 0.85;
     sfx.connect(comp);
+    uiGain = ctx.createGain();
+    uiGain.gain.value = 0.95;
+    uiGain.connect(comp);
+
+    decodeAllPendingAssets(ctx);
   }
   return ctx;
+}
+
+/**
+ * Plays a discrete zero-latency UI sound effect (Web Audio API buffer-backed).
+ */
+export function playSound(sound: SoundEffect, volume = 0.85): void {
+  const c = ensure();
+  if (c && c.state === "suspended") {
+    void c.resume();
+  }
+
+  const buf = decodedBuffers.get(sound);
+  if (c && buf && uiGain) {
+    const source = c.createBufferSource();
+    source.buffer = buf;
+    const gain = c.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(uiGain);
+    source.start(0);
+    return;
+  }
+
+  // Fallback to preloaded HTMLAudioElement pool
+  const pool = audioElementsPool.get(sound);
+  if (pool && pool.length > 0) {
+    const el = pool.find((a) => a.paused || a.ended) || pool[0];
+    try {
+      el.volume = Math.min(1, Math.max(0, volume));
+      el.currentTime = 0;
+      void el.play().catch(() => {});
+    } catch {}
+  }
+}
+
+let globalSoundsInitialized = false;
+
+/**
+ * Initializes global click sounds across all interactive elements on the website.
+ * Captures pointerdown for instant zero-latency feedback without waiting for mouseup/click.
+ */
+export function initGlobalSoundEffects(): () => void {
+  if (typeof window === "undefined" || globalSoundsInitialized) return () => {};
+  globalSoundsInitialized = true;
+
+  preloadSoundAssets();
+
+  let lastClickTime = 0;
+
+  const triggerSound = (target: HTMLElement | null) => {
+    if (!target) return;
+    const interactive = target.closest<HTMLElement>(
+      'button, a, [role="button"], input[type="submit"], input[type="button"], summary, [data-sound], [data-interactive]'
+    );
+    if (!interactive) return;
+
+    const now = performance.now();
+    if (now - lastClickTime < 35) return;
+    lastClickTime = now;
+
+    // Wake Web Audio context
+    const c = ensure();
+    if (c && c.state === "suspended") {
+      void c.resume();
+    }
+
+    const soundType = interactive.getAttribute("data-sound");
+    if (soundType === "none") return;
+
+    if (soundType === "blood") {
+      playSound("blood", 0.95);
+    } else if (soundType === "metal") {
+      playSound("metal", 0.85);
+    } else if (soundType === "glitch") {
+      playSound("glitch", 0.7);
+    } else {
+      playSound("click", 0.8);
+    }
+  };
+
+  const handlePointerDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    triggerSound(e.target as HTMLElement | null);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    triggerSound(e.target as HTMLElement | null);
+  };
+
+  window.addEventListener("pointerdown", handlePointerDown, { capture: true, passive: true });
+  window.addEventListener("keydown", handleKeyDown, { capture: true, passive: true });
+
+  return () => {
+    globalSoundsInitialized = false;
+    window.removeEventListener("pointerdown", handlePointerDown, { capture: true });
+    window.removeEventListener("keydown", handleKeyDown, { capture: true });
+  };
 }
 
 function noiseBuffer(c: AudioContext, seconds = 2): AudioBuffer {
