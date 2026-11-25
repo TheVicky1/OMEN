@@ -23,14 +23,10 @@ type ArjunPhase = "live" | "static" | "chair";
 // ── Cinematic Rocking Chair in Abandoned Room ─────────────────────────────────
 
 function RockingChairVisual() {
-  useEffect(() => {
-    playSound("chair", 0.75);
-  }, []);
-
   return (
     <div
-      onMouseEnter={() => playSound("chair", 0.7)}
-      className="absolute inset-0 overflow-hidden bg-[#070609]"
+      onClick={() => playSound("chair", 0.75)}
+      className="absolute inset-0 overflow-hidden bg-[#070609] cursor-pointer"
     >
       <div
         className="absolute inset-0"
@@ -411,9 +407,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     const step = () => {
       const nextPhase = seq[i][0];
       setArjun(nextPhase);
-      if (nextPhase === "chair") {
-        playSound("chair", 0.75);
-      }
       t = window.setTimeout(() => {
         i = (i + 1) % seq.length;
         step();
