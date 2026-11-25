@@ -125,7 +125,7 @@ export function BurningSkullCursor() {
 
   return (
     <>
-      {/* ── Permanent Controlled-Dimness Irregular Horror Lantern Spotlight (z-[48], organic non-circular shape, zero dark dots) ── */}
+      {/* ── Permanent Controlled-Dimness Ovular Horror Lantern Spotlight (z-[48], smooth circular/ovular shape, 20% reduced radius) ── */}
       <div
         ref={lightRef}
         aria-hidden
@@ -133,21 +133,8 @@ export function BurningSkullCursor() {
         style={{
           ["--lx" as string]: "50vw",
           ["--ly" as string]: "50vh",
-          background: "rgba(2, 2, 4, 0.82)",
-          maskImage: [
-            "radial-gradient(ellipse 215px 170px at calc(var(--lx, 50vw) - 12px) calc(var(--ly, 50vh) + 4px), transparent 0%, transparent 22%, rgba(0, 0, 0, 0.28) 46%, rgba(0, 0, 0, 0.72) 74%, #000 100%)",
-            "radial-gradient(ellipse 195px 125px at calc(var(--lx, 50vw) + 50px) calc(var(--ly, 50vh) - 30px), transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 54%, #000 92%)",
-            "radial-gradient(ellipse 165px 145px at calc(var(--lx, 50vw) - 54px) calc(var(--ly, 50vh) + 44px), transparent 0%, transparent 15%, rgba(0, 0, 0, 0.5) 52%, #000 90%)",
-            "radial-gradient(ellipse 135px 180px at calc(var(--lx, 50vw) - 22px) calc(var(--ly, 50vh) - 48px), transparent 0%, transparent 12%, rgba(0, 0, 0, 0.55) 50%, #000 88%)",
-          ].join(", "),
-          WebkitMaskImage: [
-            "radial-gradient(ellipse 215px 170px at calc(var(--lx, 50vw) - 12px) calc(var(--ly, 50vh) + 4px), transparent 0%, transparent 22%, rgba(0, 0, 0, 0.28) 46%, rgba(0, 0, 0, 0.72) 74%, #000 100%)",
-            "radial-gradient(ellipse 195px 125px at calc(var(--lx, 50vw) + 50px) calc(var(--ly, 50vh) - 30px), transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 54%, #000 92%)",
-            "radial-gradient(ellipse 165px 145px at calc(var(--lx, 50vw) - 54px) calc(var(--ly, 50vh) + 44px), transparent 0%, transparent 15%, rgba(0, 0, 0, 0.5) 52%, #000 90%)",
-            "radial-gradient(ellipse 135px 180px at calc(var(--lx, 50vw) - 22px) calc(var(--ly, 50vh) - 48px), transparent 0%, transparent 12%, rgba(0, 0, 0, 0.55) 50%, #000 88%)",
-          ].join(", "),
-          maskComposite: "intersect",
-          WebkitMaskComposite: "source-in",
+          background:
+            "radial-gradient(ellipse 200px 165px at calc(var(--lx, 50vw) - 8px) calc(var(--ly, 50vh) + 4px), transparent 0px, transparent 28px, rgba(2, 2, 4, 0.06) 45px, rgba(2, 2, 4, 0.18) 78px, rgba(2, 2, 4, 0.38) 120px, rgba(2, 2, 4, 0.62) 160px, rgba(2, 2, 4, 0.82) 198px, rgba(2, 2, 4, 0.82) 100%)",
         }}
       />
 
