@@ -25,12 +25,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const TOTAL_DURATION_MS = 900;
+const TOTAL_DURATION_MS = 1000;
 
 /**
- * 👻 GHOST — "The Phantom Crossing" (900 ms)
- * - Plays 👻-horror-animation smoothly across 900ms with 60fps cross-blended frames
- *   and continuous forward lunge scaling.
+ * 👻 GHOST — "The Phantom Crossing" (1,000 ms)
+ * - Plays 👻-horror-animation across 1,000ms with solid-opacity frames (zero alpha-dip blinking)
+ *   and continuous 60fps forward lunge scaling.
  * - Plays 👻-sound-horror.mp3 at 2.5x speed synchronized with the animation.
  */
 export const GhostReaction: React.FC<HorrorAnimationProps> = ({
@@ -102,41 +102,34 @@ export const GhostReaction: React.FC<HorrorAnimationProps> = ({
       const vh = window.innerHeight || 720;
 
       const progress = Math.min(elapsed / TOTAL_DURATION_MS, 1);
+      const frameIdx = Math.min(
+        Math.floor(progress * totalFrames),
+        totalFrames - 1
+      );
 
-      // Continuous fractional frame position for buttery 60fps cross-blending across 9 frames
-      const exactFrame = progress * (totalFrames - 1);
-      const idxA = Math.min(Math.floor(exactFrame), totalFrames - 1);
-      const idxB = Math.min(idxA + 1, totalFrames - 1);
-      const blend = exactFrame - idxA;
-
-      // Smooth fade-in (first 60ms) & fade-out (last 110ms)
+      // Smooth fade-in (first 60ms) & fade-out (last 120ms)
       let masterAlpha = isReduced ? 0.65 : 1;
       if (elapsed < 60) {
         masterAlpha *= elapsed / 60;
-      } else if (elapsed > TOTAL_DURATION_MS - 110) {
-        masterAlpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 110);
+      } else if (elapsed > TOTAL_DURATION_MS - 120) {
+        masterAlpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 120);
       }
 
-      // Subtle continuous forward lunge zoom
-      const lungeScale = isReduced ? 1.0 : 0.94 + progress * 0.14;
+      // Continuous 60fps forward lunge zoom keeps motion seamless across all frames
+      const lungeScale = isReduced ? 1.0 : 0.94 + progress * 0.16;
 
       ctx.clearRect(0, 0, vw, vh);
 
-      const drawGhostImage = (img: HTMLImageElement | undefined, alpha: number) => {
-        if (!img || !img.complete || img.naturalWidth === 0 || alpha <= 0.01) return;
+      const img = PRELOADED_GHOST_IMAGES[frameIdx];
+      if (img && img.complete && img.naturalWidth > 0 && masterAlpha > 0.01) {
         const fitScale = Math.min(vw / img.naturalWidth, vh / img.naturalHeight) * lungeScale;
         const drawW = img.naturalWidth * fitScale;
         const drawH = img.naturalHeight * fitScale;
         const drawX = (vw - drawW) / 2;
-        const drawY = vh - drawH; // anchor bottom so ghost rises/lunges naturally from floor
+        const drawY = vh - drawH;
 
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = masterAlpha;
         ctx.drawImage(img, drawX, drawY, drawW, drawH);
-      };
-
-      drawGhostImage(PRELOADED_GHOST_IMAGES[idxA], masterAlpha * (1 - blend));
-      if (idxB !== idxA) {
-        drawGhostImage(PRELOADED_GHOST_IMAGES[idxB], masterAlpha * blend);
       }
 
       ctx.globalAlpha = 1;
