@@ -1,20 +1,22 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { ConnectionState, RoomEvent } from 'livekit-client';
-import { useMeetingReactions } from './useMeetingReactions';
+import { useMeetingReactions, MAX_ACTIVE_REACTIONS, LOCAL_COOLDOWN_MS } from './useMeetingReactions';
 import {
   PROTOCOL_VERSION,
   TOPIC_REACTION,
+  HORROR_REACTION_META,
 } from '../services/collaborationProtocol';
 import { encodePayload } from '../services/collaborationTransport';
 
-describe('useMeetingReactions Hook', () => {
+describe('useMeetingReactions Hook (Horror Emoji Lifecycle)', () => {
   let mockPublishData: ReturnType<typeof vi.fn>;
   let listeners: Record<string, ((...args: any[]) => void)[]>;
   let mockRoom: any;
 
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-25T02:00:00Z'));
     listeners = {};
     mockPublishData = vi.fn().mockResolvedValue(undefined);
 
@@ -42,7 +44,7 @@ describe('useMeetingReactions Hook', () => {
     vi.useRealTimers();
   });
 
-  it('UT-RXN-01: publishes reaction with reliable: false and adds to active reactions', async () => {
+  it('UT-RXN-01: publishes horror reaction with reliable: false and adds to active reactions immediately', async () => {
     const { result } = renderHook(() =>
       useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
     );
@@ -50,7 +52,7 @@ describe('useMeetingReactions Hook', () => {
     expect(result.current.activeReactions.length).toBe(0);
 
     await act(async () => {
-      await result.current.sendReaction('🎉');
+      await result.current.sendReaction('👻');
     });
 
     expect(mockPublishData).toHaveBeenCalledTimes(1);
@@ -58,22 +60,25 @@ describe('useMeetingReactions Hook', () => {
     expect(options).toEqual({ reliable: false, topic: TOPIC_REACTION });
 
     expect(result.current.activeReactions.length).toBe(1);
-    expect(result.current.activeReactions[0].emoji).toBe('🎉');
+    expect(result.current.activeReactions[0].emoji).toBe('👻');
     expect(result.current.activeReactions[0].isLocal).toBe(true);
     expect(result.current.activeReactions[0].senderName).toBe('Alice');
+    expect(result.current.activeReactions[0].durationMs).toBe(HORROR_REACTION_META['👻'].durationMs);
   });
 
-  it('UT-RXN-02: receives remote reaction and adds to floating queue', () => {
+  it('UT-RXN-02: receives remote reaction immediately even with skewed device timestamp (clock-skew immunity)', () => {
     const { result } = renderHook(() =>
       useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
     );
 
+    // Sender clock is 10 minutes behind receiver clock
+    const skewedTimestamp = Date.now() - 10 * 60 * 1000;
     const remotePayload = {
       version: PROTOCOL_VERSION,
       type: 'emoji_reaction',
       id: crypto.randomUUID(),
-      emoji: '👍',
-      timestamp: Date.now(),
+      emoji: '💀',
+      timestamp: skewedTimestamp,
     };
     const bytes = encodePayload(remotePayload);
 
@@ -85,47 +90,48 @@ describe('useMeetingReactions Hook', () => {
     });
 
     expect(result.current.activeReactions.length).toBe(1);
-    expect(result.current.activeReactions[0].emoji).toBe('👍');
+    expect(result.current.activeReactions[0].emoji).toBe('💀');
     expect(result.current.activeReactions[0].senderName).toBe('Bob');
     expect(result.current.activeReactions[0].isLocal).toBe(false);
   });
 
-  it('UT-RXN-03: automatically removes reaction after 3.5 seconds', async () => {
+  it('UT-RXN-03: automatically removes reaction after its specific durationMs', async () => {
     const { result } = renderHook(() =>
       useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
     );
 
+    // Knife duration = 3200ms
     await act(async () => {
-      await result.current.sendReaction('❤️');
+      await result.current.sendReaction('🔪');
     });
 
     expect(result.current.activeReactions.length).toBe(1);
 
-    // Fast-forward 3.4 seconds (still active)
     act(() => {
-      vi.advanceTimersByTime(3400);
+      vi.advanceTimersByTime(3100);
     });
     expect(result.current.activeReactions.length).toBe(1);
 
-    // Fast-forward remaining 100ms to reach 3.5s
     act(() => {
       vi.advanceTimersByTime(100);
     });
     expect(result.current.activeReactions.length).toBe(0);
   });
 
-  it('UT-RXN-04: caps active reactions at 30 simultaneous elements', async () => {
+  it('UT-RXN-04: enforces MAX_ACTIVE_REACTIONS=6 via deterministic FIFO oldest-eviction and cancels evicted timer', () => {
     const { result } = renderHook(() =>
       useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
     );
 
-    // Add 35 reactions rapidly
-    for (let i = 0; i < 35; i++) {
+    const ids: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const id = crypto.randomUUID();
+      ids.push(id);
       const remotePayload = {
         version: PROTOCOL_VERSION,
         type: 'emoji_reaction',
-        id: crypto.randomUUID(),
-        emoji: '😂',
+        id,
+        emoji: i % 2 === 0 ? '🦇' : '🕯️',
         timestamp: Date.now(),
       };
       act(() => {
@@ -136,107 +142,135 @@ describe('useMeetingReactions Hook', () => {
       });
     }
 
-    // Should strictly not exceed 30
-    expect(result.current.activeReactions.length).toBe(30);
+    // Strict cap of 6 active animations
+    expect(result.current.activeReactions.length).toBe(MAX_ACTIVE_REACTIONS);
+    // Oldest 2 (ids[0], ids[1]) were evicted; ids[2..7] remain
+    expect(result.current.activeReactions.map((r) => r.id)).toEqual(ids.slice(2));
+    // Only 6 active removal timers exist (evicted timers cancelled)
+    expect(vi.getTimerCount()).toBe(MAX_ACTIVE_REACTIONS);
   });
 
-  it('UT-RXN-05: cleans up pending timers on unmount without errors', async () => {
+  it('UT-RXN-05: enforces 1-second local cooldown without blocking remote incoming reactions', async () => {
+    const { result } = renderHook(() =>
+      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
+    );
+
+    await act(async () => {
+      await result.current.sendReaction('👻');
+    });
+    expect(result.current.isCooldownActive).toBe(true);
+    expect(mockPublishData).toHaveBeenCalledTimes(1);
+
+    // Attempt immediate spam click during cooldown -> ignored
+    await act(async () => {
+      await result.current.sendReaction('💀');
+    });
+    expect(mockPublishData).toHaveBeenCalledTimes(1);
+    expect(result.current.activeReactions.length).toBe(1);
+
+    // Incoming remote reaction still admitted during local cooldown
+    const remotePayload = {
+      version: PROTOCOL_VERSION,
+      type: 'emoji_reaction',
+      id: crypto.randomUUID(),
+      emoji: '🧟',
+      timestamp: Date.now(),
+    };
+    act(() => {
+      const dataListeners = listeners[RoomEvent.DataReceived] || [];
+      dataListeners.forEach((fn) =>
+        fn(encodePayload(remotePayload), { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION)
+      );
+    });
+    expect(result.current.activeReactions.length).toBe(2);
+
+    // Advance past 1000ms cooldown
+    act(() => {
+      vi.advanceTimersByTime(LOCAL_COOLDOWN_MS);
+    });
+    expect(result.current.isCooldownActive).toBe(false);
+
+    await act(async () => {
+      await result.current.sendReaction('💀');
+    });
+    expect(mockPublishData).toHaveBeenCalledTimes(2);
+  });
+
+  it('UT-RXN-06: rate-limits remote floods to 2 reactions per second per participant', () => {
+    const { result } = renderHook(() =>
+      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
+    );
+
+    for (let i = 0; i < 5; i++) {
+      const payload = {
+        version: PROTOCOL_VERSION,
+        type: 'emoji_reaction',
+        id: crypto.randomUUID(),
+        emoji: '🦇',
+        timestamp: Date.now(),
+      };
+      act(() => {
+        const dataListeners = listeners[RoomEvent.DataReceived] || [];
+        dataListeners.forEach((fn) =>
+          fn(encodePayload(payload), { identity: 'spammer', name: 'Spammer' }, undefined, TOPIC_REACTION)
+        );
+      });
+    }
+
+    expect(result.current.activeReactions.length).toBe(2);
+  });
+
+  it('UT-RXN-07: discards local echo and deduplicates identical IDs', () => {
+    const { result } = renderHook(() =>
+      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
+    );
+
+    const dupId = crypto.randomUUID();
+    const remotePayload = {
+      version: PROTOCOL_VERSION,
+      type: 'emoji_reaction',
+      id: dupId,
+      emoji: '🕯️',
+      timestamp: Date.now(),
+    };
+    const echoPayload = {
+      version: PROTOCOL_VERSION,
+      type: 'emoji_reaction',
+      id: crypto.randomUUID(),
+      emoji: '👻',
+      timestamp: Date.now(),
+    };
+
+    act(() => {
+      const dataListeners = listeners[RoomEvent.DataReceived] || [];
+      dataListeners.forEach((fn) => {
+        // Local echo
+        fn(encodePayload(echoPayload), { identity: 'local-user-123', name: 'Alice' }, undefined, TOPIC_REACTION);
+        // Duplicate remote
+        fn(encodePayload(remotePayload), { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION);
+        fn(encodePayload(remotePayload), { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION);
+      });
+    });
+
+    expect(result.current.activeReactions.length).toBe(1);
+    expect(result.current.activeReactions[0].id).toBe(dupId);
+  });
+
+  it('UT-RXN-08: cleans up pending timers on unmount without errors', async () => {
     const { result, unmount } = renderHook(() =>
       useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
     );
 
     await act(async () => {
-      await result.current.sendReaction('😮');
+      await result.current.sendReaction('🧟');
     });
 
-    expect(result.current.activeReactions.length).toBe(1);
-
-    // Unmount
     unmount();
 
-    // Advance timers after unmount; should not throw or cause state update on unmounted component
     expect(() => {
       act(() => {
-        vi.advanceTimersByTime(5000);
+        vi.advanceTimersByTime(6000);
       });
     }).not.toThrow();
-  });
-
-  it('UT-RXN-06: deduplicates incoming reactions with identical IDs', () => {
-    const { result } = renderHook(() =>
-      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
-    );
-
-    const duplicateId = crypto.randomUUID();
-    const payload = {
-      version: PROTOCOL_VERSION,
-      type: 'emoji_reaction',
-      id: duplicateId,
-      emoji: '🎉',
-      timestamp: Date.now(),
-    };
-    const bytes = encodePayload(payload);
-
-    act(() => {
-      const dataListeners = listeners[RoomEvent.DataReceived] || [];
-      // Dispatch twice with same ID
-      dataListeners.forEach((fn) =>
-        fn(bytes, { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION)
-      );
-      dataListeners.forEach((fn) =>
-        fn(bytes, { identity: 'bob', name: 'Bob' }, undefined, TOPIC_REACTION)
-      );
-    });
-
-    expect(result.current.activeReactions.length).toBe(1);
-  });
-
-  it('UT-RXN-07: does not create timers for dropped excess reactions beyond the 30-element cap', () => {
-    const { result } = renderHook(() =>
-      useMeetingReactions({ room: mockRoom, localParticipantName: 'Alice' })
-    );
-
-    // Fill to 30 reactions
-    for (let i = 0; i < 30; i++) {
-      const payload = {
-        version: PROTOCOL_VERSION,
-        type: 'emoji_reaction',
-        id: crypto.randomUUID(),
-        emoji: '👍',
-        timestamp: Date.now(),
-      };
-      act(() => {
-        const dataListeners = listeners[RoomEvent.DataReceived] || [];
-        dataListeners.forEach((fn) =>
-          fn(encodePayload(payload), { identity: `user-${i}`, name: `User ${i}` }, undefined, TOPIC_REACTION)
-        );
-      });
-    }
-
-    expect(result.current.activeReactions.length).toBe(30);
-    const timersAt30 = vi.getTimerCount();
-    expect(timersAt30).toBe(30);
-
-    // Attempt to push 10 more excess reactions
-    for (let i = 30; i < 40; i++) {
-      const payload = {
-        version: PROTOCOL_VERSION,
-        type: 'emoji_reaction',
-        id: crypto.randomUUID(),
-        emoji: '👍',
-        timestamp: Date.now(),
-      };
-      act(() => {
-        const dataListeners = listeners[RoomEvent.DataReceived] || [];
-        dataListeners.forEach((fn) =>
-          fn(encodePayload(payload), { identity: `user-${i}`, name: `User ${i}` }, undefined, TOPIC_REACTION)
-        );
-      });
-    }
-
-    // Still exactly 30 active reactions
-    expect(result.current.activeReactions.length).toBe(30);
-    // Crucial: No extra timers created for dropped reactions!
-    expect(vi.getTimerCount()).toBe(30);
   });
 });

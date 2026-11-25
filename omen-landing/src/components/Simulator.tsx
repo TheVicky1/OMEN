@@ -9,7 +9,6 @@ import {
   Mic,
   MonitorUp,
   PhoneOff,
-  RotateCcw,
   Siren,
   Skull,
   Video,
@@ -55,6 +54,14 @@ function RockingChairVisual() {
   );
 }
 
+const SKULL_CONFRONTATION_IMAGE = "/bloody-skull-cursor.png";
+
+type ConfrontationState = {
+  title: string;
+  subtitle?: string;
+  image: string;
+};
+
 // ── Participant Video Tile ───────────────────────────────────────────────────
 
 type Kind = "host" | "target" | "arjun";
@@ -68,6 +75,7 @@ function Tile({
   breach,
   arjun,
   speaking,
+  possessed,
 }: {
   kind: Kind;
   name: string;
@@ -77,6 +85,7 @@ function Tile({
   breach: boolean;
   arjun: ArjunPhase;
   speaking?: boolean;
+  possessed?: boolean;
 }) {
   const showStatic = breach || (kind === "arjun" && arjun === "static");
 
@@ -151,6 +160,20 @@ function Tile({
                 )}
               </svg>
             </motion.div>
+
+            {/* OMEN Possession Entity Manifestation & Lightning Flash on Maya's Window */}
+            {possessed && (
+              <div className="absolute inset-0 z-20 overflow-hidden bg-black/60 pointer-events-none">
+                <img
+                  src="/simulator/omen-entity.jpg"
+                  alt="OMEN Entity"
+                  className="h-full w-full object-cover brightness-125 contrast-140 filter drop-shadow-[0_0_25px_rgba(255,18,47,0.9)] animate-pulse"
+                />
+                <div className="absolute inset-0 lightning-effect pointer-events-none mix-blend-screen bg-gradient-to-tr from-white/40 via-red-500/20 to-white/60" />
+                <div className="scanlines absolute inset-0 opacity-80" />
+                <div className="absolute inset-0 shadow-[inset_0_0_30px_10px_rgba(255,18,47,0.7)]" />
+              </div>
+            )}
           </div>
         )}
 
@@ -228,127 +251,7 @@ function Tile({
   );
 }
 
-// ── Web Audio & Speech Demon "SCATTER" Voice Synthesizer ───────────────────────
 
-function playScatterVoice() {
-  if (typeof window === "undefined") return;
-
-  // 1. Spoken eerie demonic vocal layer via Web Speech API
-  if ("speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance("Scatter.");
-      u.pitch = 0.05; // deepest pitch
-      u.rate = 0.55;  // slow, ominous cadence
-      u.volume = 1.0;
-      const voices = window.speechSynthesis.getVoices();
-      const maleVoice = voices.find(
-        (v) =>
-          v.lang.startsWith("en") &&
-          (v.name.toLowerCase().includes("david") ||
-            v.name.toLowerCase().includes("male") ||
-            v.name.toLowerCase().includes("natural") ||
-            v.name.toLowerCase().includes("google"))
-      );
-      if (maleVoice) u.voice = maleVoice;
-      window.speechSynthesis.speak(u);
-    } catch {
-      // SpeechSynthesis error fallback
-    }
-  }
-
-  // 2. Subsonic Demonic Earthquake Rumble & Guttural Resonance
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return;
-  const c = new AudioCtx();
-  const t = c.currentTime;
-
-  // 1. Subsonic Demonic Bass Drop (48 Hz -> 26 Hz) with saturation distortion
-  const sub = c.createOscillator();
-  const subGain = c.createGain();
-  sub.type = "sawtooth";
-  sub.frequency.setValueAtTime(48, t);
-  sub.frequency.exponentialRampToValueAtTime(26, t + 1.8);
-
-  const dist = c.createWaveShaper();
-  const n_pts = 256;
-  const curve = new Float32Array(n_pts);
-  for (let i = 0; i < n_pts; ++i) {
-    const x = (i * 2) / n_pts - 1;
-    curve[i] = ((3 + 15) * x * 20 * Math.PI) / (180 + 15 * Math.abs(x));
-  }
-  dist.curve = curve;
-
-  subGain.gain.setValueAtTime(0.001, t);
-  subGain.gain.linearRampToValueAtTime(0.48, t + 0.08);
-  subGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
-
-  const subLp = c.createBiquadFilter();
-  subLp.type = "lowpass";
-  subLp.frequency.setValueAtTime(160, t);
-
-  sub.connect(dist).connect(subLp).connect(subGain).connect(c.destination);
-  sub.start(t);
-  sub.stop(t + 2.0);
-
-  // 2. Fricative Sibilant "S" (high-passed noise burst at t = 0 to 0.22s)
-  const sNoise = c.createBuffer(1, Math.floor(c.sampleRate * 0.25), c.sampleRate);
-  const sData = sNoise.getChannelData(0);
-  for (let i = 0; i < sData.length; i++) sData[i] = Math.random() * 2 - 1;
-  const sSrc = c.createBufferSource();
-  sSrc.buffer = sNoise;
-  const sFilter = c.createBiquadFilter();
-  sFilter.type = "bandpass";
-  sFilter.frequency.setValueAtTime(5400, t);
-  sFilter.Q.value = 3.2;
-  const sGain = c.createGain();
-  sGain.gain.setValueAtTime(0.001, t);
-  sGain.gain.linearRampToValueAtTime(0.42, t + 0.04);
-  sGain.gain.linearRampToValueAtTime(0.001, t + 0.22);
-  sSrc.connect(sFilter).connect(sGain).connect(c.destination);
-  sSrc.start(t);
-
-  // 3. Guttural Monstrous Formants "CA-TTER" (t = 0.18s to 1.35s)
-  const formants = [
-    { freq: 650, gain: 0.36, q: 4.5 },
-    { freq: 1480, gain: 0.26, q: 5.5 },
-    { freq: 2350, gain: 0.16, q: 6.0 },
-  ];
-
-  formants.forEach((f) => {
-    const osc1 = c.createOscillator();
-    const osc2 = c.createOscillator();
-    osc1.type = "sawtooth";
-    osc2.type = "square";
-    osc1.frequency.setValueAtTime(56, t + 0.18);
-    osc1.frequency.exponentialRampToValueAtTime(38, t + 1.35);
-    osc2.frequency.setValueAtTime(57.6, t + 0.18);
-    osc2.frequency.exponentialRampToValueAtTime(39, t + 1.35);
-
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(f.freq, t + 0.18);
-    bp.frequency.linearRampToValueAtTime(f.freq * 0.82, t + 1.2);
-    bp.Q.value = f.q;
-
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.001, t + 0.18);
-    g.gain.linearRampToValueAtTime(f.gain, t + 0.28);
-    g.gain.setValueAtTime(f.gain, t + 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-
-    osc1.connect(bp);
-    osc2.connect(bp);
-    bp.connect(g).connect(c.destination);
-
-    osc1.start(t + 0.18);
-    osc2.start(t + 0.18);
-    osc1.stop(t + 1.45);
-    osc2.stop(t + 1.45);
-  });
-}
 
 // ── Realistic Suspended Hanging Skeleton ─────────────────────────────────────
 
@@ -376,9 +279,18 @@ function HangingSkeleton({ active }: { active: boolean }) {
           <div className="relative w-full h-[460px] overflow-visible">
             <img
               src="/simulator/blood-skeleton.png"
-              alt="Hanging Blood Skeleton"
+              alt=""
               className="h-full w-full object-contain filter contrast-125 brightness-105 drop-shadow-[0_12px_36px_rgba(181,43,60,0.85)]"
               loading="eager"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.dataset.triedJpg) {
+                  target.dataset.triedJpg = "true";
+                  target.src = "/simulator/blood-skeleton.jpg";
+                } else {
+                  target.style.display = "none";
+                }
+              }}
             />
           </div>
         </motion.div>
@@ -454,7 +366,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
   const [typing, setTyping] = useState(false);
   const [skeletonActive, setSkeletonActive] = useState(false);
   const [arjun, setArjun] = useState<ArjunPhase>("live");
-  const [log, setLog] = useState<string[]>(["Session 3d1e. Eligible targets: 2"]);
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: 1, from: "Arjun", text: "can you guys hear me?" },
     { id: 2, from: "Maya", text: "loud and clear lol" },
@@ -467,7 +378,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     timers.current.push(window.setTimeout(fn, ms));
   }, []);
 
-  const note = (s: string) => setLog((l) => [s, ...l].slice(0, 4));
+  const note = (_s: string) => {};
   const say = useCallback(
     (text: string) =>
       setMsgs((m) => [...m, { id: idc.current++, from: "OMEN", text, omen: true }].slice(-30)),
@@ -502,6 +413,106 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
 
   const active = glitch || omen || shadow || possessed || breach;
 
+  // ── Directed Sequential Progression & Scroll Lock ──
+  // Strict Sequence: 0: Evoke DREAD -> 1: Check Signal -> 2: Scan for any Possesion -> 3: ASSEMBLE DARK -> 4: Completed
+  const [sequenceStep, setSequenceStep] = useState(0);
+  const [sequenceCompleted, setSequenceCompleted] = useState(false);
+  const [isScrollLocked, setIsScrollLocked] = useState(false);
+  const [confrontation, setConfrontation] = useState<ConfrontationState | null>(null);
+  const confrontationTimer = useRef<number | null>(null);
+  const lastScrollWarningTime = useRef(0);
+  const experienceRef = useRef<HTMLElement>(null);
+
+  const triggerConfrontation = useCallback((title: string, subtitle?: string) => {
+    playCue("static");
+    setConfrontation({ title, subtitle, image: SKULL_CONFRONTATION_IMAGE });
+
+    if (confrontationTimer.current) window.clearTimeout(confrontationTimer.current);
+    confrontationTimer.current = window.setTimeout(() => {
+      setConfrontation(null);
+    }, 2200);
+  }, []);
+
+  // Detect when user arrives at "Be the Director" section
+  useEffect(() => {
+    if (sequenceCompleted) return;
+
+    const checkArrival = () => {
+      const el = experienceRef.current || document.getElementById("experience");
+      if (!el || sequenceCompleted) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      // Lock as soon as the section is substantially in viewport
+      if (rect.top <= vh * 0.45 && rect.bottom >= vh * 0.4) {
+        setIsScrollLocked((prev) => {
+          if (!prev) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            return true;
+          }
+          return prev;
+        });
+      }
+    };
+
+    window.addEventListener("scroll", checkArrival, { passive: true });
+    checkArrival();
+    return () => window.removeEventListener("scroll", checkArrival);
+  }, [sequenceCompleted]);
+
+  // Enforce scroll lock while sequence is incomplete
+  useEffect(() => {
+    if (!isScrollLocked || sequenceCompleted) return;
+
+    const onScrollAttempt = (e: Event) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastScrollWarningTime.current > 1400) {
+        lastScrollWarningTime.current = now;
+        const sub =
+          sequenceStep === 0
+            ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
+            : sequenceStep === 1
+            ? "NEXT CHECK SIGNAL TO UNLOCK SCROLL"
+            : sequenceStep === 2
+            ? "SCAN FOR ANY POSSESION TO UNLOCK SCROLL"
+            : "CLICK ASSEMBLE DARK TO UNLOCK SCROLL";
+        triggerConfrontation("SCROLL LOCKED", sub);
+      }
+    };
+
+    const preventKeyScroll = (e: KeyboardEvent) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) {
+        const target = e.target as HTMLElement | null;
+        if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastScrollWarningTime.current > 1400) {
+          lastScrollWarningTime.current = now;
+          const sub =
+            sequenceStep === 0
+              ? "FIRST EVOKE DREAD TO UNLOCK SCROLL"
+              : sequenceStep === 1
+              ? "NEXT CHECK SIGNAL TO UNLOCK SCROLL"
+              : sequenceStep === 2
+              ? "SCAN FOR ANY POSSESION TO UNLOCK SCROLL"
+              : "CLICK ASSEMBLE DARK TO UNLOCK SCROLL";
+          triggerConfrontation("SCROLL LOCKED", sub);
+        }
+      }
+    };
+
+    window.addEventListener("wheel", onScrollAttempt, { passive: false });
+    window.addEventListener("touchmove", onScrollAttempt, { passive: false });
+    window.addEventListener("keydown", preventKeyScroll, { passive: false });
+
+    return () => {
+      window.removeEventListener("wheel", onScrollAttempt);
+      window.removeEventListener("touchmove", onScrollAttempt);
+      window.removeEventListener("keydown", preventKeyScroll);
+    };
+  }, [isScrollLocked, sequenceCompleted, sequenceStep, triggerConfrontation]);
+
   const release = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -512,65 +523,66 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     setBreach(false);
     setTyping(false);
     playCue("release");
-    setLog((l) => ["Purged. All effects cleared. Meeting restored.", ...l].slice(0, 4));
   }, []);
 
   // Esc key always purges
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") release();
+      if (e.key === "Escape") {
+        release();
+        setConfrontation(null);
+      }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [release]);
 
   const triggerGlitch = () => {
-    setGlitch(true);
-    playCue("static");
-    note("Signal corruption → Maya");
-    later(() => setGlitch(false), 1300);
+    setGlitch(false);
+    setTimeout(() => {
+      setGlitch(true);
+      playCue("static");
+      note("Signal corruption → Maya");
+      later(() => setGlitch(false), 1600);
+    }, 40);
   };
 
   const triggerPossess = () => {
-    setPossessed(true);
-    playCue("static");
-    note("Screen possession → Maya");
-    later(() => playCue("sting"), 900);
-    later(() => setPossessed(false), 2800);
+    setPossessed(false);
+    setTimeout(() => {
+      setPossessed(true);
+      playCue("static");
+      note("Screen possession → Maya");
+      later(() => playCue("sting"), 700);
+      later(() => setPossessed(false), 3200);
+    }, 40);
   };
 
   const summon = () => {
-    if (omen) return;
-    setOmen(true);
-    setSkeletonActive(true);
-    playScatterVoice();
-    note("OMEN summoned. Entity seized feed.");
-    later(() => setTyping(true), 600);
-    later(() => {
-      setTyping(false);
-      say("SCATTER.");
-    }, 1400);
-    // User requested: "just bring the image for a couple of seconds and thn remove it every time the button is clicked"
-    later(() => {
-      setOmen(false);
-      note("OMEN vanished. Signal restored.");
-    }, 3800);
-    later(() => setSkeletonActive(false), 5200);
+    setOmen(false);
+    setSkeletonActive(false);
+    setTimeout(() => {
+      setOmen(true);
+      setSkeletonActive(true);
+      note("OMEN summoned. Entity seized feed.");
+      playCue("static");
+      later(() => {
+        setOmen(false);
+        note("OMEN vanished. Signal restored.");
+      }, 4200);
+      later(() => setSkeletonActive(false), 5500);
+    }, 40);
   };
 
   // Full possession: escalating supernatural takeover; auto-restores after 14s
   const fullPossession = () => {
     release();
     if (onFullPossession) {
-      note("▲ FULL POSSESSION — cinematic encounter");
       onFullPossession();
-      return;
     }
-    note("▲ FULL POSSESSION → Maya");
     setBreach(true);
     setOmen(true);
     setSkeletonActive(true);
-    playScatterVoice();
     later(() => setSkeletonActive(false), 5200);
     playCue("static");
     later(() => playCue("screech"), 700);
@@ -586,14 +598,66 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     later(release, 14000);
   };
 
+  // Handle sequential button interactions with exact ordered validation
+  // Strict Order: Evoke DREAD (1) -> Check Signal (2) -> Scan for any Possesion (3) -> ASSEMBLE DARK (4)
+  const handleAction = (actionKey: "evoke" | "signal" | "scan" | "assemble") => {
+    if (actionKey === "evoke") {
+      summon();
+      if (sequenceStep === 0) {
+        setSequenceStep(1);
+      }
+    } else if (actionKey === "signal") {
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
+        return;
+      }
+      triggerGlitch();
+      if (sequenceStep === 1) {
+        setSequenceStep(2);
+      }
+    } else if (actionKey === "scan") {
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' TO INITIATE PROTOCOL");
+        return;
+      }
+      if (sequenceStep === 1) {
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' TO PROCEED");
+        return;
+      }
+      triggerPossess();
+      if (sequenceStep === 2) {
+        setSequenceStep(3);
+      }
+    } else if (actionKey === "assemble") {
+      if (sequenceStep === 0) {
+        triggerConfrontation("FIRST EVOKE DREAD", "CLICK 'EVOKE DREAD' FIRST TO UNLOCK");
+        return;
+      }
+      if (sequenceStep === 1) {
+        triggerConfrontation("NEXT CHECK SIGNAL", "CLICK 'CHECK SIGNAL' FIRST TO UNLOCK");
+        return;
+      }
+      if (sequenceStep === 2) {
+        triggerConfrontation("SCAN FOR POSSESSION", "CLICK 'SCAN FOR ANY POSSESION' FIRST");
+        return;
+      }
+      // Step 3 -> Sequence Complete!
+      setSequenceStep(4);
+      setSequenceCompleted(true);
+      setIsScrollLocked(false);
+      setConfrontation(null);
+      fullPossession();
+    }
+  };
+
   const controls: { label: string; icon: typeof Zap; fn: () => void }[] = [
-    { label: "Summon OMEN", icon: Ghost, fn: summon },
-    { label: "Signal Corruption", icon: Zap, fn: triggerGlitch },
-    { label: "Screen Possession", icon: Skull, fn: triggerPossess },
+    { label: "Evoke DREAD", icon: Ghost, fn: () => handleAction("evoke") },
+    { label: "Check Signal", icon: Zap, fn: () => handleAction("signal") },
+    { label: "Scan for any Possesion", icon: Skull, fn: () => handleAction("scan") },
   ];
 
   return (
-    <section id="experience" className="relative scroll-mt-24 py-20 md:py-28">
+    <section id="experience" ref={experienceRef} className="relative scroll-mt-24 py-20 md:py-28">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/3 h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(211,18,47,0.18),transparent_65%)]" />
       <div className="container-x relative z-10">
         <SectionHead
@@ -646,7 +710,7 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 <Tile
                   kind="host"
                   name="Devon (host)"
-                  glitch={false}
+                  glitch={glitch}
                   shadow={false}
                   dim={possessed}
                   breach={breach}
@@ -661,11 +725,12 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                   dim={possessed}
                   breach={breach}
                   arjun={arjun}
+                  possessed={possessed}
                 />
                 <Tile
                   kind="arjun"
                   name="Arjun"
-                  glitch={false}
+                  glitch={glitch}
                   shadow={false}
                   dim={possessed}
                   breach={breach}
@@ -751,104 +816,52 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
                 <PhoneOff size={15} />
               </button>
             </div>
-
-            {/* Possessed Overlay */}
-            <AnimatePresence>
-              {possessed && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="pointer-events-none absolute inset-0 grid place-items-center bg-black/75 backdrop-blur-[2px]"
-                >
-                  <div className="scanlines absolute inset-0 opacity-70" />
-                  <svg
-                    width="84"
-                    height="84"
-                    viewBox="0 0 84 84"
-                    fill="none"
-                    stroke="#B52B3C"
-                    strokeWidth="1.2"
-                    className="drop-shadow-[0_0_20px_rgba(181,43,60,0.8)]"
-                  >
-                    <circle cx="42" cy="42" r="30" />
-                    <circle cx="42" cy="42" r="12" />
-                    <path d="M42 6v22M42 56v22M6 42h22M56 42h22" />
-                  </svg>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
 
           {/* ── Right Column: Director Console (Strictly 340px) ── */}
           <aside
             aria-label="Director console (simulation)"
-            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/45 bg-[#060608]/92 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.25),inset_0_0_20px_rgba(143,29,44,0.12)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
+            className={`relative flex min-h-[475px] w-full lg:w-[340px] flex-col justify-between overflow-hidden rounded-[16px] border border-[#8F1D2C]/45 bg-[#060608]/92 p-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_-8px_rgba(181,43,60,0.25),inset_0_0_20px_rgba(143,29,44,0.12)] backdrop-blur-md transition-colors duration-700 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-[#B52B3C]/80 before:to-transparent ${
               active ? "!border-[#B52B3C] shadow-[0_0_35px_-8px_rgba(181,43,60,0.55)]" : ""
             }`}
           >
-            <div>
-              {/* Console Header */}
-              <div className="mb-3.5 flex items-center justify-between border-b border-white/[0.06] pb-2.5">
-                <span className="font-ibm text-[11px] font-bold uppercase tracking-[0.20em] text-[#B52B3C]">
-                  DIRECTOR CONSOLE
-                </span>
-                <span className="font-ibm text-[10px] uppercase tracking-widest text-[#B6AAA3]">
-                  / PRIVATE
-                </span>
-              </div>
-
-              {/* Action Buttons (Height 44px, Gap 8px) */}
-              <div className="space-y-2">
-                {controls.map(({ label, icon: I, fn }) => (
-                  <button
-                    key={label}
-                    onClick={fn}
-                    className="group flex h-[44px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-3.5 text-left font-dmsans text-[12.5px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_12px_rgba(181,43,60,0.2)] active:scale-[0.98]"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <I size={14} className="text-[#B52B3C] transition-transform group-hover:scale-110" />
-                      <span>{label}</span>
-                    </span>
-                    <ChevronRight
-                      size={14}
-                      className="text-[#B6AAA3]/60 transition-transform group-hover:translate-x-0.5 group-hover:text-[#B52B3C]"
-                    />
-                  </button>
-                ))}
-
-                {/* Dominant Call-to-Action: TRIGGER FULL POSSESSION (Height 54px) */}
-                <button
-                  onClick={fullPossession}
-                  className="relative mt-2.5 flex h-[54px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-3.5 font-dmsans text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
-                >
-                  <Siren size={15} className="rec-dot text-white" />
-                  <span>TRIGGER FULL POSSESSION</span>
-                </button>
-
-                {/* Emergency Recovery (Height 44px) */}
-                <button
-                  onClick={release}
-                  className="mt-1 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-white/12 bg-white/[0.02] px-3 text-[12px] font-dmsans font-medium text-[#B6AAA3] transition hover:border-white/25 hover:bg-white/[0.06] hover:text-[#E8DFD4] active:scale-[0.98]"
-                >
-                  <RotateCcw size={13} />
-                  <span>Emergency Purge / Restore</span>
-                </button>
-              </div>
+            {/* Console Header */}
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <span className="font-ibm text-[11px] font-bold uppercase tracking-[0.20em] text-[#B52B3C]">
+                DIRECTOR CONSOLE
+              </span>
+              <span className="font-ibm text-[10px] uppercase tracking-widest text-[#B6AAA3]">
+                / PRIVATE
+              </span>
             </div>
 
-            {/* Diagnostic Terminal Log */}
-            <div
-              className="mt-3.5 rounded-[10px] border border-white/[0.05] bg-black/60 p-2.5 font-ibm text-[10.5px] leading-relaxed text-[#B6AAA3]"
-              aria-live="polite"
-            >
-              {log.map((l, i) => (
-                <div key={i} className={i === 0 ? "text-[#E8DFD4]" : "text-[#B6AAA3]/70"}>
-                  {i === 0 ? "› " : "  "}
-                  {l}
-                </div>
+            {/* Action Buttons with equal balanced spacing */}
+            <div className="my-auto space-y-3.5 py-4">
+              {controls.map(({ label, icon: I, fn }) => (
+                <button
+                  key={label}
+                  onClick={fn}
+                  className="group flex h-[48px] w-full items-center justify-between rounded-[10px] border border-[#8F1D2C]/25 bg-[#0c0c10] px-4 text-left font-dmsans text-[13px] font-medium text-[#E8DFD4] transition-all duration-200 hover:border-[#B52B3C]/60 hover:bg-[#1a0a0f] hover:text-white hover:shadow-[0_0_14px_rgba(181,43,60,0.25)] active:scale-[0.98]"
+                >
+                  <span className="flex items-center gap-3">
+                    <I size={15} className="text-[#B52B3C] transition-transform group-hover:scale-110" />
+                    <span>{label}</span>
+                  </span>
+                  <ChevronRight
+                    size={14}
+                    className="text-[#B6AAA3]/60 transition-transform group-hover:translate-x-0.5 group-hover:text-[#B52B3C]"
+                  />
+                </button>
               ))}
+
+              {/* Dominant Call-to-Action: ASSEMBLE DARK */}
+              <button
+                onClick={() => handleAction("assemble")}
+                className="relative mt-2 flex h-[58px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[12px] border border-[#B52B3C] bg-gradient-to-r from-[#731522] via-[#A32132] to-[#731522] px-4 font-dmsans text-[13px] font-bold uppercase tracking-[0.14em] text-[#E8DFD4] shadow-[0_0_24px_rgba(163,33,50,0.45)] transition duration-300 hover:brightness-125 hover:shadow-[0_0_35px_0_rgba(181,43,60,0.75)] active:scale-[0.98]"
+              >
+                <Siren size={16} className="rec-dot text-white" />
+                <span>ASSEMBLE DARK</span>
+              </button>
             </div>
           </aside>
         </motion.div>
@@ -858,6 +871,44 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
         </p>
       </div>
 
+      {/* ── Supernatural Confrontation Takeover (Image 2 style) ── */}
+      <AnimatePresence>
+        {confrontation && (
+          <motion.div
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setConfrontation(null)}
+            className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center p-6 select-none backdrop-blur-md"
+            style={{
+              background:
+                "radial-gradient(circle at center, rgba(143, 29, 44, 0.45) 0%, rgba(6, 4, 8, 0.96) 65%, #020204 100%)",
+            }}
+          >
+            {/* Centerpiece Occult Graphic with Eerie Red Aura */}
+            <div className="relative mb-6 flex items-center justify-center">
+              <div className="absolute -inset-10 rounded-full bg-[#ff122f]/25 blur-3xl animate-pulse" />
+              <img
+                src={confrontation.image}
+                alt=""
+                className="relative max-h-[170px] max-w-[240px] object-contain filter drop-shadow-[0_0_35px_rgba(255,18,47,0.95)] contrast-125"
+              />
+            </div>
+
+            {/* Glowing All-Caps Horror Typography */}
+            <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl uppercase tracking-[0.2em] font-bold text-[#F5EFE6] text-center drop-shadow-[0_0_35px_rgba(255,18,47,0.95)] leading-tight">
+              {confrontation.title}
+            </h2>
+
+            {confrontation.subtitle && (
+              <p className="mt-4 font-mono text-xs sm:text-sm uppercase tracking-[0.25em] text-[#B52B3C] text-center drop-shadow-[0_0_12px_rgba(255,18,47,0.6)] font-semibold">
+                {confrontation.subtitle}
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -5,9 +5,64 @@ export const MAX_PAYLOAD_BYTES = 16384; // 16 KB strict wire limit
 export const TOPIC_CHAT = 'omen-chat';
 export const TOPIC_REACTION = 'omen-reaction';
 
-export const ALLOWED_EMOJIS = ['👍', '👏', '❤️', '😂', '😮', '🎉'] as const;
+export const ALLOWED_EMOJIS = ['👻', '💀', '🧟', '🦇', '🔪', '🕯️'] as const;
 export type AllowedEmoji = (typeof ALLOWED_EMOJIS)[number];
 export const AllowedEmojiEnum = z.enum(ALLOWED_EMOJIS);
+
+export type HorrorReactionKey = 'ghost' | 'skull' | 'zombie' | 'bat' | 'knife' | 'candle';
+
+export interface HorrorReactionMetadata {
+  emoji: AllowedEmoji;
+  key: HorrorReactionKey;
+  label: string;
+  title: string;
+  durationMs: number;
+}
+
+export const HORROR_REACTION_META: Record<AllowedEmoji, HorrorReactionMetadata> = {
+  '👻': {
+    emoji: '👻',
+    key: 'ghost',
+    label: 'Ghost',
+    title: 'The Phantom Crossing',
+    durationMs: 4800,
+  },
+  '💀': {
+    emoji: '💀',
+    key: 'skull',
+    label: 'Flaming Skull',
+    title: 'The Flaming Skull',
+    durationMs: 4500,
+  },
+  '🧟': {
+    emoji: '🧟',
+    key: 'zombie',
+    label: 'Zombie',
+    title: 'The Undead Awakening',
+    durationMs: 5200,
+  },
+  '🦇': {
+    emoji: '🦇',
+    key: 'bat',
+    label: 'Bat Swarm',
+    title: 'The Midnight Swarm',
+    durationMs: 4600,
+  },
+  '🔪': {
+    emoji: '🔪',
+    key: 'knife',
+    label: 'Knife Slash',
+    title: 'The Sudden Slash',
+    durationMs: 3200,
+  },
+  '🕯️': {
+    emoji: '🕯️',
+    key: 'candle',
+    label: 'Haunted Candle',
+    title: 'The Haunted Flame',
+    durationMs: 5500,
+  },
+};
 
 /**
  * Chat Message Wire Payload Schema

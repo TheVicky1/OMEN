@@ -26,9 +26,31 @@ body {
   color: #fff;
 }
 
+/* ── Continuous Floating Horror Display Text Animation (1.07x speed, seamless sine wave) ── */
+@keyframes horrorTextFloat {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3.5px) rotate(0.25deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-3.5px) rotate(-0.25deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
 @layer utilities {
   .font-horror-display {
     font-family: 'Butcherman', 'Creepster', cursive, serif;
+    display: inline-block;
+    animation: horrorTextFloat 3.925s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    will-change: transform;
   }
   .font-cormorant {
     font-family: 'Cormorant Garamond', Georgia, serif;
@@ -360,15 +382,19 @@ body {
 
 /* ── Ultra-Responsive Cinematic Cursor & Torchlight Interaction ── */
 @media (pointer: fine) {
-  body.cinematic-lantern-active {
-    cursor: default;
+  body.cinematic-lantern-active,
+  body.cinematic-lantern-active * {
+    cursor: none !important;
   }
-  body.cinematic-lantern-active a,
-  body.cinematic-lantern-active button,
-  body.cinematic-lantern-active input,
-  body.cinematic-lantern-active select,
-  body.cinematic-lantern-active [role="button"],
-  body.cinematic-lantern-active [role="tab"] {
+
+  /* Restore visible native pointer during intro / possession playback */
+  body.cinematic-lantern-active .omen-intro,
+  body.cinematic-lantern-active .omen-intro * {
+    cursor: default !important;
+  }
+  body.cinematic-lantern-active .omen-intro button,
+  body.cinematic-lantern-active .omen-intro [role="button"],
+  body.cinematic-lantern-active .omen-intro a {
     cursor: pointer !important;
   }
 }
@@ -416,3 +442,62 @@ main p:hover, main li:hover {
   background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(30, 2, 6, 0.62) 0%, rgba(20, 2, 4, 0.35) 55%, transparent 100%);
 }
 .halo-panel h3, .halo-panel p, .halo-panel li { text-shadow: inherit; }
+
+/* ── Sleek Custom Minimalist Dark Scrollbar (matching Image 2) ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #121216;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4b4b52;
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6e6e78;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:decrement {
+  height: 10px;
+  width: 6px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'><polygon points='3,1 5,5 1,5' fill='%2355555e'/></svg>");
+}
+
+::-webkit-scrollbar-button:single-button:vertical:increment {
+  height: 10px;
+  width: 6px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'><polygon points='3,5 1,1 5,1' fill='%2355555e'/></svg>");
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4b4b52 #121216;
+}
+
+/* ── Electrical Lightning Flash Keyframes ── */
+@keyframes lightningFlash {
+  0%, 100% { opacity: 0; }
+  1% { opacity: 0.95; filter: brightness(2.6) contrast(1.6); }
+  3% { opacity: 0.15; }
+  5% { opacity: 0.85; filter: brightness(2.2) contrast(1.4); }
+  8% { opacity: 0; }
+  30% { opacity: 0; }
+  32% { opacity: 0.9; filter: brightness(2.4); }
+  34% { opacity: 0.12; }
+  37% { opacity: 0.8; }
+  40% { opacity: 0; }
+}
+
+.lightning-effect {
+  animation: lightningFlash 1.6s infinite;
+}

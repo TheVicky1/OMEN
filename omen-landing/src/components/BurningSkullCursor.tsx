@@ -1,14 +1,15 @@
 import { useEffect, useRef } from "react";
 
 /**
- * CinematicLanternCursor:
- * - Ultra-responsive 1:1 hardware-speed tracking (0ms input lag, zero drag).
- * - Sleek, razor-sharp occult crimson reticle cursor replacing the clunky lagging skull.
- * - Powerful, high-lumen lantern beam that vividly illuminates dark sections and text.
- * - Interactive elements retain crisp native pointer feedback for effortless clicking.
+ * Authentic Bloody Skull Cursor & Permanent Controlled-Dimness Spotlight:
+ * - 0ms Direct Hardware Pointer Tracking: cursor updates synchronously on pointermove for instant 120Hz/240Hz tracking.
+ * - Zero React Re-render Overhead: hover/click states are applied directly to DOM classList, avoiding virtual DOM pauses or cursor freezing.
+ * - Controlled Dimness: maintains dim ambient lighting across the site with a centered spotlight illuminating the content.
  */
 export function BurningSkullCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorScaleRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,101 +17,154 @@ export function BurningSkullCursor() {
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
     const cursorEl = cursorRef.current;
+    const cursorScaleEl = cursorScaleRef.current;
+    const glowEl = glowRef.current;
     const lightEl = lightRef.current;
     if (!cursorEl || !lightEl) return;
 
     let posX = window.innerWidth / 2;
     let posY = window.innerHeight / 2;
     let rafId = 0;
-    let isVisible = false;
+    let active = false;
+    let isInteractive = false;
+    let isMouseDown = false;
 
-    const updatePosition = () => {
-      cursorEl.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+    // RAF loop only updates ambient spotlight shader variables to conserve GPU cycles
+    const updateSpotlight = () => {
       lightEl.style.setProperty("--lx", `${posX}px`);
       lightEl.style.setProperty("--ly", `${posY}px`);
       rafId = 0;
+    };
+
+    const updateScaleClasses = () => {
+      if (!cursorScaleEl) return;
+      if (isMouseDown) {
+        cursorScaleEl.className = "relative select-none scale-90";
+      } else if (isInteractive) {
+        cursorScaleEl.className = "relative select-none scale-[1.15]";
+      } else {
+        cursorScaleEl.className = "relative select-none scale-100";
+      }
+      if (glowEl) {
+        glowEl.style.display = isInteractive ? "block" : "none";
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
       posX = e.clientX;
       posY = e.clientY;
 
-      if (!isVisible) {
-        isVisible = true;
+      // 0ms instant hardware-level transform update - eliminates any cursor lag or perceived stutter
+      cursorEl.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+
+      if (!active) {
+        active = true;
         cursorEl.style.opacity = "1";
-        lightEl.style.opacity = "1";
       }
 
       if (!rafId) {
-        rafId = requestAnimationFrame(updatePosition);
+        rafId = requestAnimationFrame(updateSpotlight);
+      }
+    };
+
+    const onPointerOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const interactive = !!target?.closest(
+        'a, button, input, select, textarea, [role="button"], [role="tab"], .cursor-pointer'
+      );
+      if (interactive !== isInteractive) {
+        isInteractive = interactive;
+        updateScaleClasses();
       }
     };
 
     const onPointerLeave = () => {
-      isVisible = false;
+      active = false;
+      isInteractive = false;
       cursorEl.style.opacity = "0";
-      lightEl.style.opacity = "0";
+      // Darkness overlay remains active so website never flashes/lights up when cursor is on taskbar
+      updateScaleClasses();
+    };
+
+    const onMouseDown = () => {
+      isMouseDown = true;
+      updateScaleClasses();
+    };
+
+    const onMouseUp = () => {
+      isMouseDown = false;
+      updateScaleClasses();
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateSpotlight);
+      }
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("mouseover", onPointerOver, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
+    window.addEventListener("mousedown", onMouseDown, { passive: true });
+    window.addEventListener("mouseup", onMouseUp, { passive: true });
 
     document.body.classList.add("cinematic-lantern-active");
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mouseover", onPointerOver);
       document.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mouseup", onMouseUp);
       document.body.classList.remove("cinematic-lantern-active");
     };
   }, []);
 
   return (
     <>
-      {/* ── High-Lumen Torchlight Lantern Beam (Vividly Illuminates Text & Scene) ── */}
+      {/* ── Permanent Controlled-Dimness Ovular Horror Lantern Spotlight (z-[48], smooth circular/ovular shape, 20% reduced radius) ── */}
       <div
         ref={lightRef}
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[58] overflow-hidden select-none opacity-0 transition-opacity duration-300 hidden [@media(pointer:fine)]:block"
+        className="pointer-events-none fixed inset-0 z-[48] overflow-hidden select-none opacity-100 hidden [@media(pointer:fine)]:block"
         style={{
           ["--lx" as string]: "50vw",
-          ["--ly" as string]: "40vh",
+          ["--ly" as string]: "50vh",
           background:
-            "radial-gradient(circle 440px at var(--lx) var(--ly), rgba(255, 245, 225, 0.42) 0%, rgba(255, 140, 50, 0.28) 35%, rgba(181, 43, 60, 0.12) 65%, transparent 100%)",
-          mixBlendMode: "screen",
-          willChange: "background",
+            "radial-gradient(ellipse 200px 165px at calc(var(--lx, 50vw) - 8px) calc(var(--ly, 50vh) + 4px), transparent 0px, transparent 28px, rgba(2, 2, 4, 0.06) 45px, rgba(2, 2, 4, 0.18) 78px, rgba(2, 2, 4, 0.38) 120px, rgba(2, 2, 4, 0.62) 160px, rgba(2, 2, 4, 0.82) 198px, rgba(2, 2, 4, 0.82) 100%)",
         }}
       />
 
-      {/* ── Secondary Subtle Cold Ambient Vignette Behind the Light ── */}
+      {/* ── Authentic Transparent Bloody Skull Cursor (0ms hardware tracking) ── */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[57] overflow-hidden select-none hidden [@media(pointer:fine)]:block"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(2, 2, 4, 0.45) 100%)",
-        }}
-      />
-
-      {/* ── Sleek, Razor-Sharp Occult Reticle Cursor (Instant 0ms Tracking) ── */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-[999] overflow-hidden select-none hidden [@media(pointer:fine)]:block"
+        className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden select-none hidden [@media(pointer:fine)]:block"
       >
         <div
           ref={cursorRef}
-          className="absolute -left-2.5 -top-2.5 opacity-0 transition-opacity duration-150"
+          className="absolute -left-[14px] -top-[6px] opacity-0 transition-opacity duration-150"
           style={{ willChange: "transform" }}
         >
-          <div className="relative flex h-5 w-5 items-center justify-center">
-            {/* Center crimson core dot */}
-            <span className="h-2 w-2 rounded-full bg-[#ff2444] shadow-[0_0_10px_#ff2444]" />
+          <div ref={cursorScaleRef} className="relative select-none scale-100">
+            {/* Occult crimson back-glow on hover / interaction */}
+            <div
+              ref={glowRef}
+              style={{ display: "none" }}
+              className="pointer-events-none absolute -inset-2 rounded-full bg-[#ff1a35]/25 blur-md animate-pulse"
+            />
 
-            {/* Subtle outer focal ring */}
-            <span className="absolute h-5 w-5 rounded-full border border-[#ff2444]/60 animate-ping opacity-30" />
-
-            {/* Micro ember accent */}
-            <span className="absolute -top-1 right-0 h-1 w-1 rounded-full bg-[#ff9a3c] shadow-[0_0_6px_#ff9a3c]" />
+            {/* The transparent bloody skull image (background removed) */}
+            <img
+              src="/bloody-skull-cursor.png"
+              alt=""
+              width={38}
+              height={44}
+              draggable={false}
+              className="h-11 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] drop-shadow-[0_0_10px_rgba(200,20,30,0.55)] pointer-events-none select-none"
+            />
           </div>
         </div>
       </div>

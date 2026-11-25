@@ -16,6 +16,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { useScreenShareHandler } from '../../hooks/useScreenShareHandler.js';
+import type { HorrorIntensity } from '../../hooks/useHorrorPreferences.js';
 import { ReactionPicker } from '../reactions/ReactionPicker.js';
 import type { AllowedEmoji } from '../../services/collaborationProtocol.js';
 
@@ -37,6 +38,12 @@ interface MeetingControlsProps {
   peopleTriggerRef?: React.RefObject<HTMLButtonElement | null>;
   onSendReaction?: (emoji: AllowedEmoji) => void;
   canSendReaction?: boolean;
+  isReactionCooldownActive?: boolean;
+  horrorEnabled?: boolean;
+  horrorIntensity?: HorrorIntensity;
+  prefersReducedMotion?: boolean;
+  onToggleHorrorEnabled?: (enabled: boolean) => void;
+  onChangeHorrorIntensity?: (intensity: HorrorIntensity) => void;
   meetingId?: string;
 }
 
@@ -51,6 +58,12 @@ export function MeetingControls({
   peopleTriggerRef,
   onSendReaction,
   canSendReaction = true,
+  isReactionCooldownActive = false,
+  horrorEnabled = true,
+  horrorIntensity = 'full',
+  prefersReducedMotion = false,
+  onToggleHorrorEnabled,
+  onChangeHorrorIntensity,
   meetingId,
 }: MeetingControlsProps) {
   const { localParticipant } = useLocalParticipant();
@@ -228,6 +241,7 @@ export function MeetingControls({
               onClose={() => setIsReactionPickerOpen(false)}
               onSelectEmoji={(emoji) => onSendReaction?.(emoji)}
               canSend={canSendReaction}
+              isCooldownActive={isReactionCooldownActive}
             />
           </div>
 
@@ -311,6 +325,11 @@ export function MeetingControls({
             isOpen={isSettingsOpen}
             onClose={() => setIsSettingsOpen(false)}
             triggerRef={settingsTriggerRef}
+            horrorEnabled={horrorEnabled}
+            horrorIntensity={horrorIntensity}
+            prefersReducedMotion={prefersReducedMotion}
+            onToggleHorrorEnabled={onToggleHorrorEnabled}
+            onChangeHorrorIntensity={onChangeHorrorIntensity}
           />
         </Suspense>
       )}

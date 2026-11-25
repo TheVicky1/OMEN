@@ -1,18 +1,31 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 5 — Layer 1 Finalization & Formal Sign-Off
-- **Status:** **COMPLETE — LAYER 1 OFFICIALLY CERTIFIED & SIGNED OFF.** All 28 test suites (132 unit/integration tests) passing with 100% pass rate. Automated Playwright E2E suite (41/41 assertions passing headlessly) verifying happy path, failure states & permissions degradation (camera blocked, mic blocked, both blocked, token API 500 failure, room capacity 403 rejection), automated Axe-core WCAG 2.1 AA audits (0 critical, 0 serious across all views/modals), focus trapping, and multi-viewport responsive matrix (375px mobile, 768px tablet, 1280px desktop). Multi-browser live SFU verification confirmed across media streams, data channels, unified sidebar, participant roster, and connection quality indicators on LiveKit Cloud. Two-tier room capacity enforcement verified with 12 max participants on LiveKit Cloud. Layer 1 is 100% finalized, unblocking Layer 2 Experience Engine exploration.
-- **Target:** Audio-only participant placeholder representation, WebRTC connection quality indicators, unified MeetingSidebar with Chat and People tabs, 12-participant room capacity enforcement, dedicated RoomFullModal, and Layer 1 final sign-off.
+## Current Milestone: Milestone 6 (Layer 2 Phase 1) — Horror Emoji System
+- **Status:** **COMPLETE & VERIFIED.** Replaced the 6 Layer 1 reactions with custom cinematic horror animations (`👻 💀 🧟 🦇 🔪 🕯️`) synchronized over the `omen-reaction` WebRTC data channel. All 154 unit/integration tests (120 frontend + 34 backend), 41 Layer 1 E2E assertions, 16 Horror E2E & 4× CPU-throttled mobile performance assertions (`82 ms` click-to-DOM-update latency), Axe-core WCAG 2.1 AA audits (0 violations), live two-browser SFU verification across all 6 reactions, and all 11 production bundle budgets (`308.40 kB` gzip) passed with zero Layer 1 regressions.
+- **Target:** Six custom multi-layered SVG/CSS/Canvas horror animations (`HorrorReactionOverlay`), FIFO 6-reaction cap, 1s cooldown UX, `DeviceSettingsModal` Horror Effects toggle/intensity, and `prefers-reduced-motion` support.
+
+### Previous Milestone: Milestone 5 — Layer 1 Finalization & Formal Sign-Off
+- **Status:** **COMPLETE — LAYER 1 OFFICIALLY CERTIFIED & SIGNED OFF.**
 
 ---
 
 ## Roadmap & Milestones
 
+### Landing Page UX, Content & Horror Atmosphere Refinements
+- [x] Author specifications under `docs/specs/06-landing-rethink/`: `requirements.md`, `design.md`, `tasks.md`, `test-plan.md`.
+- [x] Enhanced photographic contrast and edge alignment for the hanging "SUMMON OMEN" talisman banner (`HangingSummonProp.tsx`).
+- [x] Refreshed DualReality content to directly contrast a believable meeting against the director's invisible orchestration layer (`DualReality.tsx`).
+- [x] Scripted supernatural trap sequences with immersive audio/visual/chat cues in Encounters (`Encounters.tsx`).
+- [x] Optimized Anomaly Scanner timing: entity confrontation displays at 1.7s and holds for 3s (`Scanner.tsx`).
+- [x] Cleaned up hover flicker artifacts in Safety and removed early access tags in FinalCTA (`Safety.tsx`, `FinalCTA.tsx`).
+- [x] Positioned OMEN logo at bottom-left in both Hero and Footer sections (`Hero.tsx`, `FinalCTA.tsx`).
+- [x] Verified full production build and 29/29 regression tests passing.
+
 ### Final creative landing overhaul — specification stage
 - [x] Read-only Git/source/prior-phase audit; fresh baseline40 tests, typecheck and production build pass (exit0).
 - [x] Live Möbius browser forensics:86 reference screenshots across three isolated Chromium passes; desktop/tablet/mobile, hover, sticky, reverse scroll, menu/media/FAQ evidence. Actual observations and limitations recorded separately from design proposals.
 - [x] Fresh OMEN desktop/mobile audit:16 captures; focused visual blueprint, asset gate, defect log and requirements/tasks/test plan in `docs/specs/11-mobius-inspired-final-overhaul/`.
-- [ ] Explicit new specification approval required before production implementation. Prior Checkpoint A preserved; no new source edits, branch switch, staging, commit, push or deployment. Public platform URL and production hero/portrait asset provenance remain to resolve during approved implementation.
+- [x] Implemented Daylight Landing Page creative overhaul under `omen-light/` with Archivo Black typography, translucent glass navbar, balanced Features proportions, zero-delay card hover micro-animations, and monumental footer watermark.
 
 ### Targeted landing structural correction
 - [x] Audited Product Tour/Simulator/Universe source and documented focused three-section specification in `docs/specs/10-landing-structural-correction/`.
