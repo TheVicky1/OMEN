@@ -47,7 +47,7 @@ export const HORROR_REACTION_META: Record<AllowedEmoji, HorrorReactionMetadata> 
     key: 'bat',
     label: 'Bat Swarm',
     title: 'The Midnight Swarm',
-    durationMs: 4600,
+    durationMs: 1900,
   },
   '🔪': {
     emoji: '🔪',

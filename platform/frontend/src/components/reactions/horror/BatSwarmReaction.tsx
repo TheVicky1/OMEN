@@ -1,147 +1,168 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { HorrorAnimationProps } from './types';
+import batAudio1Url from '../sound/🦇-1.mpeg?url';
+import batAudio2Url from '../sound/🦇-2.mpeg?url';
+import batAudio3Url from '../sound/🦇-3.mpeg?url';
 
-interface BatConfig {
-  id: number;
-  animationName: string;
-  delayMs: number;
-  durationMs: number;
-  flapMs: number;
-  sizePx: number;
-  topOffsetVh: number;
-  opacity: number;
-  blurPx: number;
+// Eagerly load all 30 crisp, pinhole-free transparent bat frames
+const frameModules = import.meta.glob<string>('../animations/bat_frames/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+const BAT_FRAMES: string[] = Object.keys(frameModules)
+  .sort()
+  .map((key) => frameModules[key]);
+
+// Preload & pre-decode all 30 bat frames once globally
+const PRELOADED_BAT_IMAGES: HTMLImageElement[] = [];
+if (typeof window !== 'undefined') {
+  BAT_FRAMES.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+    PRELOADED_BAT_IMAGES.push(img);
+  });
 }
 
+const TOTAL_DURATION_MS = 1900;
+
 /**
- * 🦇 BAT — "The Midnight Swarm" (4,600 ms)
- * Briefly darkens screen edges and unleashes a swarm of articulated bat silhouettes
- * along curved multi-directional trajectories with desynchronized wing flaps and depth tiers.
+ * 🦇 BAT — "The Midnight Swarm" (1,900 ms)
+ * - Full-screen cohesive transparent bat swarm (zero green screen, zero scattered tiles).
+ * - Smooth, continuous 1,900ms sweep across the entire viewport.
+ * - Starts 🦇-1 (1x speed), 🦇-2 (2x speed), and 🦇-3 (2x speed) simultaneously.
  */
 export const BatSwarmReaction: React.FC<HorrorAnimationProps> = ({
-  reaction,
   intensity,
-  isLowPower,
 }) => {
   const isReduced = intensity === 'reduced';
-  const batCount = isReduced ? 4 : isLowPower ? 6 : 10;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const bats = useMemo<BatConfig[]>(() => {
-    const paths = ['omen-bat-swoop-a', 'omen-bat-swoop-b', 'omen-bat-swoop-c'];
-    return Array.from({ length: batCount }).map((_, i) => {
-      const s = (reaction.seed + i * 7919) % 1000;
-      const isForeground = i >= batCount - 2; // 2 foreground fly-by bats
-      return {
-        id: i,
-        animationName: paths[(s + i) % paths.length],
-        delayMs: (i * 115 + (s % 160)) % 950,
-        durationMs: 2800 + (s % 900),
-        flapMs: 170 + ((s + i * 37) % 95),
-        sizePx: isForeground ? 96 + (s % 28) : 44 + (s % 32),
-        topOffsetVh: -12 + ((s % 28) - 14),
-        opacity: isForeground ? 0.96 : 0.72 + (s % 20) / 100,
-        blurPx: isForeground && !isLowPower ? 0.6 : 0,
-      };
-    });
-  }, [batCount, reaction.seed]);
+  // 1. Start all 3 bat audio tracks simultaneously (🦇-1 at 1x, 🦇-2 & 🦇-3 at 2x speed)
+  useEffect(() => {
+    const audios: HTMLAudioElement[] = [];
 
-  if (isReduced) {
-    return (
-      <div
-        data-testid="horror-reaction-bat"
-        data-intensity="reduced"
-        className="absolute inset-0 pointer-events-none flex items-center justify-center"
-        style={{ animation: `omen-reduced-fade ${reaction.durationMs}ms ease-in-out forwards` }}
-      >
-        <div className="flex items-center gap-6">
-          {bats.slice(0, 3).map((b) => (
-            <svg key={b.id} width="64" height="36" viewBox="0 0 80 44" fill="#0f172a" aria-hidden="true">
-              <path d="M40 16C34 10 18 4 4 14C12 18 16 26 14 34C24 28 32 28 40 34C48 28 56 28 66 34C64 26 68 18 76 14C62 4 46 10 40 16Z" />
-              <circle cx="37" cy="18" r="1.4" fill="#f43f5e" />
-              <circle cx="43" cy="18" r="1.4" fill="#f43f5e" />
-            </svg>
-          ))}
-        </div>
-      </div>
-    );
-  }
+    const startAudio = (url: string, rate: number, volume: number) => {
+      try {
+        const audio = new Audio(url);
+        audio.playbackRate = rate;
+        audio.volume = volume;
+        audios.push(audio);
+        audio.play().catch(() => {});
+      } catch {
+        // Safe fallback for autoplay policies in headless test environments
+      }
+    };
+
+    startAudio(batAudio1Url, 1.0, 0.85);
+    startAudio(batAudio2Url, 2.0, 0.85);
+    startAudio(batAudio3Url, 2.0, 0.85);
+
+    const stopTimer = setTimeout(() => {
+      audios.forEach((a) => {
+        a.pause();
+        a.currentTime = 0;
+      });
+    }, TOTAL_DURATION_MS);
+
+    return () => {
+      clearTimeout(stopTimer);
+      audios.forEach((a) => {
+        a.pause();
+        a.currentTime = 0;
+      });
+    };
+  }, []);
+
+  // 2. Render single cohesive full-screen bat swarm for 1,900 ms
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || PRELOADED_BAT_IMAGES.length === 0) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const syncCanvasSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    };
+
+    syncCanvasSize();
+    window.addEventListener('resize', syncCanvasSize);
+
+    let rafId = 0;
+    const startTime = performance.now();
+    const totalFrames = PRELOADED_BAT_IMAGES.length;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+
+      const progress = Math.min(elapsed / TOTAL_DURATION_MS, 1);
+      const frameIdx = Math.min(
+        Math.floor(progress * totalFrames),
+        totalFrames - 1
+      );
+
+      // Smooth fade out in the last 250ms
+      let alpha = isReduced ? 0.65 : 1;
+      const fadeOutStart = TOTAL_DURATION_MS - 250;
+      if (elapsed > fadeOutStart) {
+        alpha *= Math.max(0, (TOTAL_DURATION_MS - elapsed) / 250);
+      }
+
+      ctx.clearRect(0, 0, vw, vh);
+
+      const img = PRELOADED_BAT_IMAGES[frameIdx];
+      if (img && img.complete && img.naturalWidth > 0 && alpha > 0.01) {
+        // Cover the entire viewport cleanly as one cohesive flock
+        const scale = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
+        const drawW = img.naturalWidth * scale;
+        const drawH = img.naturalHeight * scale;
+        const drawX = (vw - drawW) / 2;
+        const drawY = (vh - drawH) / 2;
+
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      }
+
+      ctx.globalAlpha = 1;
+
+      if (elapsed < TOTAL_DURATION_MS) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, vw, vh);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener('resize', syncCanvasSize);
+      if (rafId) cancelAnimationFrame(rafId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+  }, [isReduced]);
 
   return (
     <div
       data-testid="horror-reaction-bat"
-      data-intensity="full"
-      className="absolute inset-0 pointer-events-none overflow-hidden"
+      data-intensity={intensity}
+      className="fixed inset-0 w-screen h-screen pointer-events-none select-none z-30 overflow-hidden"
     >
-      {/* Atmospheric edge darkening */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 50%, transparent 42%, rgba(5, 5, 10, 0.78) 100%)',
-          animation: `omen-vignette-pulse ${reaction.durationMs}ms ease-in-out forwards`,
-        }}
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full pointer-events-none select-none"
       />
-
-      {/* Articulated Bat Swarm */}
-      {bats.map((bat) => (
-        <div
-          key={bat.id}
-          className="absolute left-0 top-0 pointer-events-none will-change-transform"
-          style={{
-            marginTop: `${bat.topOffsetVh}vh`,
-            opacity: 0,
-            filter: bat.blurPx ? `blur(${bat.blurPx}px)` : undefined,
-            animation: `${bat.animationName} ${bat.durationMs}ms cubic-bezier(0.32, 0.08, 0.24, 1) ${bat.delayMs}ms forwards`,
-          }}
-        >
-          <svg
-            width={bat.sizePx}
-            height={bat.sizePx * 0.56}
-            viewBox="0 0 100 56"
-            fill="none"
-            aria-hidden="true"
-            style={{ opacity: bat.opacity }}
-          >
-            {/* Left articulated wing */}
-            <g
-              style={{
-                transformOrigin: '45px 24px',
-                animation: `omen-bat-flap-left ${bat.flapMs}ms ease-in-out infinite`,
-              }}
-            >
-              <path
-                d="M46 24C36 10 18 4 2 14C12 19 16 28 13 38C22 31 32 30 39 36C41 31 44 27 46 24Z"
-                fill="#09090d"
-                stroke="#1e1b2e"
-                strokeWidth="1"
-              />
-            </g>
-
-            {/* Right articulated wing */}
-            <g
-              style={{
-                transformOrigin: '55px 24px',
-                animation: `omen-bat-flap-right ${bat.flapMs}ms ease-in-out infinite`,
-              }}
-            >
-              <path
-                d="M54 24C64 10 82 4 98 14C88 19 84 28 87 38C78 31 68 30 61 36C59 31 56 27 54 24Z"
-                fill="#09090d"
-                stroke="#1e1b2e"
-                strokeWidth="1"
-              />
-            </g>
-
-            {/* Bat torso, ears & subtle crimson eyes */}
-            <ellipse cx="50" cy="26" rx="5.5" ry="9" fill="#09090d" />
-            <path d="M46 18L44 10L49 16Z" fill="#09090d" />
-            <path d="M54 18L56 10L51 16Z" fill="#09090d" />
-            <circle cx="48" cy="22" r="1.2" fill="#f43f5e" />
-            <circle cx="52" cy="22" r="1.2" fill="#f43f5e" />
-          </svg>
-        </div>
-      ))}
     </div>
   );
 };
-
