@@ -13,7 +13,14 @@ let droneNodes: { stop: () => void } | null = null;
 let hbTimer: number | null = null;
 let enabled = false;
 
-export type SoundEffect = "click" | "blood" | "metal" | "glitch";
+export type SoundEffect =
+  | "click"
+  | "blood"
+  | "metal"
+  | "glitch"
+  | "chair"
+  | "surge"
+  | "possession";
 
 const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> = {
   click: {
@@ -31,6 +38,18 @@ const SOUND_ASSETS: Record<SoundEffect, { primary: string; fallback: string }> =
   glitch: {
     primary: "/sounds/glitch-hover.wav",
     fallback: "/sounds/Gltiching video title hover.mp3",
+  },
+  chair: {
+    primary: "/sounds/arjun-chair.wav",
+    fallback: "/sounds/arjun rocking chair.mp3",
+  },
+  surge: {
+    primary: "/sounds/voltage-surge.wav",
+    fallback: "/sounds/high voltage surge.mp3",
+  },
+  possession: {
+    primary: "/sounds/full-possession.wav",
+    fallback: "/sounds/full possession.mp3",
   },
 };
 
@@ -190,6 +209,12 @@ export function initGlobalSoundEffects(): () => void {
       playSound("metal", 0.85);
     } else if (soundType === "glitch") {
       playSound("glitch", 0.7);
+    } else if (soundType === "surge") {
+      playSound("surge", 0.85);
+    } else if (soundType === "chair") {
+      playSound("chair", 0.75);
+    } else if (soundType === "possession") {
+      playSound("possession", 1.0);
     } else {
       playSound("click", 0.8);
     }

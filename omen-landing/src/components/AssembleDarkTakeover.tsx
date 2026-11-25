@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { playCue } from "../hooks/audio";
+import { playCue, playSound } from "../hooks/audio";
 
 type Props = {
   onComplete: () => void;
@@ -18,6 +18,7 @@ export function AssembleDarkTakeover({ onComplete }: Props) {
     }
 
     playCue("static");
+    playSound("possession", 1.0);
     const t1 = window.setTimeout(() => playCue("screech"), 450);
     const t2 = window.setTimeout(() => playCue("breath"), 1500);
     const doneTimer = window.setTimeout(() => onCompleteRef.current(), 3600);
