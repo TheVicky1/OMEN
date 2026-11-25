@@ -1,30 +1,22 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 
-const stats = [
-  { value: "99.9%", label: "Uptime guarantee" },
-  { value: "<50ms", label: "Average latency" },
-  { value: "0", label: "Downloads required" },
-  { value: "∞", label: "Free calls" },
+const highlights = [
+  { value: "99.9%", label: "Call reliability" },
+  { value: "<15ms", label: "Real-time latency" },
+  { value: "1080p", label: "Studio-clear video" },
+  { value: "100%", label: "Private & browser-based" },
 ];
 
-const scrollingWords = [
-  "Teams everywhere",
-  "·",
-  "Remote-first companies",
-  "·",
-  "Freelancers",
-  "·",
-  "Students",
-  "·",
-  "Creators",
-  "·",
-  "Startups",
-  "·",
-  "Agencies",
-  "·",
-  "Friends & family",
-  "·",
+const useCases = [
+  "Daily Standups",
+  "Client Presentations",
+  "Design Reviews",
+  "Remote Workshops",
+  "Founder Syncs",
+  "1-on-1 Coaching",
+  "Creative Teams",
+  "Family Catch-Ups",
 ];
 
 export default function Marquee() {
@@ -32,45 +24,55 @@ export default function Marquee() {
   const isInView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
-    <section ref={ref} className="py-16 md:py-20 bg-white/45 backdrop-blur-[6px] overflow-hidden border-y border-navy/[0.06]">
-      {/* Stats row */}
-      <div className="section-container mb-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x divide-navy/5">
-          {stats.map((stat, i) => (
+    <section
+      ref={ref}
+      className="py-12 md:py-16 bg-white/80 backdrop-blur-sm overflow-hidden border-y border-navy/[0.07]"
+    >
+      {/* Key Highlights Row */}
+      <div className="section-container mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x divide-navy/[0.08]">
+          {highlights.map((item, i) => (
             <motion.div
-              key={stat.label}
+              key={item.label}
               initial={{ opacity: 0, y: 12 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
+              transition={{ duration: 0.45, delay: i * 0.08 }}
               className="text-center md:px-8"
             >
-              <span className="font-display font-extrabold text-3xl md:text-4xl text-navy block leading-none mb-1.5">
-                {stat.value}
+              <span className="font-display font-bold text-2xl md:text-3xl text-navy tracking-tight block leading-none mb-2">
+                {item.value}
               </span>
-              <span className="text-xs text-slate-400 uppercase tracking-widest block">
-                {stat.label}
+              <span className="text-[11px] font-display font-semibold text-slate-500 uppercase tracking-[0.14em] block">
+                {item.label}
               </span>
             </motion.div>
           ))}
         </div>
       </div>
 
-      {/* Scrolling marquee strip */}
-      <div className="relative">
-        {/* Fade edges */}
-        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+      {/* Subtle hairline divider */}
+      <div className="section-container">
+        <div className="h-px bg-gradient-to-r from-transparent via-navy/[0.07] to-transparent mb-6" />
+      </div>
 
-        <div className="flex animate-marquee whitespace-nowrap select-none">
-          {[...scrollingWords, ...scrollingWords].map((word, i) => (
-            <span
-              key={i}
-              className={`mx-6 text-xs font-display font-semibold uppercase tracking-widest ${
-                word === "·" ? "text-coral" : "text-navy/18"
-              }`}
-            >
-              {word}
-            </span>
+      {/* Scrolling Use-Case Strip with alpha mask fade */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+        }}
+      >
+        <div className="flex w-max animate-marquee whitespace-nowrap select-none">
+          {[...useCases, ...useCases, ...useCases].map((item, i) => (
+            <div key={i} className="inline-flex items-center mx-5 md:mx-7">
+              <span className="w-1.5 h-1.5 rounded-full bg-coral/80 mr-3 shrink-0" />
+              <span className="text-xs font-display font-semibold uppercase tracking-[0.15em] text-navy/65">
+                {item}
+              </span>
+            </div>
           ))}
         </div>
       </div>

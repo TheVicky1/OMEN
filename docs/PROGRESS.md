@@ -1,6 +1,9 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 7 (Layer 2 Phase 2) — The Horror Sound Bar (Phase A Complete)
+## Current Milestone: Milestone 8 — Daylight Landing (`omen-light`) & The Descent Engine (Phases 1–2 Complete)
+- **Status:** **COMPLETE & VERIFIED (`.kiro/specs/08-descent-engine/`).** Implemented `omen-light/` landing experience and the unified three-trigger Descent Engine (`useScrollTrigger.ts` at 100% end, `useTimeTrigger.ts` at 20s, `useInactivityTrigger.ts` at 4s/6s/8s with idle disturbance), multi-layered `DarknessOverlay.tsx` (closing obsidian iris, saturation drain, drifting shadow wisps, cinema grain), and `TakeoverSequence.tsx` (blood-red/deep-maroon aura + `Cinzel` typography). Verified with `tsc --noEmit`, `vite build`, and headless Chrome audits across desktop (`1440×900`) and mobile (`390×844`) with 0 errors and 0 horizontal overflow. **Pending:** `TASK-809` / `TASK-810` (light-to-dark connection + once-per-tab `sessionStorage` persistence).
+
+### Previous Milestone: Milestone 7 (Layer 2 Phase 2) — The Horror Sound Bar (Phase A Complete)
 - **Status:** **PHASE A COMPLETE & VERIFIED (TASK-701 – TASK-705).** Implemented `omen-sound` protocol, `horrorSoundManifest.ts` (6 categories), `HorrorAudioManager` (Web Audio API with 24 MB decoded PCM budget + 16-buffer LRU cache, full `AudioBufferSourceNode`/`GainNode` cleanup, autoplay unlock, and 404 handling), `useHorrorSounds.ts` (never broadcasting unavailable assets), and lazy-loaded `SoundBarPanel` UI. All 173 unit/integration tests (139 frontend + 34 backend), 0 TS errors, 13/13 bundle budgets (`316.80 kB` gzip), 41/41 Layer 1 E2E, and 16/16 Phase 1 Horror E2E passed. **Pending:** `TASK-706` (licensed audio asset files) and `TASK-707` (post-asset live SFU audio sign-off).
 - **Target:** Interactive Horror Sound Bar with Private Preview, Room Broadcast, independent Master Volume/Mute, and browser autoplay consent.
 

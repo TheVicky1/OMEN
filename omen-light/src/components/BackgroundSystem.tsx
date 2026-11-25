@@ -23,10 +23,10 @@ export default function BackgroundSystem() {
      How It Works: Connects as upper guide curve
      Trust/FAQ: Recedes and calms
   ───────────────────────────────────────────────────────────── */
-  const peachX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "18%", "8%", "-4%", "-8%"]);
-  const peachY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "12%", "-4%", "-10%", "-15%"]);
-  const peachScaleX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 1.6, 1.85, 1.1, 0.9]);
-  const peachScaleY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 0.85, 0.7, 0.95, 0.85]);
+  const peachX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "9%", "4%", "-2%", "-4%"]);
+  const peachY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "6%", "-2%", "-5%", "-7%"]);
+  const peachScaleX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 1.35, 1.45, 1.1, 0.95]);
+  const peachScaleY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 0.9, 0.8, 0.95, 0.9]);
   const peachOpacity = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [0.92, 0.65, 0.5, 0.25, 0.12]);
 
   /* ─────────────────────────────────────────────────────────────
@@ -36,9 +36,9 @@ export default function BackgroundSystem() {
      How It Works: Reaches toward Step 1 (Create link) node
      Trust/FAQ: Softens into minimal outline/glow
   ───────────────────────────────────────────────────────────── */
-  const orangeX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "-4%", "6%", "2%", "0%"]);
-  const orangeY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "14%", "-8%", "-2%", "8%"]);
-  const orangeScale = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 1.25, 0.95, 0.8, 0.6]);
+  const orangeX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "-2%", "3%", "1%", "0%"]);
+  const orangeY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "7%", "-4%", "-1%", "4%"]);
+  const orangeScale = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 1.18, 0.95, 0.85, 0.7]);
   const orangeOpacity = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [0.95, 0.6, 0.75, 0.35, 0.15]);
 
   /* ─────────────────────────────────────────────────────────────
@@ -48,8 +48,8 @@ export default function BackgroundSystem() {
      How It Works: Anchors right edge near Step 3 (Connect)
      Trust/FAQ: Fades gracefully into subtle slate whisper
   ───────────────────────────────────────────────────────────── */
-  const blueX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "-6%", "-10%", "-4%", "0%"]);
-  const blueY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "-26%", "-18%", "-10%", "5%"]);
+  const blueX = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "-3%", "-5%", "-2%", "0%"]);
+  const blueY = useTransform(p, [0, 0.28, 0.55, 0.85, 1], ["0%", "-13%", "-9%", "-5%", "2%"]);
   const blueScale = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [1, 1.15, 0.92, 0.82, 0.7]);
   const blueOpacity = useTransform(p, [0, 0.28, 0.55, 0.85, 1], [0.82, 0.65, 0.5, 0.28, 0.12]);
 
@@ -203,32 +203,36 @@ export default function BackgroundSystem() {
         </g>
       </svg>
 
-      {/* ── 1. Top-Left Cropped Peach Quadrant Arc ────────────────── */}
+      {/* ── 1. Top-Left Peach Floating Circle ────────────────── */}
       <motion.div
-        className="absolute top-0 left-0 origin-top-left"
+        className="absolute top-0 left-0"
         style={{
           x: peachX,
           y: peachY,
           scaleX: peachScaleX,
           scaleY: peachScaleY,
           opacity: peachOpacity,
-          width: "clamp(340px, 32vw, 560px)",
-          height: "clamp(340px, 32vw, 560px)",
+          width: "clamp(560px, 52vw, 940px)",
+          height: "clamp(560px, 52vw, 940px)",
         }}
       >
         <svg
-          viewBox="0 0 500 500"
-          className="w-full h-full overflow-visible"
+          viewBox="0 0 1000 1000"
+          className="w-full h-full overflow-visible -translate-x-1/2 -translate-y-1/2"
           fill="none"
         >
-          {/* Peach Filled Quadrant Arc */}
-          <path
-            d="M 0 0 L 460 0 A 460 460 0 0 1 0 460 Z"
+          {/* Full Peach Circle */}
+          <circle
+            cx="500"
+            cy="500"
+            r="460"
             fill="url(#peachGradient)"
           />
-          {/* Fine concentric outer arc stroke */}
-          <path
-            d="M 500 0 A 500 500 0 0 1 0 500"
+          {/* Fine concentric outer ring stroke */}
+          <circle
+            cx="500"
+            cy="500"
+            r="500"
             stroke="#EA580C"
             strokeWidth="1"
             strokeOpacity="0.12"
@@ -254,31 +258,35 @@ export default function BackgroundSystem() {
         />
       </motion.div>
 
-      {/* ── 3. Bottom-Left Vibrant Orange Arc ───────────────────── */}
+      {/* ── 3. Bottom-Left Vibrant Orange Floating Circle ──────────── */}
       <motion.div
-        className="absolute bottom-0 left-0 origin-bottom-left"
+        className="absolute bottom-0 left-0"
         style={{
           x: orangeX,
           y: orangeY,
           scale: orangeScale,
           opacity: orangeOpacity,
-          width: "clamp(260px, 24vw, 440px)",
-          height: "clamp(260px, 24vw, 440px)",
+          width: "clamp(430px, 40vw, 720px)",
+          height: "clamp(430px, 40vw, 720px)",
         }}
       >
         <svg
-          viewBox="0 0 400 400"
-          className="w-full h-full overflow-visible"
+          viewBox="0 0 800 800"
+          className="w-full h-full overflow-visible -translate-x-1/2 translate-y-1/2"
           fill="none"
         >
-          {/* Vibrant Orange Rising Arc */}
-          <path
-            d="M 0 400 L 0 80 A 320 320 0 0 1 320 400 Z"
+          {/* Full Vibrant Orange Circle */}
+          <circle
+            cx="400"
+            cy="400"
+            r="320"
             fill="url(#vibrantOrangeGradient)"
           />
           {/* Outer subtle stroke ring */}
-          <path
-            d="M 0 40 A 360 360 0 0 1 360 400"
+          <circle
+            cx="400"
+            cy="400"
+            r="360"
             stroke="#EA580C"
             strokeWidth="1.5"
             strokeOpacity="0.22"
@@ -287,31 +295,35 @@ export default function BackgroundSystem() {
         </svg>
       </motion.div>
 
-      {/* ── 4. Bottom-Right Muted Blue-Gray Arc ─────────────────── */}
+      {/* ── 4. Bottom-Right Muted Blue-Gray Floating Circle ─────────── */}
       <motion.div
-        className="absolute bottom-0 right-0 origin-bottom-right"
+        className="absolute bottom-0 right-0"
         style={{
           x: blueX,
           y: blueY,
           scale: blueScale,
           opacity: blueOpacity,
-          width: "clamp(300px, 26vw, 480px)",
-          height: "clamp(300px, 26vw, 480px)",
+          width: "clamp(490px, 44vw, 790px)",
+          height: "clamp(490px, 44vw, 790px)",
         }}
       >
         <svg
-          viewBox="0 0 400 400"
-          className="w-full h-full overflow-visible"
+          viewBox="0 0 800 800"
+          className="w-full h-full overflow-visible translate-x-1/2 translate-y-1/2"
           fill="none"
         >
-          {/* Muted Blue-Gray Segment */}
-          <path
-            d="M 400 400 L 400 80 A 320 320 0 0 0 80 400 Z"
+          {/* Full Muted Blue-Gray Circle */}
+          <circle
+            cx="400"
+            cy="400"
+            r="320"
             fill="url(#mutedBlueGradient)"
           />
           {/* Outer slate boundary line */}
-          <path
-            d="M 400 40 A 360 360 0 0 0 40 400"
+          <circle
+            cx="400"
+            cy="400"
+            r="360"
             stroke="#3B82F6"
             strokeWidth="1"
             strokeOpacity="0.14"

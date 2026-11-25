@@ -23,9 +23,9 @@ export default {
         body:    ['"Inter Variable"', "system-ui", "sans-serif"],
       },
       fontSize: {
-        "hero":    ["clamp(2.5rem,5vw,4.75rem)", { lineHeight:"1.08", letterSpacing:"-0.03em" }],
-        "section": ["clamp(1.75rem,3.6vw,3.125rem)", { lineHeight:"1.14", letterSpacing:"-0.025em" }],
-        "subtitle":["clamp(1.125rem,1.6vw,1.375rem)", { lineHeight:"1.65", fontWeight:"400" }],
+        "hero":    ["clamp(2.15rem,4vw,3.75rem)", { lineHeight:"1.08", letterSpacing:"-0.03em" }],
+        "section": ["clamp(1.5rem,2.8vw,2.5rem)", { lineHeight:"1.15", letterSpacing:"-0.025em" }],
+        "subtitle":["clamp(1rem,1.3vw,1.15rem)", { lineHeight:"1.6", fontWeight:"400" }],
       },
       /* ── Motion tokens ──────────────────────────────── */
       transitionDuration: {

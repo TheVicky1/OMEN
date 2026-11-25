@@ -7,7 +7,7 @@ const EASE_SMOOTH = [0.16, 1, 0.3, 1] as const;
 const faqs = [
   {
     q: "Is OMEN really free?",
-    a: "Yes. Create calls, invite guests, share your screen — all completely free. No hidden charges, no trial limits, no credit card required.",
+    a: "Yes. Create calls, invite guests, and share your screen completely free. No hidden charges, no trial limits, and no credit card required.",
   },
   {
     q: "Do guests need to create an account?",
@@ -15,19 +15,19 @@ const faqs = [
   },
   {
     q: "What browsers are supported?",
-    a: "OMEN runs on any browser that supports WebRTC — Chrome, Firefox, Safari, and Edge on desktop and mobile. No plugins required.",
+    a: "OMEN runs smoothly in Chrome, Firefox, Safari, and Edge on both desktop and mobile, with nothing extra to install.",
   },
   {
     q: "How many people can join a call?",
-    a: "OMEN supports group calls with multiple participants. Adaptive streaming keeps quality smooth across different connection speeds.",
+    a: "OMEN supports group calls with multiple participants. Video quality adjusts automatically so conversations stay smooth on any connection.",
   },
   {
     q: "Is my call data secure?",
-    a: "All streams are encrypted in transit using DTLS-SRTP. We don't record calls or sell data. Meeting content stays between participants.",
+    a: "Yes. Every call is encrypted in transit, and we never record your meetings or sell your data. Your conversations stay strictly between participants.",
   },
   {
     q: "Can I share my screen?",
-    a: "Yes — share your full screen, a specific window, or a single browser tab. Perfect for presentations, design reviews, or coding together.",
+    a: "Yes, you can share your full screen, a specific window, or a single browser tab. Ideal for presentations, design reviews, or working together.",
   },
 ];
 
