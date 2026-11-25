@@ -1,0 +1,142 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════
+   OMEN LIGHT — Premium Design System
+   ═══════════════════════════════════════════════ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: "Inter Variable", system-ui, sans-serif;
+    background-color: #FAF8F5;
+    color: #0C111D;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: #F97316;
+    color: white;
+  }
+}
+
+@layer components {
+  /* Glass Navbar */
+  .glass-nav {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.04),
+      0 4px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  /* Primary CTA */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5
+           bg-coral text-white font-display font-semibold text-sm
+           rounded-full transition-all duration-300 ease-out;
+    box-shadow: 0 2px 12px rgba(249, 115, 22, 0.3);
+  }
+  .btn-primary:hover {
+    @apply bg-coral-dark;
+    box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* Secondary CTA */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5
+           bg-transparent text-navy font-display font-semibold text-sm
+           rounded-full border-2 border-navy/15 transition-all duration-300 ease-out;
+  }
+  .btn-secondary:hover {
+    @apply bg-navy text-white border-navy;
+    transform: translateY(-1px);
+  }
+
+  /* Section container */
+  .section-container {
+    @apply max-w-7xl mx-auto px-6 md:px-8 lg:px-12;
+  }
+
+  /* Feature card */
+  .feature-card {
+    @apply bg-white rounded-2xl p-8 transition-all duration-500 ease-out;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .feature-card:hover {
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.06),
+      0 1px 4px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
+  }
+
+  /* Editorial image card */
+  .editorial-card {
+    @apply overflow-hidden;
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.08),
+      0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Stagger animation delays */
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-400 { animation-delay: 400ms; }
+  .delay-500 { animation-delay: 500ms; }
+  .delay-600 { animation-delay: 600ms; }
+
+  /* Gradient text utility */
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+  }
+
+  /* Soft divider */
+  .divider-soft {
+    @apply w-full h-px bg-gradient-to-r from-transparent via-navy/10 to-transparent;
+  }
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(12, 17, 29, 0.15);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(12, 17, 29, 0.3);
+}
