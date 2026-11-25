@@ -1,16 +1,31 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRoomContext } from '@livekit/components-react';
-import { X, Settings, Video, Mic, Volume2 } from 'lucide-react';
+import { X, Settings, Video, Mic, Volume2, Sparkles } from 'lucide-react';
 import { useAudioOutputSupport } from '../../hooks/useAudioOutputSupport.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
+import type { HorrorIntensity } from '../../hooks/useHorrorPreferences.js';
 
 interface DeviceSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   triggerRef?: React.RefObject<HTMLElement | null>;
+  horrorEnabled?: boolean;
+  horrorIntensity?: HorrorIntensity;
+  prefersReducedMotion?: boolean;
+  onToggleHorrorEnabled?: (enabled: boolean) => void;
+  onChangeHorrorIntensity?: (intensity: HorrorIntensity) => void;
 }
 
-export function DeviceSettingsModal({ isOpen, onClose, triggerRef }: DeviceSettingsModalProps) {
+export function DeviceSettingsModal({
+  isOpen,
+  onClose,
+  triggerRef,
+  horrorEnabled = true,
+  horrorIntensity = 'full',
+  prefersReducedMotion = false,
+  onToggleHorrorEnabled,
+  onChangeHorrorIntensity,
+}: DeviceSettingsModalProps) {
   const room = useRoomContext();
   const isAudioOutputSupported = useAudioOutputSupport();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -199,6 +214,65 @@ export function DeviceSettingsModal({ isOpen, onClose, triggerRef }: DeviceSetti
             ) : (
               <p className="text-xs text-neutral-500 italic p-2 bg-[#14141e] rounded-xl border border-[#222233]">
                 Speaker selection not supported by your browser (system default active)
+              </p>
+            )}
+          </div>
+
+          {/* Layer 2: Experience Effects Preferences */}
+          <div className="pt-3 border-t border-[#1f1f2e] space-y-3">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="horror-effects-toggle"
+                className="flex items-center space-x-2 text-xs font-mono text-neutral-300 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+                <span>Horror Reaction Animations</span>
+              </label>
+              <input
+                id="horror-effects-toggle"
+                type="checkbox"
+                checked={horrorEnabled}
+                onChange={(e) => onToggleHorrorEnabled?.(e.target.checked)}
+                className="h-4 w-4 accent-[#e50914] rounded cursor-pointer"
+              />
+            </div>
+
+            {horrorEnabled && (
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-mono text-neutral-400">Visual Intensity</span>
+                <div className="flex items-center gap-1.5" role="group" aria-label="Horror effect intensity">
+                  <button
+                    type="button"
+                    onClick={() => onChangeHorrorIntensity?.('full')}
+                    disabled={prefersReducedMotion}
+                    aria-pressed={!prefersReducedMotion && horrorIntensity === 'full'}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                      !prefersReducedMotion && horrorIntensity === 'full'
+                        ? 'bg-[#e50914] text-white'
+                        : 'bg-[#14141e] text-neutral-300 border border-[#2a2a3e] hover:bg-[#1c1c2a]'
+                    }`}
+                  >
+                    Full
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeHorrorIntensity?.('reduced')}
+                    aria-pressed={prefersReducedMotion || horrorIntensity === 'reduced'}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
+                      prefersReducedMotion || horrorIntensity === 'reduced'
+                        ? 'bg-[#e50914] text-white'
+                        : 'bg-[#14141e] text-neutral-300 border border-[#2a2a3e] hover:bg-[#1c1c2a]'
+                    }`}
+                  >
+                    Reduced
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {prefersReducedMotion && horrorEnabled && (
+              <p className="text-[11px] text-neutral-400 italic">
+                Reduced intensity is active because your system prefers reduced motion.
               </p>
             )}
           </div>

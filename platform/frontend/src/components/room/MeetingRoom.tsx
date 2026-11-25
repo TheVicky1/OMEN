@@ -11,8 +11,9 @@ import { MeetingControls } from './MeetingControls.js';
 import { RoomConnectionManager } from './RoomConnectionManager.js';
 import { useMeetingChat } from '../../hooks/useMeetingChat.js';
 import { useMeetingReactions } from '../../hooks/useMeetingReactions.js';
+import { useHorrorPreferences } from '../../hooks/useHorrorPreferences.js';
 import { MeetingSidebar, type SidebarTab } from '../chat/MeetingSidebar.js';
-import { FloatingReactionsOverlay } from '../reactions/FloatingReactionsOverlay.js';
+import { HorrorReactionOverlay } from '../reactions/HorrorReactionOverlay.js';
 import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
 import { RoomFullModal } from './RoomFullModal.js';
 
@@ -125,7 +126,39 @@ function MeetingContent({
     activeReactions,
     sendReaction,
     canSend: canSendReaction,
+    isCooldownActive: isReactionCooldownActive,
   } = useMeetingReactions({ room, localParticipantName: participantName });
+
+  const {
+    enabled: horrorEnabled,
+    intensity: horrorIntensity,
+    effectiveIntensity: effectiveHorrorIntensity,
+    prefersReducedMotion,
+    setEnabled: setHorrorEnabled,
+    setIntensity: setHorrorIntensity,
+  } = useHorrorPreferences();
+
+  const [isStageShaking, setIsStageShaking] = useState(false);
+  const stageShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleTriggerStageShake = useCallback(() => {
+    setIsStageShaking(true);
+    if (stageShakeTimerRef.current) {
+      clearTimeout(stageShakeTimerRef.current);
+    }
+    stageShakeTimerRef.current = setTimeout(() => {
+      setIsStageShaking(false);
+      stageShakeTimerRef.current = null;
+    }, 200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (stageShakeTimerRef.current) {
+        clearTimeout(stageShakeTimerRef.current);
+      }
+    };
+  }, []);
 
   // Local network degradation warning monitor (M5-FR-006)
   const [showNetworkWarning, setShowNetworkWarning] = useState(false);
@@ -191,11 +224,16 @@ function MeetingContent({
         </div>
       )}
 
-      {/* Floating Reactions Overlay (pointer-events-none, z-40) */}
-      <FloatingReactionsOverlay activeReactions={activeReactions} />
+      {/* Horror Reactions Overlay (pointer-events-none, z-30) */}
+      <HorrorReactionOverlay
+        activeReactions={activeReactions}
+        enabled={horrorEnabled}
+        intensity={effectiveHorrorIntensity}
+        onTriggerStageShake={handleTriggerStageShake}
+      />
 
       {/* Main Interactive Stage & Video Grid */}
-      <main className="flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative">
+      <main className={`flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative ${isStageShaking ? 'animate-omen-stage-shake' : ''}`}>
         <StageErrorBoundary meetingId={meetingId}>
           <VideoGrid />
         </StageErrorBoundary>
@@ -227,6 +265,12 @@ function MeetingContent({
         peopleTriggerRef={peopleTriggerRef}
         onSendReaction={sendReaction}
         canSendReaction={canSendReaction}
+        isReactionCooldownActive={isReactionCooldownActive}
+        horrorEnabled={horrorEnabled}
+        horrorIntensity={horrorIntensity}
+        prefersReducedMotion={prefersReducedMotion}
+        onToggleHorrorEnabled={setHorrorEnabled}
+        onChangeHorrorIntensity={setHorrorIntensity}
         meetingId={meetingId}
       />
     </>

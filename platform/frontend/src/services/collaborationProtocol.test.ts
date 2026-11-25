@@ -94,8 +94,8 @@ describe('Collaboration Protocol & Transport', () => {
       }
     });
 
-    it('UT-PROT-07: rejects unapproved emojis and symbols', () => {
-      const unapproved = ['💀', '🔥', '👻', 'hello', ''];
+    it('UT-PROT-07: rejects unapproved and legacy Layer 1 emojis and symbols', () => {
+      const unapproved = ['👍', '👏', '❤️', '😂', '😮', '🎉', '🔥', 'hello', ''];
       for (const emoji of unapproved) {
         const payload = {
           version: PROTOCOL_VERSION,

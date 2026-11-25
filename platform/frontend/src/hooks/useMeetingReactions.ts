@@ -3,6 +3,7 @@ import { Room, RoomEvent, ConnectionState, RemoteParticipant } from 'livekit-cli
 import {
   PROTOCOL_VERSION,
   TOPIC_REACTION,
+  HORROR_REACTION_META,
   type AllowedEmoji,
 } from '../services/collaborationProtocol';
 import {
@@ -17,7 +18,8 @@ export interface ActiveReaction {
   emoji: AllowedEmoji;
   senderName: string;
   isLocal: boolean;
-  xOffsetPercent: number; // 10% - 90%
+  seed: number;
+  durationMs: number;
 }
 
 export interface UseMeetingReactionsOptions {
@@ -29,23 +31,45 @@ export interface UseMeetingReactionsReturn {
   activeReactions: ActiveReaction[];
   sendReaction: (emoji: AllowedEmoji) => Promise<void>;
   canSend: boolean;
+  isCooldownActive: boolean;
 }
 
-const MAX_ACTIVE_REACTIONS = 30;
-const REACTION_DURATION_MS = 3500;
+export const MAX_ACTIVE_REACTIONS = 6;
+export const LOCAL_COOLDOWN_MS = 1000;
+const REMOTE_RATE_LIMIT_WINDOW_MS = 1000;
+const REMOTE_RATE_LIMIT_MAX = 2;
 const MAX_SEEN_IDS = 1000;
+
+/**
+ * Deterministic 32-bit FNV-1a hash from reaction UUID so trajectories/variants
+ * remain visually consistent without transmitting extra layout bytes on the wire.
+ */
+export function deriveSeedFromId(id: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return Math.abs(hash) % 1000000;
+}
 
 export function useMeetingReactions({
   room,
   localParticipantName,
 }: UseMeetingReactionsOptions): UseMeetingReactionsReturn {
   const [activeReactions, setActiveReactions] = useState<ActiveReaction[]>([]);
+  const [isCooldownActive, setIsCooldownActive] = useState<boolean>(false);
   const [isConnected, setIsConnected] = useState<boolean>(() => {
     return Boolean(room && room.state === ConnectionState.Connected);
   });
-  const timeoutsRef = useRef<Map<string, NodeJS.Timeout | number>>(new Map());
+
+  const timeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const activeQueueRef = useRef<string[]>([]);
   const activeIdsRef = useRef<Set<string>>(new Set());
   const seenIdsRef = useRef<Set<string>>(new Set());
+  const remoteRatesRef = useRef<Map<string, number[]>>(new Map());
+  const lastSentAtRef = useRef<number>(0);
+  const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Track room connection state reactively
   useEffect(() => {
@@ -69,20 +93,26 @@ export function useMeetingReactions({
   // Cleanup all timers and tracking sets on unmount or room switch
   useEffect(() => {
     const timeouts = timeoutsRef.current;
+    const activeQueue = activeQueueRef.current;
     const activeIds = activeIdsRef.current;
     const seenIds = seenIdsRef.current;
+    const remoteRates = remoteRatesRef.current;
 
     return () => {
       timeouts.forEach((timer) => clearTimeout(timer));
       timeouts.clear();
+      if (cooldownTimerRef.current) {
+        clearTimeout(cooldownTimerRef.current);
+        cooldownTimerRef.current = null;
+      }
+      activeQueue.length = 0;
       activeIds.clear();
       seenIds.clear();
+      remoteRates.clear();
     };
   }, [room]);
 
-  // Helper to schedule removal of a reaction (strictly for admitted reactions)
-  const scheduleRemoval = useCallback((id: string) => {
-    // Clear any previous timer with this exact ID to guarantee clean ownership
+  const scheduleRemoval = useCallback((id: string, durationMs: number) => {
     const existing = timeoutsRef.current.get(id);
     if (existing) {
       clearTimeout(existing);
@@ -91,12 +121,50 @@ export function useMeetingReactions({
 
     const timer = setTimeout(() => {
       activeIdsRef.current.delete(id);
+      const idx = activeQueueRef.current.indexOf(id);
+      if (idx !== -1) {
+        activeQueueRef.current.splice(idx, 1);
+      }
       setActiveReactions((prev) => prev.filter((r) => r.id !== id));
       timeoutsRef.current.delete(id);
-    }, REACTION_DURATION_MS);
+    }, durationMs);
 
     timeoutsRef.current.set(id, timer);
   }, []);
+
+  /**
+   * Admits a reaction immediately at t=0.
+   * Enforces MAX_ACTIVE_REACTIONS = 6 via deterministic FIFO oldest-eviction:
+   * the oldest active reaction is cancelled and removed to make room for the newest.
+   */
+  const admitReaction = useCallback(
+    (reaction: ActiveReaction) => {
+      let evictedId: string | undefined;
+
+      if (activeQueueRef.current.length >= MAX_ACTIVE_REACTIONS) {
+        evictedId = activeQueueRef.current.shift();
+        if (evictedId) {
+          activeIdsRef.current.delete(evictedId);
+          const evictedTimer = timeoutsRef.current.get(evictedId);
+          if (evictedTimer) {
+            clearTimeout(evictedTimer);
+            timeoutsRef.current.delete(evictedId);
+          }
+        }
+      }
+
+      activeQueueRef.current.push(reaction.id);
+      activeIdsRef.current.add(reaction.id);
+
+      setActiveReactions((prev) => {
+        const filtered = evictedId ? prev.filter((r) => r.id !== evictedId) : prev;
+        return [...filtered, reaction];
+      });
+
+      scheduleRemoval(reaction.id, reaction.durationMs);
+    },
+    [scheduleRemoval]
+  );
 
   // Handle incoming reactions over lossy data channel
   useEffect(() => {
@@ -122,6 +190,25 @@ export function useMeetingReactions({
       if (seenIdsRef.current.has(id)) {
         return;
       }
+
+      const { identity, name } = resolveSenderIdentity(participant);
+
+      // 2. Discard echo from local participant (sender plays locally on click)
+      if (room.localParticipant?.identity && identity === room.localParticipant.identity) {
+        return;
+      }
+
+      // 3. Per-remote-sender rate limit (max 2 reactions / 1000ms)
+      const now = Date.now();
+      const history = remoteRatesRef.current.get(identity) || [];
+      const recent = history.filter((t) => now - t < REMOTE_RATE_LIMIT_WINDOW_MS);
+      if (recent.length >= REMOTE_RATE_LIMIT_MAX) {
+        return;
+      }
+      recent.push(now);
+      remoteRatesRef.current.set(identity, recent);
+
+      // Record UUID after passing rate-limit gate
       seenIdsRef.current.add(id);
       if (seenIdsRef.current.size > MAX_SEEN_IDS) {
         const iter = seenIdsRef.current.values();
@@ -132,31 +219,18 @@ export function useMeetingReactions({
         }
       }
 
-      // 2. Concurrency Cap: drop excess reactions if 30 are already actively rendering
-      // Synchronously inspected via activeIdsRef so burst packets in the same tick are dropped
-      if (activeIdsRef.current.size >= MAX_ACTIVE_REACTIONS) {
-        return;
-      }
-
-      const { identity, name } = resolveSenderIdentity(participant);
-
-      // Discard echo from local participant
-      if (room.localParticipant?.identity && identity === room.localParticipant.identity) {
-        return;
-      }
-
+      const meta = HORROR_REACTION_META[wireReaction.emoji];
       const newReaction: ActiveReaction = {
         id,
         emoji: wireReaction.emoji,
         senderName: name,
         isLocal: false,
-        xOffsetPercent: Math.floor(Math.random() * 80) + 10,
+        seed: deriveSeedFromId(id),
+        durationMs: meta.durationMs,
       };
 
-      activeIdsRef.current.add(id);
-      setActiveReactions((prev) => [...prev, newReaction]);
-      // Crucial: Only schedule removal timer for admitted reaction
-      scheduleRemoval(id);
+      // Start immediately upon receipt (immune to device clock skew)
+      admitReaction(newReaction);
     };
 
     room.on(RoomEvent.DataReceived, handleDataReceived);
@@ -164,7 +238,7 @@ export function useMeetingReactions({
     return () => {
       room.off(RoomEvent.DataReceived, handleDataReceived);
     };
-  }, [room, scheduleRemoval]);
+  }, [room, admitReaction]);
 
   const canSend = isConnected;
 
@@ -172,28 +246,35 @@ export function useMeetingReactions({
     async (emoji: AllowedEmoji): Promise<void> => {
       if (!room || !canSend) return;
 
-      // Concurrency check before admitting local reaction
-      if (activeIdsRef.current.size >= MAX_ACTIVE_REACTIONS) {
+      const now = Date.now();
+      if (now - lastSentAtRef.current < LOCAL_COOLDOWN_MS) {
         return;
       }
+      lastSentAtRef.current = now;
+      setIsCooldownActive(true);
+      if (cooldownTimerRef.current) {
+        clearTimeout(cooldownTimerRef.current);
+      }
+      cooldownTimerRef.current = setTimeout(() => {
+        setIsCooldownActive(false);
+        cooldownTimerRef.current = null;
+      }, LOCAL_COOLDOWN_MS);
 
       const id = crypto.randomUUID();
-      const timestamp = Date.now();
+      const meta = HORROR_REACTION_META[emoji];
 
       seenIdsRef.current.add(id);
-      activeIdsRef.current.add(id);
 
-      // Add local active reaction immediately
       const localReaction: ActiveReaction = {
         id,
         emoji,
         senderName: localParticipantName || 'You',
         isLocal: true,
-        xOffsetPercent: Math.floor(Math.random() * 80) + 10,
+        seed: deriveSeedFromId(id),
+        durationMs: meta.durationMs,
       };
 
-      setActiveReactions((prev) => [...prev, localReaction]);
-      scheduleRemoval(id);
+      admitReaction(localReaction);
 
       // Wire payload strictly excludes identity fields
       const wirePayload = {
@@ -201,12 +282,11 @@ export function useMeetingReactions({
         type: 'emoji_reaction',
         id,
         emoji,
-        timestamp,
+        timestamp: now,
       };
 
       try {
         const payloadBytes = encodePayload(wirePayload);
-        // Lossy transmission for real-time ephemeral reactions
         await room.localParticipant.publishData(payloadBytes, {
           reliable: false,
           topic: TOPIC_REACTION,
@@ -215,12 +295,13 @@ export function useMeetingReactions({
         console.warn('[OMEN:Reaction] Failed to transmit lossy reaction:', err);
       }
     },
-    [room, canSend, localParticipantName, scheduleRemoval]
+    [room, canSend, localParticipantName, admitReaction]
   );
 
   return {
     activeReactions,
     sendReaction,
     canSend,
+    isCooldownActive,
   };
 }

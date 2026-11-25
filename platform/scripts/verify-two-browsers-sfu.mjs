@@ -277,36 +277,46 @@ async function runTwoBrowserLiveVerification() {
     console.log('✓ VERIFIED: Unified MeetingSidebar People tab, participant roster, and connection quality indicators.');
 
     // -------------------------------------------------------------
-    // Item 6b: Floating Emoji Reactions (Exact Emoji & Sender Name)
+    // Item 6b: All 6 Horror Emoji Reactions (Live SFU Delivery & Sender Deduplication)
     // -------------------------------------------------------------
-    console.log('\n[Step 6b] Rigorously Verifying Floating Emoji Reactions (Emoji & Sender Matching)...');
-    const aliceReactionBtn = page1.locator('button:has(svg.lucide-smile)');
-    await aliceReactionBtn.click();
-    await page1.waitForSelector('button[aria-label="React with 🎉"]', { timeout: 5000 });
-    await page1.click('button[aria-label="React with 🎉"]');
-    console.log('✓ Alice sent "🎉" reaction.');
+    console.log('\n[Step 6b] Rigorously Verifying All 6 Horror Reactions (Live SFU Delivery & Zero Echo Duplicates)...');
+    const horrorCases = [
+      { label: 'Ghost', testId: 'horror-reaction-ghost', sender: page1, receiver: page2, senderName: 'Alice', receiverName: 'Bob' },
+      { label: 'Flaming Skull', testId: 'horror-reaction-skull', sender: page2, receiver: page1, senderName: 'Bob', receiverName: 'Alice' },
+      { label: 'Zombie', testId: 'horror-reaction-zombie', sender: page1, receiver: page2, senderName: 'Alice', receiverName: 'Bob' },
+      { label: 'Bat Swarm', testId: 'horror-reaction-bat', sender: page2, receiver: page1, senderName: 'Bob', receiverName: 'Alice' },
+      { label: 'Knife Slash', testId: 'horror-reaction-knife', sender: page1, receiver: page2, senderName: 'Alice', receiverName: 'Bob' },
+      { label: 'Haunted Candle', testId: 'horror-reaction-candle', sender: page2, receiver: page1, senderName: 'Bob', receiverName: 'Alice' },
+    ];
 
-    // Bob's screen must render floating element containing BOTH the exact emoji '🎉' and sender name 'Alice'
-    await page2.waitForFunction(() => {
-      const elements = Array.from(document.querySelectorAll('.animate-omen-float-up'));
-      return elements.some((el) => el.textContent?.includes('🎉') && el.textContent?.includes('Alice'));
-    }, { timeout: 10000 });
-    console.log('✓ Bob\'s screen rendered floating reaction matching exact emoji "🎉" and verified sender "Alice".');
+    for (const hc of horrorCases) {
+      const btn = hc.sender.locator('button:has(svg.lucide-smile)');
+      await btn.click();
+      await hc.sender.waitForSelector(`button[aria-label="React with ${hc.label}"]`, { timeout: 5000 });
+      await hc.sender.click(`button[aria-label="React with ${hc.label}"]`);
 
-    // Bob sends "👍" reaction
-    const bobReactionBtn = page2.locator('button:has(svg.lucide-smile)');
-    await bobReactionBtn.click();
-    await page2.waitForSelector('button[aria-label="React with 👍"]', { timeout: 5000 });
-    await page2.click('button[aria-label="React with 👍"]');
-    console.log('✓ Bob sent "👍" reaction.');
+      // Verify remote receiver renders the exact animation & verified sender name
+      await hc.receiver.waitForFunction(
+        ({ testId, senderName }) => {
+          const overlay = document.querySelector('[data-testid="horror-reaction-overlay"]');
+          const anim = document.querySelector(`[data-testid="${testId}"]`);
+          return Boolean(overlay && anim && overlay.textContent?.includes(senderName));
+        },
+        { testId: hc.testId, senderName: hc.senderName },
+        { timeout: 10000 }
+      );
 
-    // Alice's screen must render floating element containing BOTH '👍' and 'Bob'
-    await page1.waitForFunction(() => {
-      const elements = Array.from(document.querySelectorAll('.animate-omen-float-up'));
-      return elements.some((el) => el.textContent?.includes('👍') && el.textContent?.includes('Bob'));
-    }, { timeout: 10000 });
-    console.log('✓ Alice\'s screen rendered floating reaction matching exact emoji "👍" and verified sender "Bob".');
-    console.log('✓ VERIFIED: Floating emoji reactions verified with exact emoji symbol and sender name binding.');
+      // Verify sender does NOT experience duplicate animation from LiveKit echo
+      await hc.sender.waitForTimeout(300);
+      const senderCount = await hc.sender.locator(`[data-testid="${hc.testId}"]`).count();
+      if (senderCount !== 1) {
+        throw new Error(`Sender ${hc.senderName} rendered ${senderCount} instances of ${hc.label} (expected 1, zero echo duplicate)`);
+      }
+
+      console.log(`✓ ${hc.label}: ${hc.senderName} (1 instance, no echo) -> ${hc.receiverName} (rendered & attributed)`);
+      await hc.sender.waitForTimeout(900); // Respect 1s local cooldown before next send
+    }
+    console.log('✓ VERIFIED: All 6 horror emoji reactions verified across LiveKit Cloud SFU with sender deduplication.');
 
     // -------------------------------------------------------------
     // Item 6c: Rigorous Schedule Modal & Google Calendar URL Verification

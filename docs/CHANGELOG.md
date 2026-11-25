@@ -4,6 +4,19 @@ All notable changes, architectural decisions, and development milestones are doc
 
 ## [Unreleased]
 
+### Added - 2026-11-25
+- **Milestone 6 (Layer 2 Phase 1): Horror Emoji System**
+  - **Horror Reaction Protocol & Preferences (`TASK-601`)**: Replaced Layer 1 emojis with `👻 💀 🧟 🦇 🔪 🕯️` in `collaborationProtocol.ts` with per-reaction durations (`3,200ms–5,500ms`), plus `useHorrorPreferences.ts` supporting enable/disable toggle, `Full` / `Reduced` intensity, and automatic OS `prefers-reduced-motion` enforcement.
+  - **Horror Animation Manager (`TASK-603`)**: Built `HorrorReactionOverlay.tsx` (`z-30`, `pointer-events-none`) with `horror-reactions.css` GPU-composited keyframes and top-left sender attribution pills.
+  - **Six Custom Multi-Layered Horror Animations (`TASK-604` – `TASK-609`)**:
+    - `GhostReaction` (`👻` — *The Phantom Crossing*, 4.8s): Horizontal crossing with bobbing, shroud wave, teleportation flicker, and trailing mist wisps.
+    - `SkullReaction` (`💀` — *The Flaming Skull*, 4.5s): Dramatic forward lunge, glowing eye sockets, 3-layer animated fire corona, and delta-time canvas ember particles.
+    - `ZombieReaction` (`🧟` — *The Undead Awakening*, 5.2s): Ground fog, staggered clawed hands then head/torso emergence, unnatural head twitch, forward reach, and sink-back exit.
+    - `BatSwarmReaction` (`🦇` — *The Midnight Swarm*, 4.6s): Edge-darkening vignette and 10 articulated bats across 3 depth tiers with desynchronized wing-flaps.
+    - `KnifeSlashReaction` (`🔪` — *The Sudden Slash*, 3.2s): Non-graphic metallic blade slash, glowing crimson-white arc trail, and 180ms stage micro-shake (Full mode only).
+    - `CandleReaction` (`🕯️` — *The Haunted Flame*, 5.5s): Warm dark vignette, flickering foreground candle, unseen passing shadow causing flame surge/gutter, sudden extinguish, and rising curling smoke trail.
+  - **Settings & Lifecycle Polish (`TASK-602`, `TASK-610`)**: Added FIFO oldest-eviction at `MAX_ACTIVE_REACTIONS = 6`, 1s local cooldown with visual `ReactionPicker` feedback, 2/sec remote sender rate limit, and Horror Effects controls in `DeviceSettingsModal.tsx`.
+
 ### Added - 2026-11-21
 - **Milestone 5: Layer 1 Finalization & Formal Sign-Off**
   - **Audio-Only VideoGrid Placeholder Representation**: Configured `useTracks` with `{ source: Track.Source.Camera, withPlaceholder: true }`, ensuring audio-only participants render permanent avatar tiles in the VideoGrid with initials, speaking border glow, and microphone status badge, completely eliminating empty stage flash or missing participant visibility.
