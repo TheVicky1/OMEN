@@ -34,7 +34,7 @@ export const DESCENT_CONFIG = {
     messageDuration: 2800,  // ms the message stays visible
     totalDuration:   4000,  // ms for the full cinematic transition
     // URL of the dark theme app (omen-landing)
-    darkThemeUrl: "http://localhost:5177",
+    darkThemeUrl: import.meta.env.VITE_DARK_LANDING_URL || "http://localhost:5174",
   },
 
   // ── Combining weights (must sum conceptually, not strictly) ──
