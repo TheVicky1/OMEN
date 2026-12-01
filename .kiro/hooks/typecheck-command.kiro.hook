@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Typecheck on TypeScript Edit",
+  "description": "Runs strict TypeScript checking in omen-light when Descent Engine or component files are saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "omen-light/src/**/*.ts",
+      "omen-light/src/**/*.tsx"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm --prefix omen-light run build"
+  }
+}
+

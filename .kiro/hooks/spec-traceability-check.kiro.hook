@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "On Spec Update - Validate Traceability",
+  "description": "When any spec file (requirements.md, design.md, tasks.md) is saved, validate traceability across requirements, correctness properties, and implementation tasks.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/specs/**/requirements.md",
+      ".kiro/specs/**/design.md",
+      ".kiro/specs/**/tasks.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the edited spec files and validate traceability:\n1. Extract all Requirement IDs and Acceptance Criteria from requirements.md\n2. Extract all Correctness Property IDs (P1, P2, etc.) from design.md\n3. Verify every task in tasks.md maps to its corresponding Requirements and Properties with no orphaned items."
+  }
+}
+
