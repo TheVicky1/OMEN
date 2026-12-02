@@ -57,11 +57,12 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
             className="text-3xl sm:text-5xl font-bold tracking-wide text-white leading-[1.12] drop-shadow-[0_0_30px_rgba(220,38,38,0.28)]"
             style={{ fontFamily: '"Cinzel", Georgia, serif' }}
           >
-            Step Into The Darkness
+            Step Into
+            <span className="block whitespace-nowrap">The Darkness</span>
           </h1>
 
           <p className="text-sm sm:text-base text-neutral-400 leading-relaxed max-w-md">
-            Instant, account-free video calls in encrypted rooms—until OMEN decides to join the conversation.
+            Instant, account-free video calls in encrypted rooms until OMEN decides to join the conversation.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
