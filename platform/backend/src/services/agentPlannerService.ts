@@ -248,9 +248,12 @@ export async function planAgentCommand(
 ): Promise<AgentPlanResponse> {
   const env = getEnv();
   const primaryModel = env.OMEN_AGENT_MODEL;
-  const fallbackModels = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'].filter(
-    (m) => m !== primaryModel
-  );
+  const fallbackModels = [
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+  ].filter((m) => m !== primaryModel);
   const candidateModels = clientOverride ? [primaryModel] : [primaryModel, ...fallbackModels];
 
   let client: GeminiClientLike;
