@@ -1,0 +1,28 @@
+{
+  "name": "omen-unified",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified Vercel deployment root for OMEN (Light, Dark, Platform, and Backend API)",
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs",
+    "vercel-build": "node scripts/build-vercel.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "livekit-server-sdk": "^2.9.8",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  }
+}
+

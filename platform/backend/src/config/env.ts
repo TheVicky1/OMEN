@@ -15,8 +15,16 @@ export const envSchema = z.object({
     .default('development'),
   FRONTEND_URL: z
     .string()
-    .url()
-    .default('http://localhost:5173'),
+    .default('http://localhost:5173')
+    .refine(
+      (val) =>
+        val
+          .split(',')
+          .map((u) => u.trim())
+          .filter(Boolean)
+          .every((u) => z.string().url().safeParse(u).success),
+      'FRONTEND_URL must contain valid URL(s)'
+    ),
   LIVEKIT_URL: z
     .string({ required_error: 'LIVEKIT_URL is required' })
     .regex(/^(wss?:\/\/)/, 'LIVEKIT_URL must start with ws:// or wss://'),

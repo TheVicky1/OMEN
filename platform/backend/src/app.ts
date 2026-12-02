@@ -35,6 +35,10 @@ export function createApp(allowedOrigin?: string): Express {
           ...(process.env.FRONTEND_URL
             ? process.env.FRONTEND_URL.split(',').map((o) => o.trim()).filter(Boolean)
             : []),
+          ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+          ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+            ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+            : []),
         ])
       );
 
@@ -48,7 +52,7 @@ export function createApp(allowedOrigin?: string): Express {
           callback(null, false);
         }
       },
-      methods: ['GET', 'POST'],
+      methods: ['GET', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
@@ -96,7 +100,7 @@ export function createApp(allowedOrigin?: string): Express {
     </div>
     <div class="links">
       <a href="/api/health" class="btn">View Health JSON</a>
-      <a href="http://localhost:5173" class="secondary-link">Go to Platform UI (Port 5173) &rarr;</a>
+      <a href="${allowedOrigins.find((o) => !o.includes('127.0.0.1')) || 'http://localhost:5173'}" class="secondary-link">Go to Platform UI &rarr;</a>
     </div>
   </div>
 </body>

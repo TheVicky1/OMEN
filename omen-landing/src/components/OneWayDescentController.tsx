@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { playCue } from "../hooks/audio";
 
 const SKULL_CONFRONTATION_IMAGE = "/bloody-skull-cursor.png";
-const PLATFORM_URL = "http://localhost:5173";
+const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL || "http://localhost:5173";
 const REDIRECT_AFTER_MS = 45_000;
 const DARKEN_START_MS = 35_000;
 

@@ -47,11 +47,27 @@ export function parseRoute(pathname: string): RouteParseResult {
   return { view: 'invalid', meetingId: null, isValidId: false };
 }
 
+function getBasePrefix(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  if (base === '/') return '';
+  return base.endsWith('/') ? base.slice(0, -1) : base;
+}
+
+function stripBasePrefix(pathname: string): string {
+  const prefix = getBasePrefix();
+  if (!prefix) return pathname;
+  if (pathname === prefix || pathname === `${prefix}/`) return '/';
+  if (pathname.startsWith(`${prefix}/`)) {
+    return pathname.slice(prefix.length);
+  }
+  return pathname;
+}
+
 function parseCurrentRoute(): RouteParseResult {
   if (typeof window === 'undefined') {
     return { view: 'home', meetingId: null, isValidId: true };
   }
-  return parseRoute(window.location.pathname);
+  return parseRoute(stripBasePrefix(window.location.pathname));
 }
 
 export function useRoomRouter(): RoomRouterState {
@@ -70,7 +86,7 @@ export function useRoomRouter(): RoomRouterState {
 
   const navigateToRoom = useCallback((meetingId: string) => {
     const cleanId = meetingId.trim().toLowerCase();
-    const targetPath = `/room/${cleanId}`;
+    const targetPath = `${getBasePrefix()}/room/${cleanId}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }
@@ -78,8 +94,9 @@ export function useRoomRouter(): RoomRouterState {
   }, []);
 
   const navigateToHome = useCallback(() => {
-    if (window.location.pathname !== '/') {
-      window.history.pushState(null, '', '/');
+    const homePath = `${getBasePrefix()}/`;
+    if (window.location.pathname !== homePath) {
+      window.history.pushState(null, '', homePath);
     }
     setRouteState({ view: 'home', meetingId: null, isValidId: true });
   }, []);

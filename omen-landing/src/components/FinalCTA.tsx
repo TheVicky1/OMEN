@@ -3,6 +3,8 @@ import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
 import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
 
+const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL || "http://localhost:5173";
+
 export function FinalCTA() {
   return (
     <section id="join" className="relative scroll-mt-24 overflow-hidden py-18 md:py-24">
@@ -26,7 +28,7 @@ export function FinalCTA() {
         <Reveal delay={0.16} className="w-full flex justify-center">
           <div className="mt-12 flex justify-center">
             <CinematicBloodGlassButton
-              href="http://localhost:5173"
+              href={PLATFORM_URL}
               text="Join"
               className="min-w-[260px] sm:min-w-[320px] px-12 py-4 justify-center whitespace-nowrap"
             />
