@@ -9,6 +9,7 @@ import { APP_VERSION } from './config/version.js';
 
 export function createApp(allowedOrigin?: string): Express {
   const app = express();
+  app.set('trust proxy', 1);
 
   // Security Headers (allow inline styling for the root developer status page)
   app.use(
