@@ -40,7 +40,7 @@ export const envSchema = z.object({
     .transform((val) => parseInt(val, 10))
     .pipe(z.number().positive()),
   GEMINI_API_KEY: z.string().trim().min(1).optional(),
-  OMEN_AGENT_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
+  OMEN_AGENT_MODEL: z.string().trim().min(1).default('gemini-3.5-flash-lite'),
   OMEN_AGENT_TIMEOUT_MS: z
     .string()
     .default('18000')
