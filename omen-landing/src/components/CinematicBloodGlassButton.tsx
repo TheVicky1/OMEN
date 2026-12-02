@@ -46,6 +46,7 @@ interface CinematicBloodButtonProps {
   type?: "button" | "submit" | "reset";
   text?: string;
   className?: string;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
 }
 
 export function CinematicBloodGlassButton({
@@ -53,6 +54,7 @@ export function CinematicBloodGlassButton({
   type,
   text = "ENTER THE REALM",
   className = "",
+  onClick,
 }: CinematicBloodButtonProps) {
   const buttonRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -291,6 +293,7 @@ export function CinematicBloodGlassButton({
           ref={buttonRef as React.RefObject<HTMLButtonElement>}
           type={type}
           data-sound="blood"
+          onClick={onClick}
           onPointerDown={() => playSound("blood", 0.95)}
           className={buttonClasses}
           style={buttonStyle}
@@ -302,6 +305,7 @@ export function CinematicBloodGlassButton({
           ref={buttonRef as React.RefObject<HTMLAnchorElement>}
           href={href}
           data-sound="blood"
+          onClick={onClick}
           onPointerDown={() => playSound("blood", 0.95)}
           className={buttonClasses}
           style={buttonStyle}

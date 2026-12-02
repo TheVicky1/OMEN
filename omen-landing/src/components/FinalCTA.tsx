@@ -1,13 +1,18 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
 import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
+import { PlatformTransitionOverlay } from "./PlatformTransitionOverlay";
 
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL || "http://localhost:5173";
 
 export function FinalCTA() {
+  const [enteringPlatform, setEnteringPlatform] = useState(false);
+
   return (
     <section id="join" className="relative scroll-mt-24 overflow-hidden py-18 md:py-24">
+      <PlatformTransitionOverlay active={enteringPlatform} targetUrl={PLATFORM_URL} />
       <motion.div
         aria-hidden
         animate={{ opacity: [0.5, 0.9, 0.5] }}
@@ -30,6 +35,10 @@ export function FinalCTA() {
             <CinematicBloodGlassButton
               href={PLATFORM_URL}
               text="Join"
+              onClick={(e) => {
+                e.preventDefault();
+                setEnteringPlatform(true);
+              }}
               className="min-w-[260px] sm:min-w-[320px] px-12 py-4 justify-center whitespace-nowrap"
             />
           </div>

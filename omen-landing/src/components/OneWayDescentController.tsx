@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { playCue } from "../hooks/audio";
+import { PlatformTransitionOverlay } from "./PlatformTransitionOverlay";
 
 const SKULL_CONFRONTATION_IMAGE = "/bloody-skull-cursor.png";
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL || "http://localhost:5173";
@@ -11,6 +12,7 @@ export function OneWayDescentController({ active = true }: { active?: boolean })
   const [scrollLockedOpen, setScrollLockedOpen] = useState(false);
   const [atBottom, setAtBottom] = useState(false);
   const [darknessIntensity, setDarknessIntensity] = useState(0);
+  const [enteringPlatform, setEnteringPlatform] = useState(false);
 
   const maxScrollYRef = useRef(0);
   const lastWarnRef = useRef(0);
@@ -121,7 +123,7 @@ export function OneWayDescentController({ active = true }: { active?: boolean })
       if (elapsed >= REDIRECT_AFTER_MS && !redirectedRef.current) {
         redirectedRef.current = true;
         window.clearInterval(interval);
-        window.location.assign(PLATFORM_URL);
+        setEnteringPlatform(true);
       }
     }, 100);
 
@@ -149,6 +151,7 @@ export function OneWayDescentController({ active = true }: { active?: boolean })
 
   return (
     <>
+      <PlatformTransitionOverlay active={enteringPlatform} targetUrl={PLATFORM_URL} />
       {/* Subtle Bottom Scroll Down Prompt */}
       {!atBottom && (
         <div
