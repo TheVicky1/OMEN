@@ -335,10 +335,13 @@ export function useOmenAgent({
       planAbortRef.current = abortCtrl;
 
       try {
-        const recentHistory = timeline.slice(-8).map((item) => ({
-          role: item.role === 'user' ? ('user' as const) : ('assistant' as const),
-          text: item.text,
-        }));
+        const recentHistory = timeline
+          .filter((item) => item.status !== 'failed' && item.status !== 'planning')
+          .slice(-8)
+          .map((item) => ({
+            role: item.role === 'user' ? ('user' as const) : ('assistant' as const),
+            text: item.text,
+          }));
 
         const availableSounds = HORROR_SOUND_MANIFEST.filter(
           (s) => s.assetStatus === 'ready'
