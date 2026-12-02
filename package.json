@@ -5,8 +5,7 @@
   "type": "module",
   "description": "Unified Vercel deployment root for OMEN (Light, Dark, Platform, and Backend API)",
   "scripts": {
-    "build": "node scripts/build-vercel.mjs",
-    "vercel-build": "node scripts/build-vercel.mjs"
+    "build": "node scripts/build-vercel.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
