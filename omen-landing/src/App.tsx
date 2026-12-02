@@ -19,6 +19,7 @@ import { CinematicBackdrop } from "./components/CinematicBackdrop";
 import { BurningSkullCursor } from "./components/BurningSkullCursor";
 import { HangingSummonProp } from "./components/HangingSummonProp";
 import { AmbientSoundToggle } from "./components/AmbientSoundToggle";
+import { OneWayDescentController } from "./components/OneWayDescentController";
 
 export default function App() {
   const [mode] = useState<EntryMode>(() => new URLSearchParams(window.location.search).get('mode') === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'full' : 'calm');
@@ -68,6 +69,7 @@ export default function App() {
   return (
     <>
       {!intro && !assembleDark && <AmbientHorrorManager mode={mode} />}
+      {!intro && !assembleDark && <OneWayDescentController active={!intro && !assembleDark} />}
       {intro && <OmenOpeningSequence onComplete={finishPossession} onReveal={() => setRevealing(true)} autoStart initialSound={soundBefore.current} />}
       {assembleDark && <AssembleDarkTakeover onComplete={finishAssembleDark} />}
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">

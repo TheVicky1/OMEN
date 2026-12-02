@@ -1,27 +1,9 @@
 import { motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { useState, type FormEvent } from "react";
 import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
 import { CinematicBloodGlassButton } from "./CinematicBloodGlassButton";
-import { playSound } from "../hooks/audio";
 
 export function FinalCTA() {
-  const [email, setEmail] = useState("");
-  const [done, setDone] = useState(false);
-
-  // Frontend-only for now: no backend is wired, nothing is sent or stored.
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (/^\S+@\S+\.\S+$/.test(email)) {
-      setDone(true);
-      playSound("latch", 0.95);
-      window.setTimeout(() => {
-        playSound("drip", 0.7);
-      }, 650);
-    }
-  };
-
   return (
     <section id="join" className="relative scroll-mt-24 overflow-hidden py-18 md:py-24">
       <motion.div
@@ -41,23 +23,14 @@ export function FinalCTA() {
             </span>
           </h2>
         </Reveal>
-        <Reveal delay={0.16}>
-          <form onSubmit={submit} className="mx-auto mt-12 flex max-w-md flex-col gap-3 sm:flex-row">
-            {done ? (
-              <div className="glass flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm text-live" role="status">
-                <Check size={16} /> You're on the list. (Demo only: no data was sent.)
-              </div>
-            ) : (
-              <>
-                <input
-                  type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@friendgroup.com" aria-label="Email address"
-                  className="glass w-full rounded-full px-6 py-3.5 text-sm text-bone placeholder:text-bone-mute focus:border-bone/40 focus:outline-none"
-                />
-                <CinematicBloodGlassButton type="submit" text="Join" className="justify-center whitespace-nowrap" />
-              </>
-            )}
-          </form>
+        <Reveal delay={0.16} className="w-full flex justify-center">
+          <div className="mt-12 flex justify-center">
+            <CinematicBloodGlassButton
+              href="http://localhost:5173"
+              text="Join"
+              className="min-w-[260px] sm:min-w-[320px] px-12 py-4 justify-center whitespace-nowrap"
+            />
+          </div>
         </Reveal>
       </div>
     </section>

@@ -1,0 +1,167 @@
+import { useEffect, useRef } from 'react';
+
+/**
+ * Authentic Bloody Skull Cursor & Permanent Controlled-Dimness Spotlight:
+ * - 0ms Direct Hardware Pointer Tracking: updates synchronously on pointermove.
+ * - Zero React Re-render Overhead: hover/click states update DOM directly.
+ * - Controlled Dimness: maintains dark ambient lighting across the platform with a centered spotlight around the cursor.
+ */
+export function BurningSkullCursor() {
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorScaleRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    const cursorEl = cursorRef.current;
+    const cursorScaleEl = cursorScaleRef.current;
+    const glowEl = glowRef.current;
+    const lightEl = lightRef.current;
+    if (!cursorEl || !lightEl) return;
+
+    let posX = window.innerWidth / 2;
+    let posY = window.innerHeight / 2;
+    let rafId = 0;
+    let active = false;
+    let isInteractive = false;
+    let isMouseDown = false;
+
+    const updateSpotlight = () => {
+      lightEl.style.setProperty('--lx', `${posX}px`);
+      lightEl.style.setProperty('--ly', `${posY}px`);
+      rafId = 0;
+    };
+
+    const updateScaleClasses = () => {
+      if (!cursorScaleEl) return;
+      if (isMouseDown) {
+        cursorScaleEl.className = 'relative select-none scale-90';
+      } else if (isInteractive) {
+        cursorScaleEl.className = 'relative select-none scale-[1.15]';
+      } else {
+        cursorScaleEl.className = 'relative select-none scale-100';
+      }
+      if (glowEl) {
+        glowEl.style.display = isInteractive ? 'block' : 'none';
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      posX = e.clientX;
+      posY = e.clientY;
+      cursorEl.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+
+      if (!active) {
+        active = true;
+        cursorEl.style.opacity = '1';
+      }
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateSpotlight);
+      }
+    };
+
+    const onPointerOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const interactive = !!target?.closest(
+        'a, button, input, select, textarea, [role="button"], [role="tab"], .cursor-pointer'
+      );
+      if (interactive !== isInteractive) {
+        isInteractive = interactive;
+        updateScaleClasses();
+      }
+    };
+
+    const onPointerLeave = () => {
+      active = false;
+      isInteractive = false;
+      cursorEl.style.opacity = '0';
+      updateScaleClasses();
+    };
+
+    const onMouseDown = () => {
+      isMouseDown = true;
+      updateScaleClasses();
+    };
+
+    const onMouseUp = () => {
+      isMouseDown = false;
+      updateScaleClasses();
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateSpotlight);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('mouseover', onPointerOver, { passive: true });
+    document.addEventListener('mouseleave', onPointerLeave);
+    window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('mouseup', onMouseUp, { passive: true });
+
+    document.body.classList.add('cinematic-lantern-active');
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('mouseover', onPointerOver);
+      document.removeEventListener('mouseleave', onPointerLeave);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      document.body.classList.remove('cinematic-lantern-active');
+    };
+  }, []);
+
+  return (
+    <>
+      {/* Controlled-Dimness Ovular Horror Lantern Spotlight */}
+      <div
+        ref={lightRef}
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[48] overflow-hidden select-none opacity-100 hidden [@media(pointer:fine)]:block"
+        style={{
+          ['--lx' as string]: '50vw',
+          ['--ly' as string]: '50vh',
+          background:
+            'radial-gradient(ellipse 200px 165px at calc(var(--lx, 50vw) - 8px) calc(var(--ly, 50vh) + 4px), transparent 0px, transparent 28px, rgba(2, 2, 4, 0.06) 45px, rgba(2, 2, 4, 0.18) 78px, rgba(2, 2, 4, 0.38) 120px, rgba(2, 2, 4, 0.62) 160px, rgba(2, 2, 4, 0.82) 198px, rgba(2, 2, 4, 0.82) 100%)',
+        }}
+      />
+
+      {/* Transparent Bloody Skull Cursor */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden select-none hidden [@media(pointer:fine)]:block"
+      >
+        <div
+          ref={cursorRef}
+          className="absolute -left-[14px] -top-[6px] opacity-0 transition-opacity duration-150"
+          style={{ willChange: 'transform' }}
+        >
+          <div ref={cursorScaleRef} className="relative select-none scale-100">
+            <div
+              ref={glowRef}
+              style={{ display: 'none' }}
+              className="pointer-events-none absolute -inset-2 rounded-full bg-[#ff1a35]/25 blur-md animate-pulse"
+            />
+            <img
+              src="/bloody-skull-cursor.png"
+              alt=""
+              width={38}
+              height={44}
+              draggable={false}
+              className="h-11 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] drop-shadow-[0_0_10px_rgba(200,20,30,0.55)] pointer-events-none select-none"
+            />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+

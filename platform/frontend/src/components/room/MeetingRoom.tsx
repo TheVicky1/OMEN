@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } fro
 import { LiveKitRoom, RoomAudioRenderer, useRoomContext, useParticipants } from '@livekit/components-react';
 import type { Room, Participant } from 'livekit-client';
 import { RoomEvent, ConnectionQuality, DisconnectReason, ConnectionErrorReason } from 'livekit-client';
-import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { requestMeetingToken, ApiError } from '../../services/api.js';
 import { createMediaCleanupCoordinator } from '../../services/mediaCleanup.js';
 import type { JoinMeetingConfig } from '../lobby/LobbyView.js';
@@ -464,15 +464,20 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   // Loading State
   if (isLoadingToken) {
     return (
-      <div className="min-h-screen bg-[#050507] text-white flex flex-col items-center justify-center space-y-4 p-6">
-        <Loader2 className="w-8 h-8 text-[#e50914] animate-spin" />
-        <div className="text-center">
-          <h2 className="text-sm font-mono font-medium text-white mb-1">
-            Establishing Secure Session
+      <div
+        className="min-h-screen bg-[#030204] text-white flex flex-col items-center justify-center space-y-4 p-6 relative overflow-hidden"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 48% 34% at 50% 50%, rgba(165, 14, 24, 0.42) 0%, rgba(85, 8, 16, 0.24) 45%, rgba(3, 2, 4, 0) 78%)',
+        }}
+      >
+        <div className="text-center relative z-10">
+          <h2
+            className="text-lg sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#F5EFE6] drop-shadow-[0_0_24px_rgba(220,38,38,0.6)]"
+            style={{ fontFamily: '"Cinzel", Georgia, serif' }}
+          >
+            WELCOME TO THE OMEN&apos;S REALM
           </h2>
-          <p className="text-xs text-neutral-500 font-mono">
-            Requesting token from backend service...
-          </p>
         </div>
       </div>
     );

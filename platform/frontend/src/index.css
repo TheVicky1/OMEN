@@ -108,3 +108,11 @@ body {
     animation: none !important;
   }
 }
+
+/* Ultra-Responsive Cinematic Skull Cursor & Torchlight Interaction */
+@media (pointer: fine) {
+  body.cinematic-lantern-active,
+  body.cinematic-lantern-active * {
+    cursor: none !important;
+  }
+}

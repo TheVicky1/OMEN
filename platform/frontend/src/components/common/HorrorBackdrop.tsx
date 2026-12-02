@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { BurningSkullCursor } from './BurningSkullCursor.js';
 
 /** Metallic OMEN wordmark matching the dark horror landing aesthetic */
 export function OmenWordmark({ height = 24 }: { height?: number }) {
@@ -357,6 +358,7 @@ export function HorrorBackdrop() {
       <CornerSpiderWeb className="pointer-events-none fixed bottom-0 right-0 w-40 h-40 sm:w-64 sm:h-64 text-red-300/[0.21] scale-x-[-1] scale-y-[-1] z-0" />
       <HangingSpider className="fixed top-0 right-10 sm:right-24 z-10 opacity-95" threadLength={210} />
       <HangingSpider className="hidden md:block fixed top-0 left-16 z-10 opacity-85" threadLength={88} />
+      <BurningSkullCursor />
     </>
   );
 }
