@@ -321,7 +321,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                         <div className="flex items-center gap-1.5 mb-1 px-1">
                           {!isUser && (
                             <img
-                              src="/favicon-32x32.png"
+                              src="/favicon.png"
                               alt=""
                               aria-hidden="true"
                               className="w-3.5 h-3.5 rounded-full shrink-0"
