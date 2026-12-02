@@ -115,20 +115,6 @@ export function PlatformTransitionOverlay({
               "opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
-          <span
-            style={{
-              fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
-              fontSize: "0.72rem",
-              letterSpacing: "0.34em",
-              textTransform: "uppercase",
-              color: "rgba(220, 38, 38, 0.85)",
-              marginBottom: "1.1rem",
-              textShadow: "0 0 18px rgba(220, 38, 38, 0.45)",
-            }}
-          >
-            THRESHOLD BREACHED
-          </span>
-
           <p
             style={{
               fontFamily: '"Cinzel", Georgia, serif',
