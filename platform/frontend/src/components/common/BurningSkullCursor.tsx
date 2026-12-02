@@ -141,7 +141,7 @@ export function BurningSkullCursor() {
       >
         <div
           ref={cursorRef}
-          className="absolute -left-[14px] -top-[6px] opacity-0 transition-opacity duration-150"
+          className="absolute -left-[19px] -top-[22px] opacity-0 transition-opacity duration-150"
           style={{ willChange: 'transform' }}
         >
           <div ref={cursorScaleRef} className="relative select-none scale-100">

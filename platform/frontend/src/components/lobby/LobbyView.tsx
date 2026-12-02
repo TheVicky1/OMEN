@@ -196,8 +196,11 @@ export function LobbyView({ meetingId: _meetingId, onJoinMeeting, onBackToHome }
                   </button>
                 )}
               </div>
-              <div className="flex items-center space-x-2 bg-black/60 border border-white/[0.1] focus-within:border-red-600/80 rounded-lg px-3 py-2.5 transition-colors">
-                <User className="w-4 h-4 text-neutral-500 shrink-0" />
+              <label
+                htmlFor="display-name-input"
+                className="flex items-center space-x-2 bg-black/60 border border-white/[0.1] focus-within:border-red-600/80 rounded-lg px-3 transition-colors cursor-text"
+              >
+                <User className="w-4 h-4 text-neutral-500 shrink-0 pointer-events-none" />
                 <input
                   id="display-name-input"
                   type="text"
@@ -208,10 +211,10 @@ export function LobbyView({ meetingId: _meetingId, onJoinMeeting, onBackToHome }
                     if (nameError) setNameError(null);
                   }}
                   maxLength={32}
-                  className="w-full bg-transparent text-sm text-white placeholder-neutral-600 outline-none"
+                  className="w-full bg-transparent py-2.5 text-sm text-white placeholder-neutral-600 outline-none"
                   autoFocus
                 />
-              </div>
+              </label>
               {nameError && (
                 <p className="text-xs text-red-400 font-mono mt-1">{nameError}</p>
               )}

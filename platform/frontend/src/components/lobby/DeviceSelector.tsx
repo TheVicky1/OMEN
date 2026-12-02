@@ -14,9 +14,10 @@ interface DeviceSelectorProps {
 }
 
 const rowCls =
-  'flex items-center space-x-2 bg-black/60 border border-white/[0.1] rounded-lg px-3 py-2 text-sm overflow-hidden';
+  'relative flex items-center bg-black/60 border border-white/[0.1] focus-within:border-red-600/80 rounded-lg text-sm overflow-hidden transition-colors';
+const iconCls = 'pointer-events-none absolute left-3 w-4 h-4 text-neutral-400 shrink-0';
 const selectCls =
-  'flex-1 min-w-0 w-full bg-transparent text-white text-xs outline-none cursor-pointer truncate disabled:opacity-40 disabled:cursor-not-allowed [color-scheme:dark]';
+  'w-full bg-transparent text-white text-xs outline-none cursor-pointer truncate pl-9 pr-3 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed [color-scheme:dark]';
 
 export function DeviceSelector({
   cameras,
@@ -35,7 +36,7 @@ export function DeviceSelector({
     <div className="space-y-2.5">
       {/* Camera Select */}
       <div className={rowCls}>
-        <Video className="w-4 h-4 text-neutral-400 shrink-0" />
+        <Video className={iconCls} />
         <select
           value={selectedCameraId}
           onChange={(e) => onSelectCamera(e.target.value)}
@@ -57,7 +58,7 @@ export function DeviceSelector({
 
       {/* Microphone Select */}
       <div className={rowCls}>
-        <Mic className="w-4 h-4 text-neutral-400 shrink-0" />
+        <Mic className={iconCls} />
         <select
           value={selectedMicrophoneId}
           onChange={(e) => onSelectMicrophone(e.target.value)}
@@ -79,7 +80,7 @@ export function DeviceSelector({
 
       {/* Speaker / Audio Output Select */}
       <div className={rowCls}>
-        <Volume2 className="w-4 h-4 text-neutral-400 shrink-0" />
+        <Volume2 className={iconCls} />
         {isAudioOutputSupported ? (
           <select
             value={selectedSpeakerId}
