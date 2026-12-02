@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRoomContext } from '@livekit/components-react';
-import { X, Settings, Video, Mic, Volume2, Sparkles } from 'lucide-react';
+import { X, Settings, Video, Mic, Volume2, ChevronDown } from 'lucide-react';
 import { useAudioOutputSupport } from '../../hooks/useAudioOutputSupport.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import type { HorrorIntensity } from '../../hooks/useHorrorPreferences.js';
@@ -116,31 +116,38 @@ export function DeviceSettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+    >
       <div
         ref={containerRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="device-settings-title"
-        className="w-full max-w-md bg-[#0d0d12] border border-[#1f1f2e] rounded-2xl p-6 shadow-2xl space-y-5 animate-fadeIn focus-visible:outline-none"
+        className="w-full max-w-md bg-[#0e0e14]/95 border border-white/[0.1] rounded-2xl p-6 shadow-[0_24px_60px_rgba(0,0,0,0.85)] space-y-5 animate-fadeIn focus-visible:outline-none"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#1f1f2e]">
-          <div className="flex items-center space-x-2 text-white font-semibold text-sm">
-            <Settings className="w-4 h-4 text-[#e50914]" />
+        <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
+          <div className="flex items-center gap-2.5 text-white font-semibold text-sm">
+            <div className="w-7 h-7 rounded-lg bg-[#e50914]/15 border border-[#e50914]/30 flex items-center justify-center">
+              <Settings className="w-4 h-4 text-[#e50914]" />
+            </div>
             <span id="device-settings-title">Device Settings</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close device settings dialog"
-            className="text-neutral-400 hover:text-white transition-colors cursor-pointer p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="text-neutral-400 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer p-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {errorMessage && (
-          <div className="bg-red-950/40 border border-red-800/50 rounded-xl px-3 py-2 text-xs text-red-300">
+          <div className="bg-red-950/40 border border-red-800/50 rounded-xl px-3.5 py-2.5 text-xs text-red-300">
             {errorMessage}
           </div>
         )}
@@ -148,108 +155,119 @@ export function DeviceSettingsModal({
         <div className="space-y-4">
           {/* Camera Dropdown */}
           <div className="space-y-1.5">
-            <label htmlFor="camera-device-select" className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
-              <Video className="w-3.5 h-3.5" />
+            <label htmlFor="camera-device-select" className="flex items-center gap-2 text-xs font-medium text-neutral-300">
+              <Video className="w-3.5 h-3.5 text-neutral-400" />
               <span>Camera</span>
             </label>
-            <select
-              id="camera-device-select"
-              aria-label="Select camera"
-              value={activeCameraId}
-              onChange={(e) => handleCameraChange(e.target.value)}
-              className="w-full bg-[#14141e] border border-[#2a2a3e] rounded-xl px-3 py-2 text-xs text-white outline-none cursor-pointer"
-            >
-              <option value="">Default / Selected Camera</option>
-              {cameras.map((c, i) => (
-                <option key={c.deviceId || i} value={c.deviceId}>
-                  {c.label || `Camera ${i + 1}`}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="camera-device-select"
+                aria-label="Select camera"
+                value={activeCameraId}
+                onChange={(e) => handleCameraChange(e.target.value)}
+                className="w-full appearance-none bg-[#161622] border border-white/[0.08] hover:border-white/[0.18] focus:border-[#e50914]/60 rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-white outline-none cursor-pointer transition-colors"
+              >
+                <option value="">Default / Selected Camera</option>
+                {cameras.map((c, i) => (
+                  <option key={c.deviceId || i} value={c.deviceId}>
+                    {c.label || `Camera ${i + 1}`}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-neutral-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+            </div>
           </div>
 
           {/* Microphone Dropdown */}
           <div className="space-y-1.5">
-            <label htmlFor="mic-device-select" className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
-              <Mic className="w-3.5 h-3.5" />
+            <label htmlFor="mic-device-select" className="flex items-center gap-2 text-xs font-medium text-neutral-300">
+              <Mic className="w-3.5 h-3.5 text-neutral-400" />
               <span>Microphone</span>
             </label>
-            <select
-              id="mic-device-select"
-              aria-label="Select microphone"
-              value={activeMicrophoneId}
-              onChange={(e) => handleMicrophoneChange(e.target.value)}
-              className="w-full bg-[#14141e] border border-[#2a2a3e] rounded-xl px-3 py-2 text-xs text-white outline-none cursor-pointer"
-            >
-              <option value="">Default / Selected Microphone</option>
-              {microphones.map((m, i) => (
-                <option key={m.deviceId || i} value={m.deviceId}>
-                  {m.label || `Microphone ${i + 1}`}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="mic-device-select"
+                aria-label="Select microphone"
+                value={activeMicrophoneId}
+                onChange={(e) => handleMicrophoneChange(e.target.value)}
+                className="w-full appearance-none bg-[#161622] border border-white/[0.08] hover:border-white/[0.18] focus:border-[#e50914]/60 rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-white outline-none cursor-pointer transition-colors"
+              >
+                <option value="">Default / Selected Microphone</option>
+                {microphones.map((m, i) => (
+                  <option key={m.deviceId || i} value={m.deviceId}>
+                    {m.label || `Microphone ${i + 1}`}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-neutral-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+            </div>
           </div>
 
           {/* Speaker Dropdown */}
           <div className="space-y-1.5">
-            <label htmlFor="speaker-device-select" className="flex items-center space-x-2 text-xs font-mono text-neutral-400">
-              <Volume2 className="w-3.5 h-3.5" />
+            <label htmlFor="speaker-device-select" className="flex items-center gap-2 text-xs font-medium text-neutral-300">
+              <Volume2 className="w-3.5 h-3.5 text-neutral-400" />
               <span>Speaker</span>
             </label>
             {isAudioOutputSupported ? (
-              <select
-                id="speaker-device-select"
-                aria-label="Select speaker"
-                value={activeSpeakerId}
-                onChange={(e) => handleSpeakerChange(e.target.value)}
-                className="w-full bg-[#14141e] border border-[#2a2a3e] rounded-xl px-3 py-2 text-xs text-white outline-none cursor-pointer"
-              >
-                <option value="">Default / Selected Speaker</option>
-                {speakers.map((s, i) => (
-                  <option key={s.deviceId || i} value={s.deviceId}>
-                    {s.label || `Speaker ${i + 1}`}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="speaker-device-select"
+                  aria-label="Select speaker"
+                  value={activeSpeakerId}
+                  onChange={(e) => handleSpeakerChange(e.target.value)}
+                  className="w-full appearance-none bg-[#161622] border border-white/[0.08] hover:border-white/[0.18] focus:border-[#e50914]/60 rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-white outline-none cursor-pointer transition-colors"
+                >
+                  <option value="">Default / Selected Speaker</option>
+                  {speakers.map((s, i) => (
+                    <option key={s.deviceId || i} value={s.deviceId}>
+                      {s.label || `Speaker ${i + 1}`}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-neutral-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
             ) : (
-              <p className="text-xs text-neutral-500 italic p-2 bg-[#14141e] rounded-xl border border-[#222233]">
+              <p className="text-xs text-neutral-500 italic p-2.5 bg-[#161622] rounded-xl border border-white/[0.06]">
                 Speaker selection not supported by your browser (system default active)
               </p>
             )}
           </div>
 
           {/* Layer 2: Experience Effects Preferences */}
-          <div className="pt-3 border-t border-[#1f1f2e] space-y-3">
+          <div className="pt-4 border-t border-white/[0.08] space-y-3.5">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="horror-effects-toggle"
-                className="flex items-center space-x-2 text-xs font-mono text-neutral-300 cursor-pointer"
+                className="text-xs font-medium text-neutral-200 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-                <span>Horror Reaction Animations</span>
+                Horror Reaction Animations
               </label>
-              <input
-                id="horror-effects-toggle"
-                type="checkbox"
-                checked={horrorEnabled}
-                onChange={(e) => onToggleHorrorEnabled?.(e.target.checked)}
-                className="h-4 w-4 accent-[#e50914] rounded cursor-pointer"
-              />
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  id="horror-effects-toggle"
+                  type="checkbox"
+                  checked={horrorEnabled}
+                  onChange={(e) => onToggleHorrorEnabled?.(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-white/[0.12] rounded-full peer peer-checked:bg-[#e50914] peer-focus-visible:ring-2 peer-focus-visible:ring-rose-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+              </label>
             </div>
 
             {horrorEnabled && (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-mono text-neutral-400">Visual Intensity</span>
-                <div className="flex items-center gap-1.5" role="group" aria-label="Horror effect intensity">
+                <span className="text-xs font-medium text-neutral-400">Visual Intensity</span>
+                <div className="flex items-center gap-1 bg-[#161622] p-1 rounded-xl border border-white/[0.08]" role="group" aria-label="Horror effect intensity">
                   <button
                     type="button"
                     onClick={() => onChangeHorrorIntensity?.('full')}
                     disabled={prefersReducedMotion}
                     aria-pressed={!prefersReducedMotion && horrorIntensity === 'full'}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`px-3 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       !prefersReducedMotion && horrorIntensity === 'full'
-                        ? 'bg-[#e50914] text-white'
-                        : 'bg-[#14141e] text-neutral-300 border border-[#2a2a3e] hover:bg-[#1c1c2a]'
+                        ? 'bg-[#e50914] text-white shadow-sm'
+                        : 'text-neutral-300 hover:text-white hover:bg-white/[0.05]'
                     }`}
                   >
                     Full
@@ -258,10 +276,10 @@ export function DeviceSettingsModal({
                     type="button"
                     onClick={() => onChangeHorrorIntensity?.('reduced')}
                     aria-pressed={prefersReducedMotion || horrorIntensity === 'reduced'}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
+                    className={`px-3 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
                       prefersReducedMotion || horrorIntensity === 'reduced'
-                        ? 'bg-[#e50914] text-white'
-                        : 'bg-[#14141e] text-neutral-300 border border-[#2a2a3e] hover:bg-[#1c1c2a]'
+                        ? 'bg-[#e50914] text-white shadow-sm'
+                        : 'text-neutral-300 hover:text-white hover:bg-white/[0.05]'
                     }`}
                   >
                     Reduced
@@ -278,11 +296,11 @@ export function DeviceSettingsModal({
           </div>
         </div>
 
-        <div className="pt-2 flex justify-end">
+        <div className="pt-1 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="px-5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.08] text-white text-xs font-medium transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             Done
           </button>

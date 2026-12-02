@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useRoomRouter } from '../../hooks/useRoomRouter.js';
+import { generateMeetingCode } from '../../utils/uuid.js';
 import { HomeView } from '../home/HomeView.js';
 
 const MeetingRoute = lazy(() =>
@@ -11,7 +12,7 @@ export function MeetingRouter() {
   const { view, meetingId, navigateToRoom, navigateToHome } = useRoomRouter();
 
   const handleStartInstantMeeting = () => {
-    const freshId = crypto.randomUUID();
+    const freshId = generateMeetingCode();
     navigateToRoom(freshId);
   };
 

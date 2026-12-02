@@ -166,7 +166,7 @@ export class AdmissionCoordinator {
 
       if (effectiveOccupancy >= MAX_ROOM_CAPACITY) {
         throw new RoomAtCapacityError(
-          `Meeting room is at full capacity (${MAX_ROOM_CAPACITY} participants maximum).`
+          `Maximum capacity reached (${MAX_ROOM_CAPACITY} participants). Meeting room is at full capacity.`
         );
       }
 

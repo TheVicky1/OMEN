@@ -148,6 +148,16 @@ function MeetingContent({
 
   const [isStageShaking, setIsStageShaking] = useState(false);
   const stageShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [clockText, setClockText] = useState(() =>
+    new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  );
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setClockText(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+    }, 15_000);
+    return () => clearInterval(id);
+  }, []);
 
   const handleTriggerStageShake = useCallback(() => {
     setIsStageShaking(true);
@@ -246,6 +256,18 @@ function MeetingContent({
 
       {/* Main Interactive Stage & Video Grid */}
       <main className={`flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative ${isStageShaking ? 'animate-omen-stage-shake' : ''}`}>
+        {/* Top-left Google Meet-style live time & meeting ID */}
+        <div
+          aria-label="Meeting time and ID"
+          className="absolute top-4 left-5 z-20 hidden sm:flex items-center gap-2.5 text-xs sm:text-sm font-medium text-neutral-300/90"
+        >
+          <span className="select-none">{clockText}</span>
+          <span className="text-neutral-600 select-none">|</span>
+          <span className="font-mono text-xs text-neutral-400 hover:text-white select-text cursor-text transition-colors">
+            {meetingId}
+          </span>
+        </div>
+
         <StageErrorBoundary meetingId={meetingId}>
           <VideoGrid />
         </StageErrorBoundary>
@@ -485,7 +507,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
           setError('ROOM_AT_CAPACITY');
         }
       }}
-      className="w-screen h-screen bg-[#050507] flex flex-col overflow-hidden relative selection:bg-[#e50914] selection:text-white"
+      className="w-screen h-screen bg-[#0d0f14] flex flex-col overflow-hidden relative selection:bg-blue-500 selection:text-white"
     >
       {/* Synchronize internal room instance */}
       <RoomBridge onRoom={(r) => { roomRef.current = r; }} />

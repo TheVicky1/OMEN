@@ -118,75 +118,77 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
   return (
     <aside
       ref={containerRef}
-      className="fixed inset-y-0 right-0 z-50 w-full sm:w-80 md:w-96 h-full h-[100dvh] max-h-[100dvh] bg-zinc-950/95 backdrop-blur-md border-l border-zinc-800 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out focus-visible:outline-none"
+      className="fixed inset-y-3 right-3 z-50 w-[calc(100%-1.5rem)] sm:w-80 md:w-96 max-h-[calc(100dvh-1.5rem)] bg-[#141720]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden transition-transform duration-300 ease-in-out focus-visible:outline-none"
       role="region"
       aria-label={currentTab === 'people' ? 'Meeting People' : 'Meeting Chat'}
       data-testid="meeting-sidebar"
     >
       {/* Header with Title & Dismiss Action */}
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-zinc-800 bg-zinc-900/60">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06]">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-100">Meeting Room</h2>
-          <p className="text-xs text-zinc-400">Layer 1 Ephemeral Collaboration</p>
+          <h2 className="text-sm font-semibold text-white">Meeting Room</h2>
+          <p className="text-[11px] text-neutral-400">Messages disappear when the call ends</p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
+          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.08] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
           aria-label={currentTab === 'people' ? 'Close people roster' : 'Close chat drawer'}
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Segmented Tab Navigation (WCAG Tablist) */}
-      <div
-        className="flex items-center px-4 pt-2.5 pb-2 bg-zinc-900/40 border-b border-zinc-800 gap-2"
-        role="tablist"
-        aria-label="Sidebar views"
-      >
-        <button
-          type="button"
-          role="tab"
-          id="tab-chat"
-          aria-selected={currentTab === 'chat'}
-          aria-controls="panel-chat"
-          tabIndex={currentTab === 'chat' ? 0 : -1}
-          onClick={() => handleTabSwitch('chat')}
-          onKeyDown={(e) => handleTabKeyDown(e, 'chat')}
-          className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
-            currentTab === 'chat'
-              ? 'bg-rose-600/90 text-white shadow-sm shadow-rose-950'
-              : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/80'
-          }`}
+      <div className="px-4 pt-3 pb-2">
+        <div
+          className="flex items-center p-1 bg-black/35 border border-white/[0.06] rounded-xl gap-1"
+          role="tablist"
+          aria-label="Sidebar views"
         >
-          <MessageSquare className="w-3.5 h-3.5" />
-          <span>Chat</span>
-          {unreadCount > 0 && currentTab !== 'chat' && (
-            <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-chat"
+            aria-selected={currentTab === 'chat'}
+            aria-controls="panel-chat"
+            tabIndex={currentTab === 'chat' ? 0 : -1}
+            onClick={() => handleTabSwitch('chat')}
+            onKeyDown={(e) => handleTabKeyDown(e, 'chat')}
+            className={`flex-1 flex items-center justify-center space-x-2 py-1.5 px-3 rounded-lg text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              currentTab === 'chat'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]'
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Chat</span>
+            {unreadCount > 0 && currentTab !== 'chat' && (
+              <span className="bg-blue-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </button>
 
-        <button
-          type="button"
-          role="tab"
-          id="tab-people"
-          aria-selected={currentTab === 'people'}
-          aria-controls="panel-people"
-          tabIndex={currentTab === 'people' ? 0 : -1}
-          onClick={() => handleTabSwitch('people')}
-          onKeyDown={(e) => handleTabKeyDown(e, 'people')}
-          className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
-            currentTab === 'people'
-              ? 'bg-rose-600/90 text-white shadow-sm shadow-rose-950'
-              : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/80'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>People ({participants.length})</span>
-        </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-people"
+            aria-selected={currentTab === 'people'}
+            aria-controls="panel-people"
+            tabIndex={currentTab === 'people' ? 0 : -1}
+            onClick={() => handleTabSwitch('people')}
+            onKeyDown={(e) => handleTabKeyDown(e, 'people')}
+            className={`flex-1 flex items-center justify-center space-x-2 py-1.5 px-3 rounded-lg text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              currentTab === 'people'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>People ({participants.length})</span>
+          </button>
+        </div>
       </div>
 
       {/* =================================================================== */}
@@ -199,23 +201,18 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
           aria-labelledby="tab-chat"
           className="flex-1 flex flex-col overflow-hidden"
         >
-          {/* Ephemeral Notice Banner */}
-          <div className="px-4 py-2 bg-zinc-900/40 border-b border-zinc-800/60 text-[11px] text-zinc-400 flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Messages disappear when the meeting ends.
-          </div>
-
           {/* Messages Container */}
           <div
-            className="flex-1 overflow-y-auto p-4 space-y-3.5"
+            className="no-scrollbar flex-1 overflow-y-auto p-4 space-y-3.5"
             role="log"
             aria-live="polite"
             aria-atomic="false"
           >
             {messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-zinc-500">
-                <p className="text-sm font-medium">No messages yet</p>
-                <p className="text-xs mt-1 text-zinc-600">Send a message to everyone in the meeting.</p>
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-neutral-500">
+                <MessageSquare className="w-7 h-7 text-neutral-600 mb-2" />
+                <p className="text-sm font-medium text-neutral-300">No messages yet</p>
+                <p className="text-xs mt-1 text-neutral-500">Send a message to everyone in the meeting.</p>
               </div>
             ) : (
               messages.map((msg) => (
@@ -224,22 +221,22 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                   className={`flex flex-col ${msg.isLocal ? 'items-end' : 'items-start'}`}
                 >
                   <div className="flex items-center gap-2 mb-1 px-1">
-                    <span className="text-[11px] font-medium text-zinc-400">
+                    <span className="text-[11px] font-medium text-neutral-400">
                       {msg.isLocal ? 'You' : msg.senderName}
                     </span>
-                    <span className="text-[10px] text-zinc-500">{formatTime(msg.timestamp)}</span>
+                    <span className="text-[10px] text-neutral-500">{formatTime(msg.timestamp)}</span>
                   </div>
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words ${
                       msg.isLocal
-                        ? 'bg-rose-600/90 text-white rounded-tr-sm'
-                        : 'bg-zinc-800/90 text-zinc-100 rounded-tl-sm border border-zinc-700/50'
+                        ? 'bg-blue-600 text-white rounded-tr-sm'
+                        : 'bg-white/[0.06] text-neutral-100 rounded-tl-sm border border-white/[0.07]'
                     }`}
                   >
                     {msg.text}
                   </div>
                   {msg.isLocal && msg.status && (
-                    <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-zinc-500">
+                    <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-neutral-500">
                       {msg.status === 'sending' && (
                         <>
                           <Clock className="w-2.5 h-2.5 animate-spin" />
@@ -248,12 +245,12 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                       )}
                       {msg.status === 'sent' && (
                         <>
-                          <Check className="w-2.5 h-2.5 text-zinc-400" />
+                          <Check className="w-2.5 h-2.5 text-neutral-400" />
                           <span>Sent</span>
                         </>
                       )}
                       {msg.status === 'failed' && (
-                        <div className="flex items-center gap-1.5 text-rose-400">
+                        <div className="flex items-center gap-1.5 text-red-400">
                           <AlertCircle className="w-2.5 h-2.5" />
                           <span>Failed to deliver</span>
                           {onRetryMessage && (
@@ -261,7 +258,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                               type="button"
                               onClick={() => onRetryMessage(msg.id)}
                               disabled={!canSend}
-                              className="flex items-center gap-1 ml-1 text-zinc-300 hover:text-white underline underline-offset-2 disabled:opacity-40 transition-colors cursor-pointer"
+                              className="flex items-center gap-1 ml-1 text-neutral-300 hover:text-white underline underline-offset-2 disabled:opacity-40 transition-colors cursor-pointer"
                               aria-label={`Retry sending message: ${msg.text.slice(0, 20)}`}
                             >
                               <RotateCcw className="w-2.5 h-2.5" />
@@ -279,7 +276,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
           </div>
 
           {/* Chat Input Area (Retains Draft) */}
-          <form onSubmit={handleSubmit} className="p-3 border-t border-zinc-800 bg-zinc-900/60">
+          <form onSubmit={handleSubmit} className="p-3 border-t border-white/[0.06] bg-black/20">
             <div className="relative flex items-center">
               <input
                 ref={inputRef}
@@ -290,26 +287,16 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                 placeholder={canSend ? 'Send a message...' : 'Connecting to chat...'}
                 disabled={!canSend || isSubmitting}
                 maxLength={500}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/80 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-black/40 border border-white/[0.08] rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               />
               <button
                 type="submit"
                 disabled={!canSend || !inputText.trim() || isSubmitting || inputText.trim().length > 500}
-                className="absolute right-1.5 p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 disabled:opacity-30 disabled:hover:text-zinc-400 transition-colors"
+                className="absolute right-1.5 p-1.5 rounded-lg text-neutral-400 hover:text-blue-400 disabled:opacity-30 disabled:hover:text-neutral-400 transition-colors cursor-pointer"
                 aria-label="Send message"
               >
                 <Send className="w-4 h-4" />
               </button>
-            </div>
-            <div className="flex items-center justify-between mt-1 px-1">
-              <span className="text-[10px] text-zinc-600">Enter to send</span>
-              <span
-                className={`text-[10px] ${
-                  inputText.length > 450 ? 'text-amber-500' : 'text-zinc-600'
-                }`}
-              >
-                {inputText.length}/500
-              </span>
             </div>
           </form>
         </div>

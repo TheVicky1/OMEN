@@ -16,7 +16,7 @@ export function AudioLevelMeter({
   const activeLevel = isMicrophoneEnabled ? volumeLevel : 0;
 
   return (
-    <div className="flex items-center space-x-3 bg-[#11111a] border border-[#1f1f2e] rounded-xl p-3">
+    <div className="flex items-center space-x-3 bg-[#09070b]/88 border border-white/[0.08] rounded-xl p-3 backdrop-blur-md">
       {/* Mic toggle button */}
       <button
         type="button"

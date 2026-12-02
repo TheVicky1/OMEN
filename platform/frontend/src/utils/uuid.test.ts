@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isValidUUID, extractMeetingId } from './uuid.js';
+import { isValidUUID, extractMeetingId, generateMeetingCode, isValidMeetingId } from './uuid.js';
 
 describe('UUID v4 Validation and Extraction Utilities', () => {
   const validUUID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
@@ -40,6 +40,15 @@ describe('UUID v4 Validation and Extraction Utilities', () => {
       expect(extractMeetingId('')).toBeNull();
       expect(extractMeetingId('not-a-uuid')).toBeNull();
       expect(extractMeetingId('https://omen.video/room/invalid-code')).toBeNull();
+    });
+
+    it('UT-CODE-01: generates and extracts 2-2 4-letter meeting codes', () => {
+      const code = generateMeetingCode();
+      expect(code).toMatch(/^[a-z]{2}-[a-z]{2}$/);
+      expect(isValidMeetingId(code)).toBe(true);
+      expect(extractMeetingId(code)).toBe(code);
+      expect(extractMeetingId(`http://localhost:5173/room/${code}`)).toBe(code);
+      expect(extractMeetingId('om-en')).toBe('om-en');
     });
   });
 });

@@ -1,10 +1,9 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
   X,
   Volume2,
   VolumeX,
   Square,
-  Sparkles,
   AlertCircle,
   Search,
 } from 'lucide-react';
@@ -74,6 +73,19 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
     onClose,
   });
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (containerRef.current?.contains(target)) return;
+      if (triggerRef?.current?.contains(target)) return;
+      onClose();
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [isOpen, onClose, triggerRef]);
+
   const filteredSounds = useMemo(() => {
     let sounds = HORROR_SOUND_MANIFEST;
     if (searchQuery.trim()) {
@@ -116,7 +128,6 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
       {/* Discord Header: ✨ Suggested Sounds | See All */}
       <div className="flex items-center justify-between px-1 pb-1">
         <div className="flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-zinc-300 fill-zinc-300/10" />
           <h2 id="sound-bar-title" className="text-xs font-semibold text-[#dbdee1] tracking-wide">
             Suggested Sounds
           </h2>

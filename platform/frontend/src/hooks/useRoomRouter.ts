@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { isValidUUID } from '../utils/uuid.js';
+import { isValidMeetingId } from '../utils/uuid.js';
 
 export type RouterView = 'home' | 'room' | 'invalid';
 
@@ -38,7 +38,7 @@ export function parseRoute(pathname: string): RouteParseResult {
   }
 
   if (candidateId) {
-    if (isValidUUID(candidateId)) {
+    if (isValidMeetingId(candidateId)) {
       return { view: 'room', meetingId: candidateId.toLowerCase(), isValidId: true };
     }
     return { view: 'invalid', meetingId: candidateId, isValidId: false };

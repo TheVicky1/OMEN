@@ -7,7 +7,7 @@ export class RoomAtCapacityError extends Error {
   readonly code = 'ROOM_AT_CAPACITY';
   readonly statusCode = 403;
 
-  constructor(message = `Meeting room is at full capacity (${MAX_ROOM_CAPACITY} participants maximum).`) {
+  constructor(message = `Maximum capacity reached (${MAX_ROOM_CAPACITY} participants). Meeting room is at full capacity.`) {
     super(message);
     this.name = 'RoomAtCapacityError';
   }
@@ -63,7 +63,7 @@ export class LiveKitRoomService implements RoomService {
       const room = rooms.find((r) => r.name === meetingId);
       if (room && room.numParticipants >= MAX_ROOM_CAPACITY) {
         throw new RoomAtCapacityError(
-          `Meeting room is at full capacity (${MAX_ROOM_CAPACITY} participants maximum).`
+          `Maximum capacity reached (${MAX_ROOM_CAPACITY} participants). Meeting room is at full capacity.`
         );
       }
     } catch (err: unknown) {

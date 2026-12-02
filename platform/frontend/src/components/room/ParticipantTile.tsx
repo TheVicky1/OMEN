@@ -78,10 +78,10 @@ export function ParticipantTile({ trackRef }: ParticipantTileProps) {
 
   return (
     <div
-      className={`relative w-full h-full bg-[#0d0d14] rounded-xl overflow-hidden flex items-center justify-center transition-all duration-150 border-2 ${
+      className={`relative w-full h-full bg-[#141720] rounded-2xl overflow-hidden flex items-center justify-center transition-all duration-150 border ${
         isSpeaking
-          ? 'border-emerald-500 shadow-lg shadow-emerald-500/20'
-          : 'border-[#1b1b28]'
+          ? 'border-emerald-500/80 shadow-[0_0_24px_rgba(16,185,129,0.18)]'
+          : 'border-white/[0.08] shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
       }`}
     >
       {/* Connection Quality Indicator (Top Left) */}

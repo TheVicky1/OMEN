@@ -1,6 +1,7 @@
 import { useState, lazy, Suspense, type FormEvent } from 'react';
-import { Video, ArrowRight, ShieldCheck, Zap, Sparkles, Calendar } from 'lucide-react';
+import { ArrowRight, Calendar, Video } from 'lucide-react';
 import { extractMeetingId } from '../../utils/uuid.js';
+import { HorrorBackdrop, OmenWordmark, CornerSpiderWeb } from '../common/HorrorBackdrop.js';
 
 const ScheduleMeetingModal = lazy(() =>
   import('../schedule/ScheduleMeetingModal.js').then((m) => ({ default: m.ScheduleMeetingModal }))
@@ -30,118 +31,113 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
   };
 
   return (
-    <div className="min-h-screen bg-[#050507] text-[#f3f4f6] flex flex-col justify-between p-6 selection:bg-[#e50914] selection:text-white">
-      {/* Top Header */}
-      <header className="max-w-6xl w-full mx-auto flex items-center justify-between py-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 rounded-lg bg-[#e50914]/10 border border-[#e50914]/40 flex items-center justify-center">
-            <Video className="w-4 h-4 text-[#e50914]" />
-          </div>
-          <span className="font-mono font-bold tracking-widest text-lg uppercase text-white">
-            OMEN
-          </span>
-        </div>
+    <div className="min-h-screen bg-[#030204] text-[#f3f4f6] flex flex-col justify-between px-6 py-6 sm:px-10 relative overflow-hidden selection:bg-[#dc2626] selection:text-white">
+      <HorrorBackdrop />
 
-        <div className="flex items-center space-x-2 text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-3 py-1 rounded-full">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>LiveKit SFU Operational</span>
-        </div>
+      {/* ── Top Header ── */}
+      <header className="relative z-20 max-w-5xl w-full mx-auto flex items-center justify-between py-3">
+        <OmenWordmark height={24} />
+        <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-neutral-500">
+          Ephemeral Rooms
+        </span>
       </header>
 
-      {/* Main Hero Card */}
-      <main className="max-w-xl w-full mx-auto my-auto bg-[#0d0d12] border border-[#1f1f2e] rounded-2xl p-8 sm:p-10 shadow-2xl backdrop-blur-sm relative overflow-hidden">
-        {/* Subtle accent glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-[#e50914] to-transparent opacity-80" />
+      {/* ── Editorial Split Stage ── */}
+      <main className="relative z-20 max-w-5xl w-full mx-auto my-auto py-10 grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-center">
+        {/* Left: Editorial Hero Copy & Primary Actions */}
+        <section className="space-y-6">
+          <p
+            className="text-xs uppercase tracking-[0.28em] text-red-500/90 font-semibold"
+            style={{ fontFamily: '"Cinzel", Georgia, serif' }}
+          >
+            The Meeting Was Never Private
+          </p>
 
-        <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3">
+          <h1
+            className="text-3xl sm:text-5xl font-bold tracking-wide text-white leading-[1.12] drop-shadow-[0_0_30px_rgba(220,38,38,0.28)]"
+            style={{ fontFamily: '"Cinzel", Georgia, serif' }}
+          >
             Real-Time Video Conferencing
           </h1>
-          <p className="text-sm text-neutral-400 leading-relaxed max-w-md mx-auto">
+
+          <p className="text-sm sm:text-base text-neutral-400 leading-relaxed max-w-md">
             Zero accounts. Zero trackers. Ephemeral, high-definition audio and video meetings powered by WebRTC.
           </p>
-        </div>
 
-        {/* Primary Action: Instant Meeting */}
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={onStartInstantMeeting}
-            className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 rounded-xl bg-[#e50914] hover:bg-[#c80812] active:scale-[0.99] text-white font-medium text-sm transition-all duration-150 shadow-lg shadow-[#e50914]/20 cursor-pointer"
-          >
-            <Zap className="w-4 h-4" />
-            <span>Start Instant Meeting</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onStartInstantMeeting}
+              className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 py-3.5 px-7 rounded-lg bg-gradient-to-b from-[#c81e1e] to-[#8e1414] hover:from-[#dc2626] hover:to-[#991b1b] active:scale-[0.985] text-white font-semibold text-sm tracking-wide transition-all duration-200 shadow-[0_6px_20px_rgba(0,0,0,0.65)] cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+              />
+              <Video className="w-4 h-4 relative z-10 text-red-100" />
+              <span className="relative z-10">Start Instant Meeting</span>
+              <ArrowRight className="w-3.5 h-3.5 relative z-10 text-red-200/80 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
 
-          {/* Schedule for Later */}
-          <button
-            type="button"
-            onClick={() => setIsScheduleOpen(true)}
-            className="w-full flex items-center justify-center space-x-2 py-3 px-6 rounded-xl bg-[#14141e] hover:bg-[#1a1a28] border border-[#232336] active:scale-[0.99] text-neutral-200 font-medium text-sm transition-all duration-150 cursor-pointer"
-          >
-            <Calendar className="w-4 h-4 text-rose-400" />
-            <span>Schedule for Later</span>
-          </button>
-
-          {/* Divider */}
-          <div className="relative flex items-center justify-center pt-2">
-            <div className="w-full border-t border-[#1f1f2e]" />
-            <span className="absolute bg-[#0d0d12] px-3 text-xs text-neutral-400 uppercase tracking-widest font-mono">
-              or
-            </span>
+            <button
+              type="button"
+              onClick={() => setIsScheduleOpen(true)}
+              className="inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] hover:border-red-500/45 hover:-translate-y-0.5 active:scale-[0.985] text-neutral-200 font-medium text-sm transition-all duration-150 cursor-pointer"
+            >
+              <Calendar className="w-4 h-4 text-red-400" />
+              <span>Schedule for Later</span>
+            </button>
           </div>
 
-          {/* Secondary Action: Join with code/URL */}
-          <form onSubmit={handleJoinSubmit} className="space-y-3 pt-2">
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                placeholder="Enter meeting code or URL"
-                value={meetingInput}
-                onChange={(e) => {
-                  setMeetingInput(e.target.value);
-                  if (error) setError(null);
-                }}
-                className="flex-1 bg-[#14141e] border border-[#2a2a3e] focus:border-[#e50914] focus:ring-1 focus:ring-[#e50914] rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-colors"
-              />
-              <button
-                type="submit"
-                disabled={!meetingInput.trim()}
-                className="flex items-center justify-center space-x-1 py-2.5 px-5 rounded-xl bg-neutral-800 hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm transition-colors cursor-pointer"
-              >
-                <span>Join</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+          <p className="text-xs font-mono text-neutral-500 tracking-wider pt-2">
+            Guest Only &nbsp;·&nbsp; HD Video &amp; Mic &nbsp;·&nbsp; Screen Sharing
+          </p>
+        </section>
+
+        {/* Right: Clean Smoked-Glass Room Join Panel */}
+        <section className="relative bg-[#09070b]/85 border border-white/[0.08] rounded-xl p-6 sm:p-7 backdrop-blur-md shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
+          <CornerSpiderWeb className="pointer-events-none absolute top-0 right-0 w-20 h-20 text-white/[0.07] -scale-x-100" />
+
+          <h2 className="text-sm font-semibold text-neutral-200 tracking-wide mb-1.5">
+            Join an existing room
+          </h2>
+          <p className="text-xs text-neutral-500 mb-5">
+            Paste an invitation link or room code to enter directly.
+          </p>
+
+          <form onSubmit={handleJoinSubmit} className="space-y-3">
+            <input
+              type="text"
+              placeholder="Enter meeting code or URL"
+              value={meetingInput}
+              onChange={(e) => {
+                setMeetingInput(e.target.value);
+                if (error) setError(null);
+              }}
+              className="w-full bg-black/60 border border-white/[0.1] focus:border-red-600/80 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 outline-none transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={!meetingInput.trim()}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-white/[0.06] hover:bg-[#b91c1c] border border-white/[0.08] hover:border-red-500/50 disabled:opacity-35 disabled:hover:bg-white/[0.06] disabled:cursor-not-allowed text-white font-medium text-sm transition-colors cursor-pointer"
+            >
+              <span>Join</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
             {error && (
-              <p className="text-xs text-red-400 font-mono text-center pt-1 animate-fadeIn">
+              <p className="text-xs text-red-400 font-mono pt-1 animate-fadeIn">
                 {error}
               </p>
             )}
           </form>
-        </div>
-
-        {/* Feature Badges */}
-        <div className="grid grid-cols-3 gap-3 pt-8 mt-8 border-t border-[#1f1f2e] text-center">
-          <div className="flex flex-col items-center">
-            <ShieldCheck className="w-4 h-4 text-neutral-400 mb-1" />
-            <span className="text-[11px] text-neutral-400">Guest Only</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <Sparkles className="w-4 h-4 text-neutral-400 mb-1" />
-            <span className="text-[11px] text-neutral-400">HD Video & Mic</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <Zap className="w-4 h-4 text-neutral-400 mb-1" />
-            <span className="text-[11px] text-neutral-400">Screen Sharing</span>
-          </div>
-        </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="max-w-6xl w-full mx-auto text-center py-4 text-xs font-mono text-neutral-400">
-        OMEN Platform — Layer 1 Core Conferencing Engine
+      {/* ── Footer ── */}
+      <footer className="relative z-20 max-w-5xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 py-3 text-[11px] font-mono text-neutral-500/80 tracking-wider">
+        <span>© 2026 OMEN · All rights reserved · Made for Kiroween 2026</span>
+        <span>Private &nbsp;·&nbsp; Ephemeral &nbsp;·&nbsp; Browser-Native</span>
       </footer>
 
       {/* Schedule Meeting Modal (Code-split) */}

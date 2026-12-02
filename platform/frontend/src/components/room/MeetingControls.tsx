@@ -6,7 +6,7 @@ import {
   Video,
   VideoOff,
   Monitor,
-  PhoneOff,
+  Phone,
   Settings,
   Copy,
   Check,
@@ -141,15 +141,15 @@ export function MeetingControls({
 
   return (
     <>
-      <footer className="w-full flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 bg-[#08080c]/90 border-t border-[#1a1a26] backdrop-blur-md relative z-40 gap-2 sm:gap-4">
+      <footer className="w-full flex items-center justify-between px-3 sm:px-6 py-3 bg-[#0f1117]/90 border-t border-white/[0.06] backdrop-blur-xl relative z-40 gap-2 sm:gap-4">
         {/* Left: Meeting Info, Copy URL & Schedule */}
-        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+        <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
           <button
             type="button"
             onClick={handleCopyLink}
             title="Copy Meeting Link"
             aria-label={isCopied ? 'Copied!' : 'Copy Link'}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#12121c] border border-[#232336] hover:bg-[#1a1a28] text-neutral-300 hover:text-white text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.12] hover:border-white/20 hover:-translate-y-0.5 active:scale-95 text-neutral-300 hover:text-white text-xs font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             {isCopied ? (
               <>
@@ -158,7 +158,7 @@ export function MeetingControls({
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 text-neutral-400" />
                 <span className="hidden sm:inline">Copy Link</span>
               </>
             )}
@@ -170,15 +170,15 @@ export function MeetingControls({
             onClick={() => setIsScheduleOpen(true)}
             title="Schedule Meeting"
             aria-label="Schedule meeting"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#12121c] border border-[#232336] hover:bg-[#1a1a28] text-neutral-300 hover:text-white text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.12] hover:border-white/20 hover:-translate-y-0.5 active:scale-95 text-neutral-300 hover:text-white text-xs font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            <Calendar className="w-3.5 h-3.5 text-rose-400" />
+            <Calendar className="w-3.5 h-3.5 text-neutral-400" />
             <span className="hidden md:inline">Schedule</span>
           </button>
         </div>
 
-        {/* Center: Core Media Controls & Collaboration */}
-        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+        {/* Center: Core Media Controls & Collaboration Dock */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 bg-[#171a24]/90 border border-white/[0.08] rounded-2xl px-3.5 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
           {/* Mic Button */}
           <button
             type="button"
@@ -186,11 +186,11 @@ export function MeetingControls({
             title={isMicEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
             aria-label={isMicEnabled ? 'Mute microphone' : 'Unmute microphone'}
             aria-pressed={isMicEnabled}
-            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+            className={`p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               isMicEnabled
-                ? 'bg-neutral-800 hover:bg-neutral-700 text-white'
-                : 'bg-[#e50914] hover:bg-[#c80812] text-white'
-            } active:scale-95`}
+                ? 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
+                : 'bg-red-600 hover:bg-red-500 text-white shadow-[0_4px_14px_rgba(220,38,38,0.4)]'
+            }`}
           >
             {isMicEnabled ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
           </button>
@@ -202,11 +202,11 @@ export function MeetingControls({
             title={isCamEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
             aria-label={isCamEnabled ? 'Turn off camera' : 'Turn on camera'}
             aria-pressed={isCamEnabled}
-            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+            className={`p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               isCamEnabled
-                ? 'bg-neutral-800 hover:bg-neutral-700 text-white'
-                : 'bg-[#e50914] hover:bg-[#c80812] text-white'
-            } active:scale-95`}
+                ? 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
+                : 'bg-red-600 hover:bg-red-500 text-white shadow-[0_4px_14px_rgba(220,38,38,0.4)]'
+            }`}
           >
             {isCamEnabled ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
           </button>
@@ -219,14 +219,16 @@ export function MeetingControls({
             title={isSharing ? 'Stop Screen Sharing' : 'Share Screen'}
             aria-label={isSharing ? 'Stop screen sharing' : 'Share screen'}
             aria-pressed={isSharing}
-            className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+            className={`p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               isSharing
-                ? 'bg-emerald-600 hover:bg-emerald-500 text-white animate-pulse'
-                : 'bg-neutral-800 hover:bg-neutral-700 text-white'
-            } active:scale-95 disabled:opacity-40`}
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                : 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
+            }`}
           >
             <Monitor className="w-5 h-5" />
           </button>
+
+          <span aria-hidden="true" className="hidden sm:block w-px h-6 bg-white/[0.08] mx-0.5" />
 
           {/* Emoji Reactions Trigger */}
           <div className="relative">
@@ -237,11 +239,11 @@ export function MeetingControls({
               aria-label="Send reaction"
               aria-haspopup="dialog"
               aria-expanded={isReactionPickerOpen}
-              className={`p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+              className={`p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isReactionPickerOpen
-                  ? 'bg-rose-950/80 text-rose-300 border border-rose-600/50'
-                  : 'bg-neutral-800 hover:bg-neutral-700 text-white'
-              } active:scale-95`}
+                  ? 'bg-blue-600/25 text-blue-300 border border-blue-500/40'
+                  : 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
+              }`}
             >
               <Smile className="w-5 h-5" />
             </button>
@@ -254,7 +256,7 @@ export function MeetingControls({
             />
           </div>
 
-          {/* Horror Sound Bar Trigger */}
+          {/* Sound Bar Trigger */}
           {soundBar && (
             <button
               ref={soundBarTriggerRef}
@@ -264,40 +266,18 @@ export function MeetingControls({
               aria-label={isSoundBarOpen ? 'Close horror sound bar' : 'Open horror sound bar'}
               aria-haspopup="dialog"
               aria-expanded={isSoundBarOpen}
-              className={`relative p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+              className={`relative p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isSoundBarOpen
-                  ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                  : 'bg-neutral-800 hover:bg-neutral-700 text-white'
-              } active:scale-95`}
+                  ? 'bg-blue-600 hover:bg-blue-500 text-white'
+                  : 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
+              }`}
             >
               <AudioLines className="w-5 h-5" />
               {soundBar.activeSounds.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
               )}
             </button>
           )}
-
-          {/* In-Meeting Chat Toggle Button */}
-          <button
-            ref={chatTriggerRef}
-            type="button"
-            onClick={onToggleChat}
-            title={isChatOpen ? 'Close Chat' : 'Open Chat'}
-            aria-label={unreadChatCount > 0 ? `Open chat (${unreadChatCount} unread)` : isChatOpen ? 'Close chat' : 'Open chat'}
-            aria-pressed={isChatOpen}
-            className={`relative p-3 sm:p-3.5 rounded-full transition-all duration-150 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
-              isChatOpen
-                ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                : 'bg-neutral-800 hover:bg-neutral-700 text-white'
-            } active:scale-95`}
-          >
-            <MessageSquare className="w-5 h-5" />
-            {unreadChatCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse border-2 border-[#08080c]">
-                {unreadChatCount > 99 ? '99+' : unreadChatCount}
-              </span>
-            )}
-          </button>
 
           {/* Settings Button */}
           <button
@@ -308,10 +288,12 @@ export function MeetingControls({
             aria-label="Device settings"
             aria-haspopup="dialog"
             aria-expanded={isSettingsOpen}
-            className="p-3 sm:p-3.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white transition-all duration-150 cursor-pointer active:scale-95 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="p-2.5 sm:p-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] text-white transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <Settings className="w-5 h-5" />
           </button>
+
+          <span aria-hidden="true" className="hidden sm:block w-px h-6 bg-white/[0.08] mx-0.5" />
 
           {/* Leave Button */}
           <button
@@ -319,30 +301,52 @@ export function MeetingControls({
             onClick={onLeaveMeeting}
             title="Leave Meeting"
             aria-label="Leave meeting"
-            className="flex items-center space-x-2 py-2.5 sm:py-3 px-4 sm:px-5 rounded-full bg-[#e50914] hover:bg-[#c80812] text-white font-medium text-sm transition-all duration-150 cursor-pointer active:scale-95 shadow-lg shadow-[#e50914]/25 ml-1 sm:ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="flex items-center justify-center py-2.5 sm:py-3 px-5 sm:px-6 rounded-full bg-[#ea4335] hover:bg-[#d93025] hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(234,67,53,0.45)] text-white transition-all duration-150 cursor-pointer active:scale-95 ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ea4335]"
           >
-            <PhoneOff className="w-5 h-5" />
-            <span className="hidden sm:inline">Leave</span>
+            <Phone className="w-5 h-5 rotate-[135deg]" />
           </button>
         </div>
 
-        {/* Right: Participant Count / People Toggle */}
-        <button
-          ref={peopleTriggerRef}
-          type="button"
-          onClick={onTogglePeople}
-          title={isPeopleOpen ? 'Close People list' : 'View People in meeting'}
-          aria-label={isPeopleOpen ? 'Close people roster' : `View ${participants.length} people in meeting`}
-          aria-pressed={isPeopleOpen}
-          className={`flex items-center space-x-2 text-xs font-mono px-3 py-2 rounded-xl shrink-0 transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
-            isPeopleOpen
-              ? 'bg-rose-600/90 text-white border-rose-500/80 shadow-sm shadow-rose-950'
-              : 'bg-[#12121c] border-[#232336] text-neutral-400 hover:text-white hover:bg-neutral-800/80'
-          }`}
-        >
-          <Users className="w-4 h-4 text-neutral-400" />
-          <span>{participants.length}</span>
-        </button>
+        {/* Right: Chat & Participant Count / People Toggle */}
+        <div className="flex items-center space-x-2 shrink-0">
+          <button
+            ref={chatTriggerRef}
+            type="button"
+            onClick={onToggleChat}
+            title={isChatOpen ? 'Close Chat' : 'Open Chat'}
+            aria-label={unreadChatCount > 0 ? `Open chat (${unreadChatCount} unread)` : isChatOpen ? 'Close chat' : 'Open chat'}
+            aria-pressed={isChatOpen}
+            className={`relative p-2.5 rounded-xl transition-all duration-150 cursor-pointer border hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              isChatOpen
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-white/[0.05] border-white/[0.08] text-neutral-300 hover:text-white hover:bg-white/[0.12] hover:border-white/20'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            {unreadChatCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-blue-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border border-[#0f1117]">
+                {unreadChatCount > 99 ? '99+' : unreadChatCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            ref={peopleTriggerRef}
+            type="button"
+            onClick={onTogglePeople}
+            title={isPeopleOpen ? 'Close People list' : 'View People in meeting'}
+            aria-label={isPeopleOpen ? 'Close people roster' : `View ${participants.length} people in meeting`}
+            aria-pressed={isPeopleOpen}
+            className={`flex items-center space-x-2 text-xs font-medium px-3 py-2.5 rounded-xl shrink-0 transition-all duration-150 cursor-pointer border hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              isPeopleOpen
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-white/[0.05] border-white/[0.08] text-neutral-300 hover:text-white hover:bg-white/[0.12] hover:border-white/20'
+            }`}
+          >
+            <Users className="w-4 h-4 text-neutral-400" />
+            <span>{participants.length}</span>
+          </button>
+        </div>
       </footer>
 
       {/* Screen reader live announcements */}

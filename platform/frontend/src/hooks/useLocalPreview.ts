@@ -110,6 +110,9 @@ export function useLocalPreview(): LocalPreviewState {
 
       const audioCtx = new AudioCtx();
       audioContextRef.current = audioCtx;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
 
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
@@ -120,20 +123,23 @@ export function useLocalPreview(): LocalPreviewState {
       const source = audioCtx.createMediaStreamSource(tempStream);
       source.connect(analyser);
 
-      const bufferLength = analyser.frequencyBinCount;
+      const bufferLength = analyser.fftSize;
       const dataArray = new Uint8Array(bufferLength);
 
       const updateMeter = () => {
         if (!isMountedRef.current || !analyserRef.current) return;
-        analyserRef.current.getByteFrequencyData(dataArray);
-
-        let sum = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          sum += dataArray[i];
+        if (audioContextRef.current?.state === 'suspended') {
+          audioContextRef.current.resume().catch(() => {});
         }
-        const average = sum / bufferLength;
-        // Normalize 0-255 to 0-100 percentage
-        const normalized = Math.min(100, Math.round((average / 128) * 100));
+        analyserRef.current.getByteTimeDomainData(dataArray);
+
+        let sumSquares = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const centered = (dataArray[i] - 128) / 128;
+          sumSquares += centered * centered;
+        }
+        const rms = Math.sqrt(sumSquares / bufferLength);
+        const normalized = rms < 0.008 ? 0 : Math.min(100, Math.round(rms * 350));
         setVolumeLevel(normalized);
 
         animationFrameRef.current = requestAnimationFrame(updateMeter);

@@ -40,28 +40,31 @@ export const RoomFullModal: React.FC<RoomFullModalProps> = ({
         aria-modal="true"
         aria-labelledby="room-full-title"
         aria-describedby="room-full-desc"
-        className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl p-6 text-zinc-100 flex flex-col items-center text-center space-y-5 focus-visible:outline-none"
+        className="w-full max-w-md bg-[#141720]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.7)] p-6 text-neutral-100 flex flex-col items-center text-center space-y-5 focus-visible:outline-none"
         tabIndex={-1}
       >
         {/* Warning Icon Badge */}
         <div className="relative">
-          <div className="w-16 h-16 rounded-2xl bg-amber-950/60 border border-amber-600/50 flex items-center justify-center text-amber-400">
+          <div className="w-16 h-16 rounded-2xl bg-amber-950/50 border border-amber-500/40 flex items-center justify-center text-amber-400">
             <Users className="w-8 h-8" />
           </div>
-          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-rose-600 border-2 border-zinc-950 flex items-center justify-center text-white">
+          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-red-600 border-2 border-[#141720] flex items-center justify-center text-white">
             <AlertCircle className="w-3.5 h-3.5" />
           </div>
         </div>
 
         {/* Informative Text */}
         <div className="space-y-2">
+          <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-400">
+            Maximum Capacity Reached
+          </p>
           <h2 id="room-full-title" className="text-lg font-bold text-white">
             Meeting Room Full
           </h2>
-          <p id="room-full-desc" className="text-xs text-zinc-400 font-mono leading-relaxed">
+          <p id="room-full-desc" className="text-xs text-neutral-400 leading-relaxed">
             This meeting has reached its maximum capacity of 12 participants. You cannot join at this time.
           </p>
-          <p className="text-[11px] text-zinc-400 font-mono">
+          <p className="text-[11px] text-neutral-500">
             Slots may become available if a participant leaves. You can try again or return to the home screen.
           </p>
         </div>

@@ -52,3 +52,59 @@ body {
     transform: none !important;
   }
 }
+
+@keyframes omen-spider-sway {
+  0%, 100% { transform: rotate(-3deg) translateY(0px); }
+  50% { transform: rotate(3deg) translateY(4px); }
+}
+
+@keyframes omen-mist-pulse {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+
+.animate-spider-sway {
+  transform-origin: top center;
+  animation: omen-spider-sway 5.5s ease-in-out infinite;
+}
+
+.animate-mist-pulse {
+  animation: omen-mist-pulse 8s ease-in-out infinite;
+}
+
+@keyframes omen-ember-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-110vh) translateX(18px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-ember-rise {
+  animation: omen-ember-rise linear infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spider-sway,
+  .animate-mist-pulse,
+  .animate-ember-rise {
+    animation: none !important;
+  }
+}
