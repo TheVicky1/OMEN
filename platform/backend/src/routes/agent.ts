@@ -20,7 +20,10 @@ async function verifyRoomSessionToken(
   try {
     const env = getEnv();
     const secret = new TextEncoder().encode(env.LIVEKIT_API_SECRET);
-    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(token, secret, {
+      algorithms: ['HS256'],
+      clockTolerance: env.TOKEN_TTL_SECONDS,
+    });
     const identity = typeof payload.sub === 'string' ? payload.sub : '';
     const video = payload.video as { room?: unknown; roomJoin?: unknown } | undefined;
     const room = typeof video?.room === 'string' ? video.room : '';
