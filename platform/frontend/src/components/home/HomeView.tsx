@@ -61,10 +61,6 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
             <span className="block whitespace-nowrap">The Darkness</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-neutral-400 leading-relaxed max-w-md">
-            Instant, account-free video calls in encrypted rooms until OMEN decides to join the conversation.
-          </p>
-
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               type="button"
