@@ -7,14 +7,7 @@ export function Logo({
   className?: string;
 }) {
   return (
-    <span className={`inline-flex items-center gap-2 select-none ${className}`} aria-label="OMEN">
-      <img
-        src="/favicon.png"
-        alt=""
-        aria-hidden="true"
-        style={{ height: Math.round(height * 1.15), width: Math.round(height * 1.15) }}
-        className="rounded-full object-contain shrink-0"
-      />
+    <span className={`inline-flex items-center select-none ${className}`} aria-label="OMEN">
       <svg
         height={height}
         viewBox="0 0 144 36"
