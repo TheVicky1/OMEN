@@ -5,6 +5,7 @@ export const MAX_PAYLOAD_BYTES = 16384; // 16 KB strict wire limit
 export const TOPIC_CHAT = 'omen-chat';
 export const TOPIC_REACTION = 'omen-reaction';
 export const TOPIC_SOUND = 'omen-sound';
+export const TOPIC_AGENT = 'omen-agent';
 
 export const ALLOWED_EMOJIS = ['👻', '💀', '🧟', '🦇', '🔪', '🕯️'] as const;
 export type AllowedEmoji = (typeof ALLOWED_EMOJIS)[number];
@@ -131,4 +132,19 @@ export const SoundEventWireSchema = z.object({
 });
 
 export type SoundEventWire = z.infer<typeof SoundEventWireSchema>;
+
+export const AgentEffectWireSchema = z.object({
+  version: z.literal(PROTOCOL_VERSION),
+  type: z.literal('agent_visual_effect'),
+  id: z.string().uuid(),
+  action: z.enum(['trigger', 'stop']),
+  effect: z.enum(['flicker', 'flash', 'dark_atmosphere', 'glitch', 'vignette_pulse']),
+  count: z.number().int().min(1).max(8).optional(),
+  durationMs: z.number().int().min(400).max(30000).optional(),
+  intensity: z.enum(['full', 'reduced']).optional(),
+  targetParticipantIdentity: z.string().trim().min(1).max(64).optional(),
+  timestamp: z.number().int().positive(),
+});
+
+export type AgentEffectWire = z.infer<typeof AgentEffectWireSchema>;
 

@@ -53,7 +53,7 @@ describe('SoundBarPanel', () => {
     expect(broadcastBtn.disabled).toBe(true);
   });
 
-  it('filters sounds by search query and triggers Stop All when sounds are active', () => {
+  it('expands all sounds on See All and triggers Stop All when sounds are active', () => {
     render(
       <SoundBarPanel
         {...defaultProps}
@@ -73,11 +73,8 @@ describe('SoundBarPanel', () => {
     fireEvent.click(stopBtn);
     expect(defaultProps.onStopAll).toHaveBeenCalledTimes(1);
 
-    // Search for a specific sound
-    const searchInput = screen.getByPlaceholderText('Search sounds...');
-    fireEvent.change(searchInput, { target: { value: 'music' } });
-
-    expect(screen.queryByTestId('sound-card-ghost-scream')).toBeNull();
-    expect(screen.getByTestId('sound-card-music-box')).toBeTruthy();
+    expect(screen.getAllByTestId(/^sound-card-/).length).toBe(6);
+    fireEvent.click(screen.getByRole('button', { name: 'See All' }));
+    expect(screen.getAllByTestId(/^sound-card-/).length).toBeGreaterThan(6);
   });
 });

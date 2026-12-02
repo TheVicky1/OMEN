@@ -3,9 +3,11 @@ import {
   ChatMessageWireSchema,
   EmojiReactionWireSchema,
   SoundEventWireSchema,
+  AgentEffectWireSchema,
   type ChatMessageWire,
   type EmojiReactionWire,
   type SoundEventWire,
+  type AgentEffectWire,
 } from './collaborationProtocol';
 
 const encoder = new TextEncoder();
@@ -56,6 +58,14 @@ export function parseEmojiReactionWire(data: unknown): EmojiReactionWire | null 
  */
 export function parseSoundEventWire(data: unknown): SoundEventWire | null {
   const result = SoundEventWireSchema.safeParse(data);
+  return result.success ? result.data : null;
+}
+
+/**
+ * Safely parses and validates an agent visual effect wire payload.
+ */
+export function parseAgentEffectWire(data: unknown): AgentEffectWire | null {
+  const result = AgentEffectWireSchema.safeParse(data);
   return result.success ? result.data : null;
 }
 

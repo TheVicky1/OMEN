@@ -31,6 +31,13 @@ export const envSchema = z.object({
     .default('7200')
     .transform((val) => parseInt(val, 10))
     .pipe(z.number().positive()),
+  GEMINI_API_KEY: z.string().trim().min(1).optional(),
+  OMEN_AGENT_MODEL: z.string().trim().min(1).default('gemini-3.5-flash'),
+  OMEN_AGENT_TIMEOUT_MS: z
+    .string()
+    .default('12000')
+    .transform((val) => parseInt(val, 10))
+    .pipe(z.number().positive().max(30000)),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

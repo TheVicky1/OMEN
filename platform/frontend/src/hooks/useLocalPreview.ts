@@ -44,6 +44,8 @@ export function useLocalPreview(): LocalPreviewState {
   const isMountedRef = useRef<boolean>(true);
   const isCameraEnabledRef = useRef<boolean>(true);
   const isMicrophoneEnabledRef = useRef<boolean>(true);
+  const initSeqRef = useRef<number>(0);
+  const inFlightRef = useRef<Promise<void> | null>(null);
 
   // Sync ref with state
   useEffect(() => {
@@ -70,19 +72,19 @@ export function useLocalPreview(): LocalPreviewState {
       setSpeakers(spks);
       setHasHardware({ camera: cams.length > 0, microphone: mics.length > 0 });
 
-      if (cams.length > 0 && !selectedCameraId) {
-        setSelectedCameraId(cams[0].deviceId);
+      if (cams.length > 0) {
+        setSelectedCameraId((prev) => prev || cams[0].deviceId);
       }
-      if (mics.length > 0 && !selectedMicrophoneId) {
-        setSelectedMicrophoneId(mics[0].deviceId);
+      if (mics.length > 0) {
+        setSelectedMicrophoneId((prev) => prev || mics[0].deviceId);
       }
-      if (spks.length > 0 && !selectedSpeakerId) {
-        setSelectedSpeakerId(spks[0].deviceId);
+      if (spks.length > 0) {
+        setSelectedSpeakerId((prev) => prev || spks[0].deviceId);
       }
     } catch (err) {
       console.warn('[OMEN:Preview] Failed to enumerate devices:', err);
     }
-  }, [selectedCameraId, selectedMicrophoneId, selectedSpeakerId]);
+  }, []);
 
   // Teardown audio analysis pipeline
   const stopAudioAnalysis = useCallback(() => {
@@ -153,6 +155,7 @@ export function useLocalPreview(): LocalPreviewState {
 
   // Completely release preview stream and Web Audio
   const cleanupPreview = useCallback(() => {
+    initSeqRef.current += 1;
     stopAudioAnalysis();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => {
@@ -170,11 +173,22 @@ export function useLocalPreview(): LocalPreviewState {
       return false;
     }
 
+    const seq = ++initSeqRef.current;
+
+    // Wait for any previous in-flight getUserMedia attempt to finish releasing hardware
+    if (inFlightRef.current) {
+      await inFlightRef.current.catch(() => {});
+      if (seq !== initSeqRef.current || !isMountedRef.current) {
+        return false;
+      }
+    }
+
     setIsLoading(true);
 
     // Stop existing tracks before acquiring new ones
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
     }
     stopAudioAnalysis();
 
@@ -207,39 +221,47 @@ export function useLocalPreview(): LocalPreviewState {
       }
     };
 
-    // 1. Attempt both video and audio
-    try {
-      newStream = await navigator.mediaDevices.getUserMedia({
-        video: videoConstraints,
-        audio: audioConstraints,
-      });
-    } catch (err: unknown) {
-      handleCaptureError(err, 'both');
-
-      // 2. Try Video-Only if audio failed or denied
+    const acquirePromise = (async () => {
+      // 1. Attempt both video and audio
       try {
-        newStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-        // Video succeeded; only audio failed
-        camDenied = false;
-        camMissing = false;
-      } catch (videoErr: unknown) {
-        handleCaptureError(videoErr, 'video');
+        newStream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
+          audio: audioConstraints,
+        });
+      } catch (err: unknown) {
+        handleCaptureError(err, 'both');
 
-        // 3. Try Audio-Only if video failed or denied
+        // 2. Try Video-Only if audio failed or denied
         try {
-          newStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: audioConstraints });
-          // Audio succeeded; only video failed
-          micDenied = false;
-          micMissing = false;
-        } catch (audioErr: unknown) {
-          handleCaptureError(audioErr, 'audio');
-          newStream = null;
+          newStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+          // Video succeeded; only audio failed
+          camDenied = false;
+          camMissing = false;
+        } catch (videoErr: unknown) {
+          handleCaptureError(videoErr, 'video');
+
+          // 3. Try Audio-Only if video failed or denied
+          try {
+            newStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: audioConstraints });
+            // Audio succeeded; only video failed
+            micDenied = false;
+            micMissing = false;
+          } catch (audioErr: unknown) {
+            handleCaptureError(audioErr, 'audio');
+            newStream = null;
+          }
         }
       }
+    })();
+
+    inFlightRef.current = acquirePromise;
+    await acquirePromise;
+    if (inFlightRef.current === acquirePromise) {
+      inFlightRef.current = null;
     }
 
-    if (!isMountedRef.current) {
-      newStream?.getTracks().forEach((t) => t.stop());
+    if (seq !== initSeqRef.current || !isMountedRef.current) {
+      (newStream as MediaStream | null)?.getTracks().forEach((t) => t.stop());
       return false;
     }
 
@@ -250,22 +272,31 @@ export function useLocalPreview(): LocalPreviewState {
     }));
 
     if (newStream) {
-      streamRef.current = newStream;
-      setStream(newStream);
+      const activeStream = newStream as MediaStream;
+      streamRef.current = activeStream;
+      setStream(activeStream);
 
-      const videoTrack = newStream.getVideoTracks()[0];
-      const audioTrack = newStream.getAudioTracks()[0];
+      const videoTrack = activeStream.getVideoTracks()[0];
+      const audioTrack = activeStream.getAudioTracks()[0];
 
       if (videoTrack) {
         videoTrack.enabled = isCameraEnabledRef.current;
+      } else {
+        isCameraEnabledRef.current = false;
+        setIsCameraEnabled(false);
       }
       if (audioTrack) {
         audioTrack.enabled = isMicrophoneEnabledRef.current;
         setupAudioAnalysis(audioTrack);
+      } else {
+        isMicrophoneEnabledRef.current = false;
+        setIsMicrophoneEnabled(false);
       }
     } else {
       streamRef.current = null;
       setStream(null);
+      isCameraEnabledRef.current = false;
+      setIsCameraEnabled(false);
     }
 
     await updateDeviceList();
@@ -293,13 +324,25 @@ export function useLocalPreview(): LocalPreviewState {
 
   // Toggle Camera
   const toggleCamera = useCallback(() => {
-    if (!streamRef.current) return;
-    const videoTrack = streamRef.current.getVideoTracks()[0];
+    const videoTrack = streamRef.current?.getVideoTracks()[0];
     if (videoTrack) {
-      videoTrack.enabled = !isCameraEnabled;
-      setIsCameraEnabled(!isCameraEnabled);
+      const next = !isCameraEnabled;
+      videoTrack.enabled = next;
+      isCameraEnabledRef.current = next;
+      setIsCameraEnabled(next);
+      return;
     }
-  }, [isCameraEnabled]);
+
+    // If no video track exists yet (e.g. camera was busy on mount), clicking turns it on and retries acquisition
+    if (!isCameraEnabled) {
+      isCameraEnabledRef.current = true;
+      setIsCameraEnabled(true);
+      void initializeMedia(selectedCameraId || undefined, selectedMicrophoneId || undefined);
+    } else {
+      isCameraEnabledRef.current = false;
+      setIsCameraEnabled(false);
+    }
+  }, [isCameraEnabled, initializeMedia, selectedCameraId, selectedMicrophoneId]);
 
   // Toggle Microphone
   const toggleMicrophone = useCallback(() => {

@@ -78,10 +78,10 @@ export function ParticipantTile({ trackRef }: ParticipantTileProps) {
 
   return (
     <div
-      className={`relative w-full h-full bg-[#141720] rounded-2xl overflow-hidden flex items-center justify-center transition-all duration-150 border ${
+      className={`relative w-full h-full bg-[#09070b] rounded-xl overflow-hidden flex items-center justify-center transition-all duration-150 border ${
         isSpeaking
           ? 'border-emerald-500/80 shadow-[0_0_24px_rgba(16,185,129,0.18)]'
-          : 'border-white/[0.08] shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
+          : 'border-white/[0.09] shadow-[0_20px_60px_rgba(0,0,0,0.85)]'
       }`}
     >
       {/* Connection Quality Indicator (Top Left) */}
@@ -96,7 +96,7 @@ export function ParticipantTile({ trackRef }: ParticipantTileProps) {
         />
       ) : (
         <div className="flex flex-col items-center justify-center space-y-3">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#181824] border border-[#26263a] flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-inner font-mono">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#140e18] border border-white/[0.1] flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-inner font-mono">
             {initials}
           </div>
           <span className="text-xs text-neutral-400 font-mono">Camera off</span>

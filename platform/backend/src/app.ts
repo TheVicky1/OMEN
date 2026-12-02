@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { healthRouter } from './routes/health.js';
 import { tokenRouter } from './routes/token.js';
+import { agentRouter } from './routes/agent.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { APP_VERSION } from './config/version.js';
 
@@ -110,6 +111,7 @@ export function createApp(allowedOrigin?: string): Express {
       endpoints: {
         health: '/api/health',
         token: '/api/token',
+        agent: '/api/agent/plan',
       },
     });
   });
@@ -117,6 +119,7 @@ export function createApp(allowedOrigin?: string): Express {
   // Routes
   app.use('/api/health', healthRouter);
   app.use('/api/token', tokenRouter);
+  app.use('/api/agent', agentRouter);
 
   // Error handling middleware
   app.use(errorHandler);

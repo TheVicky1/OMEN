@@ -27,6 +27,7 @@ export function CameraPreview({
   useEffect(() => {
     if (hasVideoTrack && videoRef.current && stream) {
       videoRef.current.srcObject = stream;
+      videoRef.current.play().catch(() => {});
     }
   }, [stream, hasVideoTrack]);
 

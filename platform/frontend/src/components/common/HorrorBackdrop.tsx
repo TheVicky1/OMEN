@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 /** Metallic OMEN wordmark matching the dark horror landing aesthetic */
 export function OmenWordmark({ height = 24 }: { height?: number }) {
   return (
@@ -69,7 +71,7 @@ export function CornerSpiderWeb({ className = '' }: { className?: string }) {
 
       <g mask={`url(#${maskId}-mask)`}>
         {/* Radial anchor threads */}
-        <g stroke="currentColor" strokeWidth="0.95" strokeLinecap="round">
+        <g stroke="currentColor" strokeWidth="1.05" strokeLinecap="round">
           {angles.map((a, i) => (
             <line
               key={i}
@@ -82,7 +84,7 @@ export function CornerSpiderWeb({ className = '' }: { className?: string }) {
         </g>
 
         {/* Smooth concentric sagged web rings connecting exact ray intersections */}
-        <g stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" fill="none">
+        <g stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" fill="none">
           {rings.map((r, rIdx) => {
             const d = angles
               .slice(0, -1)
@@ -102,42 +104,196 @@ export function CornerSpiderWeb({ className = '' }: { className?: string }) {
   );
 }
 
-/** Swaying spider silhouette on a silk thread */
+/** Swaying spider + silk thread pendulum with floaty, bouncy cursor-avoidance physics */
 export function HangingSpider({
   className = '',
-  threadHeight = 'h-28 sm:h-36',
+  threadLength = 200,
 }: {
   className?: string;
-  threadHeight?: string;
+  threadLength?: number;
 }) {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const pendulumRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+
+  useEffect(() => {
+    let angle = 0; // radians, positive = swung right
+    let velAngle = 0;
+    let stretch = 0; // px vertical bounce (negative = recoils up)
+    let velStretch = 0;
+
+    let mouseX = -9999;
+    let mouseY = -9999;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const handlePointerMove = (e: PointerEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    };
+
+    const handleLeave = () => {
+      mouseX = -9999;
+      mouseY = -9999;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', handleLeave);
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const anchorEl = anchorRef.current;
+      if (anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const ax = rect.left + rect.width / 2;
+        const ay = rect.top;
+
+        const curLen = Math.max(40, threadLength + stretch);
+        const sx = ax - Math.sin(angle) * curLen;
+        const sy = ay + Math.cos(angle) * curLen;
+
+        // Shortest distance from cursor to the line segment (anchor -> spider)
+        const vx = sx - ax;
+        const vy = sy - ay;
+        const lenSq = vx * vx + vy * vy || 1;
+        const t = Math.max(0, Math.min(1, ((mouseX - ax) * vx + (mouseY - ay) * vy) / lenSq));
+        const closestX = ax + t * vx;
+        const closestY = ay + t * vy;
+
+        const dx = closestX - mouseX;
+        const dy = closestY - mouseY;
+        const dist = Math.hypot(dx, dy);
+
+        // Ambient gentle float target
+        const ambientAngle = Math.sin(now * 0.0014 + threadLength) * 0.045;
+        const ambientStretch = Math.sin(now * 0.0021 + threadLength) * 4;
+
+        let targetAngle = ambientAngle;
+        let targetStretch = ambientStretch;
+
+        const triggerRadius = 135;
+        if (dist < triggerRadius) {
+          const strength = (triggerRadius - dist) / triggerRadius;
+          // Push horizontally away from cursor; if cursor is directly aligned, bias away from nearest edge
+          const horizSign = Math.abs(dx) > 4 ? Math.sign(dx) : ax > window.innerWidth / 2 ? -1 : 1;
+          // Note: positive angle swings left (-sin(angle)), so negate horizSign
+          targetAngle = -horizSign * (0.28 + strength * 0.58);
+          // Recoil upward slightly when cursor gets close to spider
+          targetStretch = -Math.min(threadLength * 0.32, strength * 42);
+        }
+
+        // Damped spring physics for bouncy, floaty motion
+        const angleStiffness = 38;
+        const angleDamping = 5.4;
+        const stretchStiffness = 55;
+        const stretchDamping = 6.2;
+
+        velAngle += ((targetAngle - angle) * angleStiffness - velAngle * angleDamping) * dt;
+        angle += velAngle * dt;
+
+        velStretch += ((targetStretch - stretch) * stretchStiffness - velStretch * stretchDamping) * dt;
+        stretch += velStretch * dt;
+
+        // Apply to DOM without React re-renders (60fps)
+        const activeLen = Math.max(40, threadLength + stretch);
+        if (pendulumRef.current) {
+          pendulumRef.current.style.transform = `rotate(${(angle * 180) / Math.PI}deg)`;
+        }
+        if (pathRef.current) {
+          // Subtle bow in the silk thread proportional to angular velocity
+          const bow = Math.max(-18, Math.min(18, velAngle * 14));
+          pathRef.current.setAttribute(
+            'd',
+            `M 20 0 Q ${20 + bow} ${activeLen * 0.5} 20 ${activeLen}`
+          );
+        }
+        const spiderWrap = pendulumRef.current?.querySelector<HTMLElement>('[data-spider-body]');
+        if (spiderWrap) {
+          spiderWrap.style.transform = `translateY(${activeLen - 4}px)`;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', handleLeave);
+    };
+  }, [threadLength]);
+
   return (
-    <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
-      <div className="animate-spider-sway flex flex-col items-center">
-        <div className={`w-px ${threadHeight} bg-gradient-to-b from-white/5 via-white/30 to-red-500/60`} />
+    <div
+      ref={anchorRef}
+      aria-hidden="true"
+      className={`pointer-events-none select-none ${className}`}
+      style={{ width: 40, height: threadLength + 40 }}
+    >
+      <div
+        ref={pendulumRef}
+        className="relative w-full h-full"
+        style={{ transformOrigin: '20px 0px' }}
+      >
+        {/* Curved elastic silk thread */}
         <svg
-          width="30"
-          height="30"
-          viewBox="0 0 32 32"
+          width="40"
+          height={threadLength + 60}
+          viewBox={`0 0 40 ${threadLength + 60}`}
           fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="-mt-1 drop-shadow-[0_0_10px_rgba(220,38,38,0.65)]"
+          className="absolute top-0 left-0 overflow-visible"
         >
-          <g stroke="#d4d4d8" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M13 15 L7 10 L4 13" />
-            <path d="M13 17 L6 16 L3 20" />
-            <path d="M13 19 L7 22 L5 27" />
-            <path d="M14 21 L10 26 L9 30" />
-            <path d="M19 15 L25 10 L28 13" />
-            <path d="M19 17 L26 16 L29 20" />
-            <path d="M19 19 L25 22 L27 27" />
-            <path d="M18 21 L22 26 L23 30" />
-          </g>
-          <ellipse cx="16" cy="14" rx="4.2" ry="5.2" fill="#08060a" stroke="#dc2626" strokeWidth="0.95" />
-          <circle cx="16" cy="20.5" r="2.6" fill="#08060a" stroke="#dc2626" strokeWidth="0.85" />
-          <circle cx="15" cy="22" r="0.6" fill="#ef4444" />
-          <circle cx="17" cy="22" r="0.6" fill="#ef4444" />
-          <path d="M15.2 12.5 L16.8 12.5 L16 14 L16.8 15.5 L15.2 15.5 L16 14 Z" fill="#dc2626" />
+          <defs>
+            <linearGradient id={`silk-grad-${threadLength}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
+              <stop offset="55%" stopColor="rgba(255,255,255,0.4)" />
+              <stop offset="100%" stopColor="rgba(239,68,68,0.8)" />
+            </linearGradient>
+          </defs>
+          <path
+            ref={pathRef}
+            d={`M 20 0 Q 20 ${threadLength * 0.5} 20 ${threadLength}`}
+            stroke={`url(#silk-grad-${threadLength})`}
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
         </svg>
+
+        {/* Spider attached directly to the tip of the thread */}
+        <div
+          data-spider-body
+          className="absolute top-0 left-1/2 -ml-[15px]"
+          style={{ transform: `translateY(${threadLength - 4}px)` }}
+        >
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 32 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="drop-shadow-[0_0_10px_rgba(220,38,38,0.75)]"
+          >
+            <g stroke="#d4d4d8" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M13 15 L7 10 L4 13" />
+              <path d="M13 17 L6 16 L3 20" />
+              <path d="M13 19 L7 22 L5 27" />
+              <path d="M14 21 L10 26 L9 30" />
+              <path d="M19 15 L25 10 L28 13" />
+              <path d="M19 17 L26 16 L29 20" />
+              <path d="M19 19 L25 22 L27 27" />
+              <path d="M18 21 L22 26 L23 30" />
+            </g>
+            <ellipse cx="16" cy="14" rx="4.2" ry="5.2" fill="#08060a" stroke="#dc2626" strokeWidth="0.95" />
+            <circle cx="16" cy="20.5" r="2.6" fill="#08060a" stroke="#dc2626" strokeWidth="0.85" />
+            <circle cx="15" cy="22" r="0.6" fill="#ef4444" />
+            <circle cx="17" cy="22" r="0.6" fill="#ef4444" />
+            <path d="M15.2 12.5 L16.8 12.5 L16 14 L16.8 15.5 L15.2 15.5 L16 14 Z" fill="#dc2626" />
+          </svg>
+        </div>
       </div>
     </div>
   );
@@ -195,12 +351,12 @@ export function HorrorBackdrop() {
         />
       </div>
 
-      <CornerSpiderWeb className="pointer-events-none fixed top-0 left-0 w-48 h-48 sm:w-72 sm:h-72 text-white/[0.14] z-0" />
-      <CornerSpiderWeb className="pointer-events-none fixed top-0 right-0 w-48 h-48 sm:w-72 sm:h-72 text-red-300/[0.14] -scale-x-100 z-0" />
-      <CornerSpiderWeb className="pointer-events-none fixed bottom-0 left-0 w-40 h-40 sm:w-60 sm:h-60 text-white/[0.1] -scale-y-100 z-0" />
-      <CornerSpiderWeb className="pointer-events-none fixed bottom-0 right-0 w-40 h-40 sm:w-60 sm:h-60 text-red-300/[0.1] scale-x-[-1] scale-y-[-1] z-0" />
-      <HangingSpider className="fixed top-0 right-10 sm:right-24 z-10 opacity-90" />
-      <HangingSpider className="hidden md:block fixed top-0 left-16 z-10 opacity-60" threadHeight="h-20" />
+      <CornerSpiderWeb className="pointer-events-none fixed top-0 left-0 w-48 h-48 sm:w-72 sm:h-72 text-white/[0.22] z-0" />
+      <CornerSpiderWeb className="pointer-events-none fixed top-0 right-0 w-48 h-48 sm:w-72 sm:h-72 text-red-300/[0.22] -scale-x-100 z-0" />
+      <CornerSpiderWeb className="pointer-events-none fixed bottom-0 left-0 w-40 h-40 sm:w-64 sm:h-64 text-white/[0.11] -scale-y-100 z-0" />
+      <CornerSpiderWeb className="pointer-events-none fixed bottom-0 right-0 w-40 h-40 sm:w-64 sm:h-64 text-red-300/[0.21] scale-x-[-1] scale-y-[-1] z-0" />
+      <HangingSpider className="fixed top-0 right-10 sm:right-24 z-10 opacity-95" threadLength={210} />
+      <HangingSpider className="hidden md:block fixed top-0 left-16 z-10 opacity-85" threadLength={88} />
     </>
   );
 }

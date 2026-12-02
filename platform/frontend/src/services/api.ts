@@ -67,3 +67,77 @@ export async function requestMeetingToken(
 
   return response.json() as Promise<TokenResponse>;
 }
+
+export interface AgentPlanApiRequest {
+  commandId: string;
+  instruction: string;
+  context: {
+    meetingId: string;
+    participants: Array<{ identity: string; name: string }>;
+    activeVisualEffects: string[];
+    activeSounds: string[];
+    lastSoundId?: string | null;
+    lastReaction?: string | null;
+    horrorEnabled: boolean;
+    availableSounds: Array<{
+      id: string;
+      name: string;
+      category: string;
+      description: string;
+    }>;
+    history: Array<{ role: 'user' | 'assistant'; text: string }>;
+  };
+}
+
+export interface AgentPlanApiResponse {
+  success: boolean;
+  plan: {
+    commandId: string;
+    reply: string;
+    needsClarification: boolean;
+    requiresConfirmation: boolean;
+    model: string;
+    steps: Array<{
+      stepId: string;
+      toolName: string;
+      args: Record<string, unknown>;
+      delayMs?: number;
+      parallelGroup?: string;
+    }>;
+  };
+}
+
+export async function requestAgentPlan(
+  payload: AgentPlanApiRequest,
+  roomToken: string,
+  signal?: AbortSignal
+): Promise<AgentPlanApiResponse> {
+  const response = await fetch(`${BASE_URL}/api/agent/plan`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Authorization': `Bearer ${roomToken}`,
+    },
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!response.ok) {
+    let errorData: ApiErrorPayload | null = null;
+    try {
+      errorData = (await response.json()) as ApiErrorPayload;
+    } catch {
+      // ignore non-json error body
+    }
+
+    throw new ApiError(
+      errorData?.error?.message || `Agent request failed with status ${response.status}`,
+      response.status,
+      errorData?.error?.code || 'AGENT_API_ERROR',
+      errorData?.error?.details
+    );
+  }
+
+  return response.json() as Promise<AgentPlanApiResponse>;
+}

@@ -141,7 +141,7 @@ export function MeetingControls({
 
   return (
     <>
-      <footer className="w-full flex items-center justify-between px-3 sm:px-6 py-3 bg-[#0f1117]/90 border-t border-white/[0.06] backdrop-blur-xl relative z-40 gap-2 sm:gap-4">
+      <footer className="w-full flex items-center justify-between px-3 sm:px-6 py-3 bg-[#060408]/95 border-t border-white/[0.08] backdrop-blur-xl relative z-40 gap-2 sm:gap-4">
         {/* Left: Meeting Info, Copy URL & Schedule */}
         <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
           <button
@@ -149,7 +149,7 @@ export function MeetingControls({
             onClick={handleCopyLink}
             title="Copy Meeting Link"
             aria-label={isCopied ? 'Copied!' : 'Copy Link'}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.12] hover:border-white/20 hover:-translate-y-0.5 active:scale-95 text-neutral-300 hover:text-white text-xs font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-[#09070b] border border-white/[0.09] hover:bg-white/[0.08] hover:border-white/20 hover:-translate-y-0.5 active:scale-95 text-neutral-300 hover:text-white text-xs font-mono transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
           >
             {isCopied ? (
               <>
@@ -158,7 +158,7 @@ export function MeetingControls({
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-neutral-400" />
+                <Copy className="w-3.5 h-3.5 text-red-400" />
                 <span className="hidden sm:inline">Copy Link</span>
               </>
             )}
@@ -170,15 +170,15 @@ export function MeetingControls({
             onClick={() => setIsScheduleOpen(true)}
             title="Schedule Meeting"
             aria-label="Schedule meeting"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.12] hover:border-white/20 hover:-translate-y-0.5 active:scale-95 text-neutral-300 hover:text-white text-xs font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-[#09070b] border border-white/[0.09] hover:bg-white/[0.08] hover:border-white/20 hover:-translate-y-0.5 active:scale-95 text-neutral-300 hover:text-white text-xs font-mono transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
           >
-            <Calendar className="w-3.5 h-3.5 text-neutral-400" />
+            <Calendar className="w-3.5 h-3.5 text-red-400" />
             <span className="hidden md:inline">Schedule</span>
           </button>
         </div>
 
         {/* Center: Core Media Controls & Collaboration Dock */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 bg-[#171a24]/90 border border-white/[0.08] rounded-2xl px-3.5 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 bg-[#09070b]/95 border border-white/[0.09] rounded-2xl px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
           {/* Mic Button */}
           <button
             type="button"
@@ -239,9 +239,9 @@ export function MeetingControls({
               aria-label="Send reaction"
               aria-haspopup="dialog"
               aria-expanded={isReactionPickerOpen}
-              className={`p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              className={`p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                 isReactionPickerOpen
-                  ? 'bg-blue-600/25 text-blue-300 border border-blue-500/40'
+                  ? 'bg-[#b91c1c]/30 text-red-300 border border-red-500/50'
                   : 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
               }`}
             >
@@ -266,9 +266,9 @@ export function MeetingControls({
               aria-label={isSoundBarOpen ? 'Close horror sound bar' : 'Open horror sound bar'}
               aria-haspopup="dialog"
               aria-expanded={isSoundBarOpen}
-              className={`relative p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              className={`relative p-2.5 sm:p-3 rounded-xl transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                 isSoundBarOpen
-                  ? 'bg-blue-600 hover:bg-blue-500 text-white'
+                  ? 'bg-[#b91c1c] hover:bg-[#dc2626] text-white'
                   : 'bg-white/[0.06] hover:bg-white/[0.14] text-white'
               }`}
             >
@@ -316,15 +316,15 @@ export function MeetingControls({
             title={isChatOpen ? 'Close Chat' : 'Open Chat'}
             aria-label={unreadChatCount > 0 ? `Open chat (${unreadChatCount} unread)` : isChatOpen ? 'Close chat' : 'Open chat'}
             aria-pressed={isChatOpen}
-            className={`relative p-2.5 rounded-xl transition-all duration-150 cursor-pointer border hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+            className={`relative p-2.5 rounded-lg transition-all duration-150 cursor-pointer border hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
               isChatOpen
-                ? 'bg-blue-600 text-white border-blue-500'
-                : 'bg-white/[0.05] border-white/[0.08] text-neutral-300 hover:text-white hover:bg-white/[0.12] hover:border-white/20'
+                ? 'bg-[#b91c1c] text-white border-red-500/60'
+                : 'bg-[#09070b] border-white/[0.09] text-neutral-300 hover:text-white hover:bg-white/[0.08] hover:border-white/20'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
             {unreadChatCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-blue-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border border-[#0f1117]">
+              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border border-[#09070b]">
                 {unreadChatCount > 99 ? '99+' : unreadChatCount}
               </span>
             )}
@@ -337,13 +337,13 @@ export function MeetingControls({
             title={isPeopleOpen ? 'Close People list' : 'View People in meeting'}
             aria-label={isPeopleOpen ? 'Close people roster' : `View ${participants.length} people in meeting`}
             aria-pressed={isPeopleOpen}
-            className={`flex items-center space-x-2 text-xs font-medium px-3 py-2.5 rounded-xl shrink-0 transition-all duration-150 cursor-pointer border hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+            className={`flex items-center space-x-2 text-xs font-mono px-3 py-2.5 rounded-lg shrink-0 transition-all duration-150 cursor-pointer border hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
               isPeopleOpen
-                ? 'bg-blue-600 text-white border-blue-500'
-                : 'bg-white/[0.05] border-white/[0.08] text-neutral-300 hover:text-white hover:bg-white/[0.12] hover:border-white/20'
+                ? 'bg-[#b91c1c] text-white border-red-500/60'
+                : 'bg-[#09070b] border-white/[0.09] text-neutral-300 hover:text-white hover:bg-white/[0.08] hover:border-white/20'
             }`}
           >
-            <Users className="w-4 h-4 text-neutral-400" />
+            <Users className="w-4 h-4 text-red-400" />
             <span>{participants.length}</span>
           </button>
         </div>

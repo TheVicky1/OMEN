@@ -5,7 +5,6 @@ import {
   VolumeX,
   Square,
   AlertCircle,
-  Search,
 } from 'lucide-react';
 import { HORROR_SOUND_MANIFEST, type HorrorSoundEntry } from '../../services/horrorSoundManifest';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -63,7 +62,6 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
   onClearError,
 }) => {
   const [showAll, setShowAll] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
 
   useFocusTrap({
@@ -86,19 +84,6 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
     return () => document.removeEventListener('pointerdown', handleOutside);
   }, [isOpen, onClose, triggerRef]);
 
-  const filteredSounds = useMemo(() => {
-    let sounds = HORROR_SOUND_MANIFEST;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      sounds = sounds.filter(
-        (s) =>
-          s.name.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q)
-      );
-    }
-    return sounds;
-  }, [searchQuery]);
-
   const soundMap = useMemo(() => {
     return new Map(HORROR_SOUND_MANIFEST.map((s) => [s.id, s]));
   }, []);
@@ -113,8 +98,8 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
 
   const activeIds = new Set(activeSounds.map((s) => s.soundId));
   const unavailableSet = new Set(unavailableSoundIds);
-  const isExpanded = showAll || searchQuery.trim().length > 0;
-  const displayedSounds = isExpanded ? filteredSounds : collapsedSounds;
+  const isExpanded = showAll;
+  const displayedSounds = isExpanded ? HORROR_SOUND_MANIFEST : collapsedSounds;
 
   return (
     <div
@@ -123,26 +108,36 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
       aria-modal="true"
       aria-labelledby="sound-bar-title"
       data-testid="sound-bar-panel"
-      className="fixed inset-x-2 bottom-20 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-24 z-50 w-auto sm:w-[480px] max-w-[94vw] bg-[#1e1f22] border border-[#2b2d31] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex flex-col p-3 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 select-none"
+      className="fixed inset-x-2 bottom-20 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-24 z-50 w-auto sm:w-[490px] max-w-[94vw] bg-[#09070b]/95 border border-white/[0.09] rounded-xl shadow-[0_28px_80px_rgba(0,0,0,0.92)] backdrop-blur-md flex flex-col p-4 sm:p-5 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 select-none"
     >
-      {/* Discord Header: ✨ Suggested Sounds | See All */}
-      <div className="flex items-center justify-between px-1 pb-1">
-        <div className="flex items-center gap-1.5">
-          <h2 id="sound-bar-title" className="text-xs font-semibold text-[#dbdee1] tracking-wide">
+      {/* Header */}
+      <div className="flex items-start justify-between pb-3 border-b border-white/[0.08]">
+        <div>
+          <p
+            className="text-[10px] uppercase tracking-[0.26em] text-red-500/90 font-semibold mb-0.5"
+            style={{ fontFamily: '"Cinzel", Georgia, serif' }}
+          >
+            Omen Soundboard
+          </p>
+          <h2
+            id="sound-bar-title"
+            className="text-base font-bold text-white tracking-wide"
+            style={{ fontFamily: '"Cinzel", Georgia, serif' }}
+          >
             Suggested Sounds
           </h2>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 pt-0.5">
           {/* Active Stop All Button */}
           {activeSounds.length > 0 && (
             <button
               type="button"
               onClick={onStopAll}
               aria-label="Stop all playing OMEN sounds"
-              className="flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-[11px] font-mono shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-500"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#b91c1c]/20 hover:bg-[#b91c1c]/40 border border-red-500/40 text-red-200 text-[11px] font-mono shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-red-500"
             >
-              <Square className="w-2.5 h-2.5 fill-current text-rose-400" />
+              <Square className="w-2.5 h-2.5 fill-current text-red-400" />
               <span>Stop ({activeSounds.length})</span>
             </button>
           )}
@@ -151,7 +146,7 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="text-xs font-semibold text-[#5865f2] hover:text-[#7983f5] hover:underline cursor-pointer transition-colors focus-visible:outline-none"
+            className="text-xs font-mono text-red-400 hover:text-red-300 cursor-pointer transition-colors focus-visible:outline-none"
           >
             {showAll ? 'Collapse' : 'See All'}
           </button>
@@ -161,54 +156,41 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close horror sound bar"
-            className="p-1 rounded text-zinc-400 hover:text-white hover:bg-[#2b2d31] transition-colors cursor-pointer focus-visible:outline-none"
+            className="p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer focus-visible:outline-none"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Expanded Controls: Search & Volume */}
-      <div className={isExpanded ? 'mt-2 mb-1 flex flex-col gap-2' : 'sr-only'}>
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Expanded Controls: Master Volume */}
+      <div className={isExpanded ? 'mt-3 mb-1 flex items-center justify-between px-1 text-xs text-neutral-400' : 'sr-only'}>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-label={muted ? 'Unmute OMEN sounds' : 'Mute incoming OMEN sounds'}
+            aria-pressed={muted}
+            className={`p-1 rounded-md transition-colors cursor-pointer ${
+              muted ? 'text-red-400' : 'text-neutral-400 hover:text-white'
+            }`}
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
           <input
-            type="text"
-            placeholder="Search sounds..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#111214] border border-[#2b2d31] focus:border-[#5865f2] rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none transition-colors"
+            id="omen-master-volume"
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={masterVolume}
+            onChange={(e) => onSetMasterVolume(parseFloat(e.target.value))}
+            aria-label="OMEN sound master volume"
+            className="w-28 accent-[#b91c1c] cursor-pointer h-1 bg-white/[0.12] rounded-lg"
           />
-        </div>
-
-        <div className="flex items-center justify-between px-1 text-xs text-zinc-400">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? 'Unmute OMEN sounds' : 'Mute incoming OMEN sounds'}
-              aria-pressed={muted}
-              className={`p-1 rounded transition-colors cursor-pointer ${
-                muted ? 'text-rose-400' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-            </button>
-            <input
-              id="omen-master-volume"
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={masterVolume}
-              onChange={(e) => onSetMasterVolume(parseFloat(e.target.value))}
-              aria-label="OMEN sound master volume"
-              className="w-24 accent-[#5865f2] cursor-pointer h-1 bg-zinc-700 rounded-lg"
-            />
-            <span className="text-[10px] font-mono text-zinc-400">
-              {muted ? '0%' : `${Math.round(masterVolume * 100)}%`}
-            </span>
-          </div>
+          <span className="text-[11px] font-mono text-neutral-400">
+            {muted ? '0%' : `${Math.round(masterVolume * 100)}%`}
+          </span>
         </div>
       </div>
 
@@ -249,27 +231,21 @@ export const SoundBarPanel: React.FC<SoundBarPanelProps> = ({
         </div>
       )}
 
-      {/* 3-Column Sound Grid (Discord style: grid-cols-3) */}
-      <div className={`mt-2 ${isExpanded ? 'max-h-[220px] overflow-y-auto no-scrollbar' : ''}`}>
+      {/* 3-Column Sound Grid */}
+      <div className={`mt-3 ${isExpanded ? 'max-h-[240px] overflow-y-auto no-scrollbar' : ''}`}>
         <div className="grid grid-cols-3 gap-2">
-          {displayedSounds.length > 0 ? (
-            displayedSounds.map((sound) => (
-              <SoundCard
-                key={sound.id}
-                sound={sound}
-                isPlaying={activeIds.has(sound.id)}
-                isUnavailable={unavailableSet.has(sound.id)}
-                canBroadcast={canBroadcast}
-                isCooldownActive={isCooldownActive}
-                onPreview={onPreviewSound}
-                onBroadcast={onBroadcastSound}
-              />
-            ))
-          ) : (
-            <div className="col-span-3 py-6 text-center text-xs text-zinc-500">
-              No sounds found matching "{searchQuery}".
-            </div>
-          )}
+          {displayedSounds.map((sound) => (
+            <SoundCard
+              key={sound.id}
+              sound={sound}
+              isPlaying={activeIds.has(sound.id)}
+              isUnavailable={unavailableSet.has(sound.id)}
+              canBroadcast={canBroadcast}
+              isCooldownActive={isCooldownActive}
+              onPreview={onPreviewSound}
+              onBroadcast={onBroadcastSound}
+            />
+          ))}
         </div>
       </div>
     </div>

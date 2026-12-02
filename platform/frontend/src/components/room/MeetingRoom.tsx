@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
-import { LiveKitRoom, RoomAudioRenderer, useRoomContext } from '@livekit/components-react';
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import { LiveKitRoom, RoomAudioRenderer, useRoomContext, useParticipants } from '@livekit/components-react';
 import type { Room, Participant } from 'livekit-client';
 import { RoomEvent, ConnectionQuality, DisconnectReason, ConnectionErrorReason } from 'livekit-client';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
@@ -13,9 +13,12 @@ import { useMeetingChat } from '../../hooks/useMeetingChat.js';
 import { useMeetingReactions } from '../../hooks/useMeetingReactions.js';
 import { useHorrorPreferences } from '../../hooks/useHorrorPreferences.js';
 import { useHorrorSounds } from '../../hooks/useHorrorSounds.js';
+import { useVisualEffects } from '../../hooks/useVisualEffects.js';
+import { useOmenAgent } from '../../hooks/useOmenAgent.js';
 import { MeetingSidebar, type SidebarTab } from '../chat/MeetingSidebar.js';
 import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
 import { RoomFullModal } from './RoomFullModal.js';
+import { VisualEffectsOverlay } from './VisualEffectsOverlay.js';
 
 const HorrorReactionOverlay = lazy(() =>
   import('../reactions/HorrorReactionOverlay.js').then((m) => ({
@@ -47,10 +50,12 @@ function RoomBridge({ onRoom }: { onRoom: (room: Room | null) => void }) {
 
 function MeetingContent({
   meetingId,
+  roomToken,
   participantName,
   onLeave,
 }: {
   meetingId: string;
+  roomToken: string;
   participantName: string;
   onLeave: () => void;
 }) {
@@ -145,6 +150,39 @@ function MeetingContent({
     setEnabled: setHorrorEnabled,
     setIntensity: setHorrorIntensity,
   } = useHorrorPreferences();
+
+  const liveParticipants = useParticipants();
+  const participantRoster = useMemo(
+    () =>
+      liveParticipants.map((p) => ({
+        identity: p.identity,
+        name: p.name || p.identity,
+      })),
+    [liveParticipants]
+  );
+
+  const visualEffects = useVisualEffects({
+    horrorEnabled,
+    effectiveIntensity: effectiveHorrorIntensity,
+  });
+
+  const omenAgent = useOmenAgent({
+    room,
+    meetingId,
+    roomToken,
+    localParticipantIdentity: room?.localParticipant?.identity ?? '',
+    localParticipantName: participantName,
+    participants: participantRoster,
+    horrorEnabled,
+    horrorIntensity: effectiveHorrorIntensity,
+    prefersReducedMotion,
+    activeVisualEffects: visualEffects.activeEffects,
+    triggerVisualEffect: visualEffects.triggerVisualEffect,
+    stopVisualEffectByType: visualEffects.stopVisualEffectByType,
+    clearAllVisualEffects: visualEffects.clearAllVisualEffects,
+    soundBar,
+    sendReaction,
+  });
 
   const [isStageShaking, setIsStageShaking] = useState(false);
   const stageShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -254,16 +292,19 @@ function MeetingContent({
         </Suspense>
       )}
 
+      {/* OMEN Agent Visual Effects Overlay (GPU-composited, pointer-events-none, z-20) */}
+      <VisualEffectsOverlay effects={visualEffects.activeEffects} />
+
       {/* Main Interactive Stage & Video Grid */}
       <main className={`flex-1 w-full h-[calc(100vh-80px)] overflow-hidden relative ${isStageShaking ? 'animate-omen-stage-shake' : ''}`}>
         {/* Top-left Google Meet-style live time & meeting ID */}
         <div
           aria-label="Meeting time and ID"
-          className="absolute top-4 left-5 z-20 hidden sm:flex items-center gap-2.5 text-xs sm:text-sm font-medium text-neutral-300/90"
+          className="absolute top-4 left-5 z-20 hidden sm:flex items-center gap-2.5 text-xs font-mono text-neutral-300/90"
         >
           <span className="select-none">{clockText}</span>
-          <span className="text-neutral-600 select-none">|</span>
-          <span className="font-mono text-xs text-neutral-400 hover:text-white select-text cursor-text transition-colors">
+          <span className="text-red-500/60 select-none">|</span>
+          <span className="text-xs text-neutral-400 hover:text-white select-text cursor-text transition-colors">
             {meetingId}
           </span>
         </div>
@@ -285,6 +326,12 @@ function MeetingContent({
         onRetryMessage={retryMessage}
         canSend={canSendChat}
         unreadCount={unreadCount}
+        agentState={omenAgent.agentState}
+        agentTimeline={omenAgent.timeline}
+        hasRunningSequence={omenAgent.hasRunningSequence}
+        onAgentOrChatSubmit={omenAgent.handleChatSubmit}
+        onCancelAgentSequence={omenAgent.cancelActiveSequence}
+        onDeactivateAgent={omenAgent.deactivateAgent}
       />
 
       {/* Floating Bottom Control Bar */}
@@ -507,7 +554,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
           setError('ROOM_AT_CAPACITY');
         }
       }}
-      className="w-screen h-screen bg-[#0d0f14] flex flex-col overflow-hidden relative selection:bg-blue-500 selection:text-white"
+      className="w-screen h-screen bg-[#030204] flex flex-col overflow-hidden relative selection:bg-[#dc2626] selection:text-white"
     >
       {/* Synchronize internal room instance */}
       <RoomBridge onRoom={(r) => { roomRef.current = r; }} />
@@ -521,6 +568,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       {/* Main Interactive Stage & Collaboration Components */}
       <MeetingContent
         meetingId={meetingId}
+        roomToken={token}
         participantName={config.participantName}
         onLeave={handleLeave}
       />
