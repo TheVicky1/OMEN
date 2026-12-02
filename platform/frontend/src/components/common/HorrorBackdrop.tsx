@@ -4,14 +4,7 @@ import { BurningSkullCursor } from './BurningSkullCursor.js';
 /** Metallic OMEN wordmark matching the dark horror landing aesthetic */
 export function OmenWordmark({ height = 24 }: { height?: number }) {
   return (
-    <span className="inline-flex items-center gap-2 select-none" aria-label="OMEN">
-      <img
-        src="/favicon.png"
-        alt=""
-        aria-hidden="true"
-        style={{ height: Math.round(height * 1.15), width: Math.round(height * 1.15) }}
-        className="rounded-full object-contain shrink-0"
-      />
+    <span className="inline-flex items-center select-none" aria-label="OMEN">
       <svg
         height={height}
         viewBox="0 0 144 36"
