@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 
 const navLinks = [
@@ -78,7 +78,6 @@ export default function Navbar() {
             className="group inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-b from-[#FF7B24] to-[#F97316] hover:from-[#F97316] hover:to-[#EA580C] text-white font-display font-semibold text-sm rounded-full shrink-0 transition-all duration-200 shadow-[0_2px_12px_rgba(249,115,22,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] hover:shadow-[0_6px_20px_rgba(249,115,22,0.4)] focus-visible:ring-2 focus-visible:ring-coral/40"
           >
             <span>Start a Call</span>
-            <ArrowUpRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.a>
         </div>
 
@@ -143,7 +142,6 @@ export default function Navbar() {
                   className="flex items-center justify-center gap-2 px-4 py-3 bg-coral text-white font-display font-bold text-sm rounded-full shadow-md shadow-coral/20"
                 >
                   <span>Start a Call</span>
-                  <ArrowUpRight size={15} />
                 </a>
               </div>
             </div>
