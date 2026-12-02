@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useId, useRef } from 'react';
 import { BurningSkullCursor } from './BurningSkullCursor.js';
 
 /** Metallic OMEN wordmark matching the dark horror landing aesthetic */
@@ -47,7 +47,7 @@ export function CornerSpiderWeb({ className = '' }: { className?: string }) {
   const angles = [4, 17, 31, 45, 59, 73, 86].map((deg) => (deg * Math.PI) / 180);
   const maxR = 250;
   const rings = [34, 66, 102, 142, 186, 232];
-  const maskId = 'omen-web-fade';
+  const maskId = `omen-web-fade-${useId().replace(/:/g, '')}`;
 
   const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
 
@@ -116,6 +116,7 @@ export function HangingSpider({
   const anchorRef = useRef<HTMLDivElement>(null);
   const pendulumRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
+  const spiderWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let angle = 0; // radians, positive = swung right
@@ -127,6 +128,18 @@ export function HangingSpider({
     let mouseY = -9999;
     let rafId = 0;
     let lastTime = performance.now();
+    let ax = 0;
+    let ay = 0;
+    let hasAnchor = false;
+
+    const updateAnchorRect = () => {
+      const anchorEl = anchorRef.current;
+      if (!anchorEl) return;
+      const rect = anchorEl.getBoundingClientRect();
+      ax = rect.left + rect.width / 2;
+      ay = rect.top;
+      hasAnchor = true;
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       mouseX = e.clientX;
@@ -138,19 +151,27 @@ export function HangingSpider({
       mouseY = -9999;
     };
 
+    updateAnchorRect();
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerleave', handleLeave);
+    window.addEventListener('resize', updateAnchorRect, { passive: true });
+    window.addEventListener('scroll', updateAnchorRect, { passive: true });
 
     const tick = (now: number) => {
+      if (document.hidden) {
+        lastTime = now;
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      const anchorEl = anchorRef.current;
-      if (anchorEl) {
-        const rect = anchorEl.getBoundingClientRect();
-        const ax = rect.left + rect.width / 2;
-        const ay = rect.top;
+      if (!hasAnchor) {
+        updateAnchorRect();
+      }
 
+      if (hasAnchor) {
         const curLen = Math.max(40, threadLength + stretch);
         const sx = ax - Math.sin(angle) * curLen;
         const sy = ay + Math.cos(angle) * curLen;
@@ -210,9 +231,8 @@ export function HangingSpider({
             `M 20 0 Q ${20 + bow} ${activeLen * 0.5} 20 ${activeLen}`
           );
         }
-        const spiderWrap = pendulumRef.current?.querySelector<HTMLElement>('[data-spider-body]');
-        if (spiderWrap) {
-          spiderWrap.style.transform = `translateY(${activeLen - 4}px)`;
+        if (spiderWrapRef.current) {
+          spiderWrapRef.current.style.transform = `translateY(${activeLen - 4}px)`;
         }
       }
 
@@ -225,6 +245,8 @@ export function HangingSpider({
       cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handleLeave);
+      window.removeEventListener('resize', updateAnchorRect);
+      window.removeEventListener('scroll', updateAnchorRect);
     };
   }, [threadLength]);
 
@@ -266,6 +288,7 @@ export function HangingSpider({
 
         {/* Spider attached directly to the tip of the thread */}
         <div
+          ref={spiderWrapRef}
           data-spider-body
           className="absolute top-0 left-1/2 -ml-[15px]"
           style={{ transform: `translateY(${threadLength - 4}px)` }}
@@ -310,7 +333,7 @@ const EMBERS = [
 ];
 
 /** Shared atmospheric horror canvas (blood-crimson aura, grain, embers, spider webs) */
-export function HorrorBackdrop() {
+export const HorrorBackdrop = memo(function HorrorBackdrop() {
   return (
     <>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
@@ -361,5 +384,5 @@ export function HorrorBackdrop() {
       <BurningSkullCursor />
     </>
   );
-}
+});
 

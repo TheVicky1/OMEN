@@ -127,27 +127,35 @@ export function useLocalPreview(): LocalPreviewState {
 
       const bufferLength = analyser.fftSize;
       const dataArray = new Uint8Array(bufferLength);
+      let lastVolume = -1;
+      let lastUpdateTs = 0;
 
-      const updateMeter = () => {
+      const updateMeter = (now: number) => {
         if (!isMountedRef.current || !analyserRef.current) return;
-        if (audioContextRef.current?.state === 'suspended') {
-          audioContextRef.current.resume().catch(() => {});
-        }
-        analyserRef.current.getByteTimeDomainData(dataArray);
+        if (now - lastUpdateTs >= 50) {
+          if (audioContextRef.current?.state === 'suspended') {
+            audioContextRef.current.resume().catch(() => {});
+          }
+          analyserRef.current.getByteTimeDomainData(dataArray);
 
-        let sumSquares = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          const centered = (dataArray[i] - 128) / 128;
-          sumSquares += centered * centered;
+          let sumSquares = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            const centered = (dataArray[i] - 128) / 128;
+            sumSquares += centered * centered;
+          }
+          const rms = Math.sqrt(sumSquares / bufferLength);
+          const normalized = rms < 0.008 ? 0 : Math.min(100, Math.round(rms * 350));
+          if (normalized !== lastVolume) {
+            lastVolume = normalized;
+            setVolumeLevel(normalized);
+          }
+          lastUpdateTs = now;
         }
-        const rms = Math.sqrt(sumSquares / bufferLength);
-        const normalized = rms < 0.008 ? 0 : Math.min(100, Math.round(rms * 350));
-        setVolumeLevel(normalized);
 
         animationFrameRef.current = requestAnimationFrame(updateMeter);
       };
 
-      updateMeter();
+      updateMeter(performance.now());
     } catch (err) {
       console.warn('[OMEN:Preview] AudioContext setup failed:', err);
     }
