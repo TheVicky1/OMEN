@@ -377,6 +377,9 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   const [isLoadingToken, setIsLoadingToken] = useState<boolean>(true);
   const [isRoomFull, setIsRoomFull] = useState<boolean>(false);
   const [isRetryingJoin, setIsRetryingJoin] = useState<boolean>(false);
+  const [hasConnected, setHasConnected] = useState<boolean>(false);
+  const [showRealmCurtain, setShowRealmCurtain] = useState<boolean>(true);
+  const [curtainOpacity, setCurtainOpacity] = useState<number>(1);
 
   const roomRef = useRef<Room | null>(null);
   // Session-scoped cleanup coordinator to prevent cross-meeting state leakage
@@ -385,6 +388,9 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   // Fetch LiveKit Token & wsUrl from Backend Single Source of Truth
   const acquireToken = useCallback(async () => {
     setIsLoadingToken(true);
+    setHasConnected(false);
+    setShowRealmCurtain(true);
+    setCurtainOpacity(1);
     setError(null);
     setIsRoomFull(false);
 
@@ -417,6 +423,21 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
     cleanupCoordinatorRef.current.reset();
     acquireToken();
   }, [acquireToken]);
+
+  // Smoothly dissolve the WELCOME TO THE OMEN'S REALM curtain once LiveKit is connected
+  useEffect(() => {
+    if (!hasConnected) return;
+    const fadeTimer = window.setTimeout(() => {
+      setCurtainOpacity(0);
+    }, 120);
+    const unmountTimer = window.setTimeout(() => {
+      setShowRealmCurtain(false);
+    }, 850);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(unmountTimer);
+    };
+  }, [hasConnected]);
 
   // Centralized Exit Handler: coordinates async teardown before routing away
   const handleLeave = useCallback(async () => {
@@ -540,6 +561,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       connect={true}
       video={config.initialCamera}
       audio={config.initialMicrophone}
+      onConnected={() => setHasConnected(true)}
       onDisconnected={(reason?: DisconnectReason) => {
         roomRef.current = null;
         if (reason === DisconnectReason.USER_REJECTED) {
@@ -567,8 +589,41 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       {/* Remote Audio Track Pipeline */}
       <RoomAudioRenderer />
 
-      {/* Connection State Monitor */}
-      <RoomConnectionManager onRejoin={handleRejoin} onExit={handleLeave} />
+      {/* Connection State Monitor (suppressed until initial connection completes) */}
+      <RoomConnectionManager
+        isInitialConnecting={!hasConnected}
+        onRejoin={handleRejoin}
+        onExit={handleLeave}
+      />
+
+      {/* Smooth Realm Entry Curtain (stays visible until WebRTC handshake completes, then fades out cleanly) */}
+      {showRealmCurtain && (
+        <div
+          aria-hidden={!hasConnected ? undefined : true}
+          className="fixed inset-0 z-[100] bg-[#030204] text-white flex flex-col items-center justify-center p-6 overflow-hidden transition-opacity duration-700 ease-out"
+          style={{
+            opacity: curtainOpacity,
+            pointerEvents: hasConnected ? 'none' : 'all',
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse 48% 34% at 50% 50%, rgba(165, 14, 24, 0.42) 0%, rgba(85, 8, 16, 0.24) 45%, rgba(3, 2, 4, 0) 78%)',
+            }}
+          />
+          <div className="text-center relative z-10">
+            <h2
+              className="text-lg sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#F5EFE6] drop-shadow-[0_0_24px_rgba(220,38,38,0.6)]"
+              style={{ fontFamily: '"Cinzel", Georgia, serif' }}
+            >
+              WELCOME TO THE OMEN&apos;S REALM
+            </h2>
+          </div>
+        </div>
+      )}
 
       {/* Main Interactive Stage & Collaboration Components */}
       <MeetingContent

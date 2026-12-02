@@ -5,10 +5,19 @@ import { WifiOff, RefreshCw } from 'lucide-react';
 interface RoomConnectionManagerProps {
   onRejoin: () => void;
   onExit: () => void;
+  isInitialConnecting?: boolean;
 }
 
-export function RoomConnectionManager({ onRejoin, onExit }: RoomConnectionManagerProps) {
+export function RoomConnectionManager({
+  onRejoin,
+  onExit,
+  isInitialConnecting = false,
+}: RoomConnectionManagerProps) {
   const connectionState = useConnectionState();
+
+  if (isInitialConnecting) {
+    return null;
+  }
 
   if (connectionState === ConnectionState.Reconnecting) {
     return (
