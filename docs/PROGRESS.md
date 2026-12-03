@@ -21,7 +21,7 @@
 ## Roadmap & Milestones
 
 ### Landing Page UX, Content & Horror Atmosphere Refinements
-- [x] Author specifications under `docs/specs/06-landing-rethink/`: `requirements.md`, `design.md`, `tasks.md`, `test-plan.md`.
+- [x] Author specifications under `.kiro/specs/06-landing-rethink/`: `requirements.md`, `design.md`, `tasks.md`, `test-plan.md`.
 - [x] Enhanced photographic contrast and edge alignment for the hanging "SUMMON OMEN" talisman banner (`HangingSummonProp.tsx`).
 - [x] Refreshed DualReality content to directly contrast a believable meeting against the director's invisible orchestration layer (`DualReality.tsx`).
 - [x] Scripted supernatural trap sequences with immersive audio/visual/chat cues in Encounters (`Encounters.tsx`).
@@ -33,17 +33,17 @@
 ### Final creative landing overhaul — specification stage
 - [x] Read-only Git/source/prior-phase audit; fresh baseline40 tests, typecheck and production build pass (exit0).
 - [x] Live Möbius browser forensics:86 reference screenshots across three isolated Chromium passes; desktop/tablet/mobile, hover, sticky, reverse scroll, menu/media/FAQ evidence. Actual observations and limitations recorded separately from design proposals.
-- [x] Fresh OMEN desktop/mobile audit:16 captures; focused visual blueprint, asset gate, defect log and requirements/tasks/test plan in `docs/specs/11-mobius-inspired-final-overhaul/`.
+- [x] Fresh OMEN desktop/mobile audit:16 captures; focused visual blueprint, asset gate, defect log and requirements/tasks/test plan in `.kiro/specs/11-mobius-inspired-final-overhaul/`.
 - [x] Implemented Daylight Landing Page creative overhaul under `omen-light/` with Archivo Black typography, translucent glass navbar, balanced Features proportions, zero-delay card hover micro-animations, and monumental footer watermark.
 
 ### Targeted landing structural correction
-- [x] Audited Product Tour/Simulator/Universe source and documented focused three-section specification in `docs/specs/10-landing-structural-correction/`.
-- [x] Checkpoint A approved and completed: four focused Tour demonstrations; 40 tests, typecheck/build, 158 Tour browser checks / 18 screenshots, 85 Phase 1 and 150 Phase 2 regression checks passed. See `docs/specs/10-landing-structural-correction/checkpoint-a-report.md`.
+- [x] Audited Product Tour/Simulator/Universe source and documented focused three-section specification in `.kiro/specs/10-landing-structural-correction/`.
+- [x] Checkpoint A approved and completed: four focused Tour demonstrations; 40 tests, typecheck/build, 158 Tour browser checks / 18 screenshots, 85 Phase 1 and 150 Phase 2 regression checks passed. See `.kiro/specs/10-landing-structural-correction/checkpoint-a-report.md`.
 - [ ] B/C await separate approval. Simulator/Universe and other excluded source unchanged. Prior Phase 3 Privacy/FAQ/CTA remains unimplemented. Referenced screenshots unavailable; no comparison claimed. No Git publication/deployment.
 
 ### Premium Landing Phase 3
 - [x] Inspected current Git/source, Phase 1/2 implementation reports and relevant components/tokens. Baseline typecheck, 39 tests and production build passed (exit 0).
-- [x] Drafted focused requirements/design/tasks/test plan in `docs/specs/09-landing-premium-phase-3/`.
+- [x] Drafted focused requirements/design/tasks/test plan in `.kiro/specs/09-landing-premium-phase-3/`.
 - [ ] Explicit specification review required by skill; production edits have not begun. CTA handoff needs a real platform URL rather than existing simulated email success.
 
 ### Premium Landing Phase 2
@@ -51,17 +51,17 @@
 - [x] Baseline typecheck and 31/31 tests pass (exit 0).
 - [x] Simulator refinement: 100 browser checks across six widths, six focused tests, full baseline suite and build verified. Portrait intrinsic-sizing defect corrected.
 - [x] Universe editorial composition and settled motion complete; final verification: 39 tests, typecheck/build, 150 Phase 2 browser checks / 23 screenshots, 85 Phase 1 regression checks / 25 screenshots. All passed.
-- [x] Phase 1/excluded source unchanged against baseline. Report: `docs/specs/08-landing-premium-phase-2/implementation-report.md`. No staging, commits, pushes or deployment; stopped before Phase 3.
+- [x] Phase 1/excluded source unchanged against baseline. Report: `.kiro/specs/08-landing-premium-phase-2/implementation-report.md`. No staging, commits, pushes or deployment; stopped before Phase 3.
 
 ### Premium Landing Phase 1 — audit and specification
 - [x] Inspected untracked `omen-landing-light/`, branch state, remote comparison, component architecture, motion, assets and baseline tests.
-- [x] Drafted `docs/specs/07-landing-premium-phase-1/` audit, requirements, design, tasks and test plan.
+- [x] Drafted `.kiro/specs/07-landing-premium-phase-1/` audit, requirements, design, tasks and test plan.
 - [x] Baseline build/typecheck and existing tests passed (exit 0; 22 tests).
 - [x] Repaired visual QA with fresh headless Chrome and isolated profiles on local Vite port 5175; original supplied screenshots remain unavailable.
 - [x] Explicit user approval received; safe `feat/landing-premium-phase-1` branch created without staging, commits or pushes.
 - [x] Milestones A–C implemented: scoped foundation/navbar, flat hero chain, synchronized Product Tour.
 - [x] Final verification: typecheck/build exit 0; 31/31 tests; 85 browser checks and 25 screenshots across six viewport sizes. No runtime exceptions recorded.
-- [x] Report and limits: `docs/specs/07-landing-premium-phase-1/implementation-report.md`. No commits, pushes, deployment or Phase 2 changes.
+- [x] Report and limits: `.kiro/specs/07-landing-premium-phase-1/implementation-report.md`. No commits, pushes, deployment or Phase 2 changes.
 
 ### Landing PR #7 — Lockfile correction
 - [x] Reproduced stale Three.js declarations in the lockfile and regenerated it with `npm install`.
@@ -71,12 +71,12 @@
 - [x] Repository boundary inspection and git safety verification
 - [x] Antigravity workspace configuration (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `.agents/agents/`, `.agents/hooks.json`)
 - [x] Living documentation system (`docs/PROJECT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `PROGRESS.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`)
-- [x] Spec-driven development template system (`docs/specs/`)
+- [x] Spec-driven development template system (`.kiro/specs/`)
 - [x] Scaffolding `platform/` boundary directory
 - [x] Explicit user sign-off and push to GitHub `main`
 
 ### Milestone 1: Platform Foundation & Secure LiveKit Token Service
-- [x] Specification: `docs/specs/01-platform-foundation/` (Requirements, Design, Tasks, Test Plan authored and audited)
+- [x] Specification: `.kiro/specs/01-platform-foundation/` (Requirements, Design, Tasks, Test Plan authored and audited)
 - [x] User Approval Gate
 - [x] Setup `platform/` workspace directory structure with React 19 + Vite 6 + Tailwind CSS 3.4
 - [x] Setup lightweight token server (Node.js + Express + `livekit-server-sdk` + Zod)
@@ -84,7 +84,7 @@
 - [x] Milestone review, 100% test pass rate (21/21 tests), and production build verification
 
 ### Milestone 2: Meeting Room & Core Media Controls
-- [x] Specification: `docs/specs/02-meeting-media-controls/` and `.kiro/specs/02-meeting-media-controls/`
+- [x] Specification: `.kiro/specs/02-meeting-media-controls/` and `.kiro/specs/02-meeting-media-controls/`
 - [x] User Approval Gate
 - [x] TASK-01: Install LiveKit SDK (`@livekit/components-react`, `livekit-client`, `lucide-react`) with dependency tree validation
 - [x] TASK-02: Implement URL routing & UUID v4 validator (`useRoomRouter`, `uuid.ts`) decoupled from LiveKit
@@ -103,7 +103,7 @@
 - [x] TASK-15: Multi-Participant Live SFU Verification & Cloud Credentials Setup (Verified with 2 automated Google Chrome browser clients connecting to LiveKit Cloud `wss://omen-wk3i0o71.livekit.cloud`)
 
 ### Milestone 3: Real-Time Collaboration & Scheduling
-- [x] Specification: `docs/specs/03-real-time-collaboration/` and `.kiro/specs/03-real-time-collaboration/`
+- [x] Specification: `.kiro/specs/03-real-time-collaboration/` and `.kiro/specs/03-real-time-collaboration/`
 - [x] User Approval Gate
 - [x] TASK-01: Architecture inspection and environment validation (`npm run typecheck --prefix platform`)
 - [x] TASK-02: Kiro Specification authoring and indexation
@@ -121,7 +121,7 @@
 - [x] TASK-14: Audit Hardening — Implement Explicit Chat Retry with UUID Preservation, Reaction Timer Concurrency Guards, and Strict Calendar Validation
 
 ### Milestone 4: End-to-End Hardening & Production Polish
-- [x] Specification: `docs/specs/04-e2e-hardening/` and `.kiro/specs/04-e2e-hardening/` (Requirements, Design, Traceability Matrix, Tasks, Test Plan authored and synchronized)
+- [x] Specification: `.kiro/specs/04-e2e-hardening/` and `.kiro/specs/04-e2e-hardening/` (Requirements, Design, Traceability Matrix, Tasks, Test Plan authored and synchronized)
 - [x] User Approval Gate: Refined specification with 3 implementation cautions approved by user
 - [x] TASK-403: Implement Application & Scoped Stage Error Boundaries (`ErrorBoundary.tsx`, `StageErrorBoundary.tsx`, `ErrorBoundary.test.tsx`) with immediate track release, sanitized token logs, and stage reset
 - [x] TASK-404: Implement Production Code-Splitting & Vite Manual Chunking (`manualChunks` in `vite.config.ts`, lazy modals via `Suspense`, zero chunk warnings) and Automated Budget Enforcement (`verify-bundle-budgets.mjs`)
@@ -129,10 +129,10 @@
 - [x] TASK-406: Implement Responsive Layout Hardening for 375px mobile viewports (100dvh full drawer, 1-col grid, scrollable controls, zero document horizontal overflow)
 - [x] TASK-407: Author Automated End-to-End Verification Suite (`verify-e2e-scenarios.mjs`, 23/23 assertions passing headlessly) covering happy path, failure states & permissions degradation, focus trapping / a11y, and 375px mobile responsiveness
 - [x] TASK-408: Final Multi-Browser Live SFU Verification (`verify-two-browsers-sfu.mjs`, 9/9 checkpoints confirmed on `wss://omen-wk3i0o71.livekit.cloud`)
-- [x] TASK-409: Living Documentation & Specification Synchronization (`PROGRESS.md`, `CHANGELOG.md`, `TESTING.md`, `docs/specs/04-e2e-hardening/`, `.kiro/specs/04-e2e-hardening/`)
+- [x] TASK-409: Living Documentation & Specification Synchronization (`PROGRESS.md`, `CHANGELOG.md`, `TESTING.md`, `.kiro/specs/04-e2e-hardening/`, `.kiro/specs/04-e2e-hardening/`)
 
 ### Milestone 5: Layer 1 Finalization & Formal Sign-Off
-- [x] Specification: `docs/specs/05-layer-1-finalization/` and `.kiro/specs/05-layer-1-finalization/` (Requirements, Design, Tasks, Test Plan authored and synchronized with 100% byte-for-byte parity)
+- [x] Specification: `.kiro/specs/05-layer-1-finalization/` and `.kiro/specs/05-layer-1-finalization/` (Requirements, Design, Tasks, Test Plan authored and synchronized with 100% byte-for-byte parity)
 - [x] User Approval Gate: Comprehensive M5 specification approved by user
 - [x] TASK-503: Audio-Only VideoGrid Placeholder Representation (`withPlaceholder: true`, avatar initials fallback, speaking border glow, and microphone mute badge)
 - [x] TASK-504: WebRTC Connection Quality Indicators (`ConnectionQualityBadge` with `useConnectionQualityIndicator`, 3-bar signal icons, explicit server-uplink tooltips for local/remote participants, and status alerts)
@@ -160,9 +160,9 @@
 - Merged cleanly into `main` at `ff222e1`.
 
 ## Signature Cinematic Opening (Landing Page) — 2026-11-20
-- **Specification & Design**: Authored specification under `docs/specs/05-signature-cinematic-opening/` covering 12-frame source GIF audit, lossless sprite atlas, audio synchronization, and lifecycle safety.
-- **Motion & Color Revision**: Replaced stepped atlas playback with locally rendered RIFE v4.6 neural-interpolated 60 fps H.264 reference video (252 frames, 4.2s, 200,809 bytes) preserving original key poses with enhanced crimson contrast and shadow definition (`docs/specs/05-signature-cinematic-opening/motion-revision/verification.md`).
-- **Placement**: Per product direction, bypassed initial auto-playing page-entry sequence; cinematic relocated to interactive "Trigger Full Possession" action within the Call Simulator (`docs/specs/05-signature-cinematic-opening/possession-relocation/verification.md`).
+- **Specification & Design**: Authored specification under `.kiro/specs/05-signature-cinematic-opening/` covering 12-frame source GIF audit, lossless sprite atlas, audio synchronization, and lifecycle safety.
+- **Motion & Color Revision**: Replaced stepped atlas playback with locally rendered RIFE v4.6 neural-interpolated 60 fps H.264 reference video (252 frames, 4.2s, 200,809 bytes) preserving original key poses with enhanced crimson contrast and shadow definition (`.kiro/specs/05-signature-cinematic-opening/motion-revision/verification.md`).
+- **Placement**: Per product direction, bypassed initial auto-playing page-entry sequence; cinematic relocated to interactive "Trigger Full Possession" action within the Call Simulator (`.kiro/specs/05-signature-cinematic-opening/possession-relocation/verification.md`).
 - **Verification Evidence**:
   - *Automated Tests*: 21 node lifecycle and regression tests passing.
   - *Static Analysis & Build*: Clean `tsc --noEmit` and Vite production build (exit code 0).
@@ -172,12 +172,12 @@
 
 ## Daylight monumental footer — 2026-11-25
 - Inspected existing dirty worktree, omen-light footer, local fonts/tokens and Framer Motion. Verified GitHub from origin; no Privacy route found.
-- Drafted docs/specs/12-daylight-monumental-footer/{requirements,design,tasks,test-plan}.md. Awaiting specification approval required by Rule 3; no production code changed or implementation verification claimed.
+- Drafted .kiro/specs/12-daylight-monumental-footer/{requirements,design,tasks,test-plan}.md. Awaiting specification approval required by Rule 3; no production code changed or implementation verification claimed.
 
 ## Daylight monumental footer implementation — 2026-11-25
 - Approved footer implemented; typecheck and build passed (exit 0). Installed font metrics calculate 93.132% inner-width text.
 - Browser host unavailable; native Chrome loaded the footer accessibility content but reliable visual/interaction checks could not be completed.
-- Concurrent edit replaced the implemented Footer.tsx and removed Footer.css during verification. Preserved both versions in /private/tmp/omen-footer-approved-implementation; awaiting user decision before restoring. See docs/specs/12-daylight-monumental-footer/verification.md.
+- Concurrent edit replaced the implemented Footer.tsx and removed Footer.css during verification. Preserved both versions in /private/tmp/omen-footer-approved-implementation; awaiting user decision before restoring. See .kiro/specs/12-daylight-monumental-footer/verification.md.
 
 ## Daylight Typography & Section Heading Refinement — 2026-11-25
 - Installed and self-hosted authentic **Archivo Black** via `@fontsource/archivo-black` (`font-display: swap`, WOFF2/WOFF).

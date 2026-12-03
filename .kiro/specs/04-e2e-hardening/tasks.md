@@ -13,7 +13,7 @@ Every implementation task defines its own standalone unit/integration test requi
 
 | Task ID | Stage | Description | Target Files | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`TASK-401`** | **Specification** | Author & synchronize complete Milestone 4 specifications across `docs/specs/` and `.kiro/specs/` | `docs/specs/04-*`, `.kiro/specs/04-*` | None | [x] Completed |
+| **`TASK-401`** | **Specification** | Author & synchronize complete Milestone 4 specifications across `.kiro/specs/` and `.kiro/specs/` | `.kiro/specs/04-*`, `.kiro/specs/04-*` | None | [x] Completed |
 | **`TASK-402`** | **Approval Gate** | Present refined M4 specification to user and await explicit written authorization | Conversation | `TASK-401` | [x] Completed |
 | **`TASK-403`** | **Implementation** | Implement Application & Scoped Stage Error Boundaries with track release & stage reset | `platform/frontend/src/components/common/` | `TASK-402` | [x] Completed |
 | **`TASK-404`** | **Implementation** | Implement Production Code-Splitting & Vite Manual Chunking with Automated Budget Enforcement | `platform/frontend/src/components/room/MeetingRoom.tsx`, `platform/frontend/vite.config.ts`, `platform/scripts/verify-bundle-budgets.mjs` | `TASK-402` | [x] Completed |
@@ -138,7 +138,7 @@ Every implementation task defines its own standalone unit/integration test requi
   - `docs/PROGRESS.md`
   - `docs/CHANGELOG.md`
   - `docs/TESTING.md`
-  - `docs/specs/04-e2e-hardening/`
+  - `.kiro/specs/04-e2e-hardening/`
   - `.kiro/specs/04-e2e-hardening/`
 - **Acceptance Criteria:**
   1. All Milestone 4 tasks marked completed.

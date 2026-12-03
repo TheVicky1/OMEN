@@ -22,7 +22,7 @@ Within `omen-landing-light/`:
 4. `scripts/verify-tour-correction.mjs` — new isolated Chromium/CDP responsive, interaction and screenshot harness.
 5. `scripts/verify-phase-one.mjs` — adapts old Tour selectors and control locations to the approved structure. Keeps Navbar/carousel assertions and equivalent Tour functional assertions.
 
-Documentation updated: `docs/specs/10-landing-structural-correction/{design.md,tasks.md,checkpoint-a-report.md}`, `docs/PROGRESS.md`, `docs/CHANGELOG.md`, `docs/specs/README.md`.
+Documentation updated: `.kiro/specs/10-landing-structural-correction/{design.md,tasks.md,checkpoint-a-report.md}`, `docs/PROGRESS.md`, `docs/CHANGELOG.md`, `.kiro/specs/README.md`.
 
 No new raster assets, fonts, dependencies or configuration changes. Existing image-provenance limitations from Phase 2 remain; no new licensing claim is made. Existing legacy Tour CSS in phase-one.css was left untouched to avoid combining this checkpoint with shared stylesheet cleanup.
 

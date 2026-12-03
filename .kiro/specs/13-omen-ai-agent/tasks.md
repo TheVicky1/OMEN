@@ -1,7 +1,7 @@
 # OMEN — Autonomous AI Meeting Agent: Implementation Tasks
 
 ## Phase A — Repository Audit & Specification
-- [x] `TASK-AGT-00`: Audit existing chat, reaction, sound bar, LiveKit transport, and backend token/auth services; author `requirements.md`, `design.md`, `tasks.md`, and `test-plan.md` under `docs/specs/13-omen-ai-agent/`.
+- [x] `TASK-AGT-00`: Audit existing chat, reaction, sound bar, LiveKit transport, and backend token/auth services; author `requirements.md`, `design.md`, `tasks.md`, and `test-plan.md` under `.kiro/specs/13-omen-ai-agent/`.
 
 ## Phase B — Agent Lifecycle & Capability Registry (Frontend Core)
 - [ ] `TASK-AGT-01`: Create `platform/frontend/src/services/agent/lifecycle.ts` with `AgentState` (`dormant | active | deactivating`), configurable activation/deactivation phrases, and strict non-false-positive matching.
