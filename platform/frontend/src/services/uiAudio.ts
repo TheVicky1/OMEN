@@ -3,9 +3,10 @@
  * - Lowest-latency interactive Web Audio API context (`latencyHint: 'interactive'`)
  * - Automatic leading-silence / MP3-padding onset detection (`source.start(now, onsetSec)`)
  *   so transients hit on the exact millisecond of user interaction
- * - Priority-tiered preloading: small crisp UI sounds decode before large multi-second FX
+ * - Priority-tiered preloading with `import.meta.env.BASE_URL` path resolution
  * - DynamicsCompressor mastering stage for crisp transients and zero clipping
  * - Sample-accurate duration capping + smooth fade-out envelopes
+ * - Respects user `muted`, `masterVolume`, and `horrorEnabled` preferences
  * - Single-instance hover replacement with cooldown to prevent audio stacking
  */
 
@@ -42,235 +43,279 @@ export type PlatformUiSound =
   | 'calendarTick'
   | 'inviteConfirm';
 
+export type UiSoundCategory = 'ui' | 'horror';
+
 interface UiSoundConfig {
-  src: string;
+  file: string;
   defaultVolume: number;
   /** Maximum playback duration in ms (prevents overly long raw files from lingering) */
   maxDurationMs: number;
   /** Smooth fade-out tail in ms before stopping */
   fadeOutMs: number;
-  /** Tier 1 = small/instant UI sounds decoded immediately; Tier 2 = deferred large files */
+  /** Tier 1 = small/instant UI sounds decoded immediately; Tier 2 = deferred atmospheric/FX */
   priority: 1 | 2;
+  /** 'horror' sounds are suppressed when horrorEnabled is false */
+  category: UiSoundCategory;
+}
+
+export function resolveSoundUrl(file: string): string {
+  const rawBase =
+    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
+      ? import.meta.env.BASE_URL
+      : '/';
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const cleanFile = file.replace(/^\/+/, '');
+  return `${normalizedBase}sounds/${cleanFile}`;
 }
 
 const UI_SOUND_CONFIG: Record<PlatformUiSound, UiSoundConfig> = {
   click: {
-    src: '/sounds/ui-click.mp3',
+    file: 'ui-click.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 280,
     fadeOutMs: 80,
     priority: 1,
+    category: 'ui',
   },
   hover: {
-    src: '/sounds/ui-hover.mp3',
+    file: 'ui-hover.mp3',
     defaultVolume: 0.34,
     maxDurationMs: 320,
     fadeOutMs: 120,
     priority: 1,
+    category: 'ui',
   },
   latch: {
-    src: '/sounds/model-latch.mp3',
+    file: 'model-latch.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 680,
     fadeOutMs: 120,
     priority: 1,
+    category: 'ui',
   },
   error: {
-    src: '/sounds/ui-error.mp3',
+    file: 'ui-error.mp3',
     defaultVolume: 0.78,
     maxDurationMs: 1200,
     fadeOutMs: 300,
     priority: 1,
+    category: 'ui',
   },
   ctaHoverSurge: {
-    src: '/sounds/cta-hover-surge.mp3',
+    file: 'cta-hover-surge.mp3',
     defaultVolume: 0.55,
     maxDurationMs: 1100,
     fadeOutMs: 350,
     priority: 1,
+    category: 'horror',
   },
   scheduleOpen: {
-    src: '/sounds/schedule-open.mp3',
+    file: 'schedule-open.mp3',
     defaultVolume: 0.75,
     maxDurationMs: 750,
     fadeOutMs: 180,
     priority: 1,
+    category: 'ui',
   },
   joinLock: {
-    src: '/sounds/join-room-lock.mp3',
+    file: 'join-room-lock.mp3',
     defaultVolume: 0.82,
     maxDurationMs: 1100,
     fadeOutMs: 250,
     priority: 1,
+    category: 'ui',
   },
   invalidStatic: {
-    src: '/sounds/invalid-link-static.mp3',
+    file: 'invalid-link-static.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 1400,
     fadeOutMs: 350,
     priority: 1,
+    category: 'ui',
   },
   deviceSwitch: {
-    src: '/sounds/device-switch.mp3',
+    file: 'device-switch.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 550,
     fadeOutMs: 150,
     priority: 1,
+    category: 'ui',
   },
   micToggle: {
-    src: '/sounds/mic-toggle.mp3',
+    file: 'mic-toggle.mp3',
     defaultVolume: 0.78,
     maxDurationMs: 480,
     fadeOutMs: 120,
     priority: 1,
+    category: 'ui',
   },
   camToggle: {
-    src: '/sounds/cam-toggle.mp3',
+    file: 'cam-toggle.mp3',
     defaultVolume: 0.78,
     maxDurationMs: 480,
     fadeOutMs: 120,
     priority: 1,
+    category: 'ui',
   },
   copyLinkPing: {
-    src: '/sounds/open-link-ping.mp3',
+    file: 'open-link-ping.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 750,
     fadeOutMs: 200,
     priority: 1,
+    category: 'ui',
   },
   pickerOpen: {
-    src: '/sounds/picker-open.mp3',
+    file: 'picker-open.mp3',
     defaultVolume: 0.68,
     maxDurationMs: 650,
     fadeOutMs: 180,
     priority: 1,
+    category: 'ui',
   },
   reconnectingPing: {
-    src: '/sounds/connect-ping.mp3',
+    file: 'connect-ping.mp3',
     defaultVolume: 0.65,
     maxDurationMs: 1100,
     fadeOutMs: 280,
     priority: 1,
+    category: 'ui',
   },
   tabSwitch: {
-    src: '/sounds/tab-switch.mp3',
+    file: 'tab-switch.mp3',
     defaultVolume: 0.68,
     maxDurationMs: 380,
     fadeOutMs: 100,
     priority: 1,
+    category: 'ui',
   },
   chatSend: {
-    src: '/sounds/chat-send.mp3',
+    file: 'chat-send.mp3',
     defaultVolume: 0.74,
     maxDurationMs: 360,
     fadeOutMs: 80,
     priority: 1,
+    category: 'ui',
   },
   fxGlitch: {
-    src: '/sounds/fx-glitch.mp3',
+    file: 'fx-glitch.mp3',
     defaultVolume: 0.68,
     maxDurationMs: 1400,
     fadeOutMs: 320,
     priority: 1,
+    category: 'horror',
   },
   calendarTick: {
-    src: '/sounds/calendar-tick.mp3',
+    file: 'calendar-tick.mp3',
     defaultVolume: 0.65,
     maxDurationMs: 380,
     fadeOutMs: 100,
     priority: 1,
+    category: 'ui',
   },
   inviteConfirm: {
-    src: '/sounds/invite-confirm.mp3',
+    file: 'invite-confirm.mp3',
     defaultVolume: 0.78,
     maxDurationMs: 950,
     fadeOutMs: 250,
     priority: 1,
+    category: 'ui',
   },
   agentSummon: {
-    src: '/sounds/agent-summon.mp3',
+    file: 'agent-summon.mp3',
     defaultVolume: 0.78,
     maxDurationMs: 1800,
     fadeOutMs: 450,
     priority: 1,
+    category: 'horror',
   },
-  // Tier 2: Larger multi-second files deferred slightly so Tier 1 UI sounds decode instantaneously
   startImpact: {
-    src: '/sounds/start-meeting-impact.mp3',
+    file: 'start-meeting-impact.mp3',
     defaultVolume: 0.85,
     maxDurationMs: 1800,
     fadeOutMs: 450,
     priority: 2,
+    category: 'horror',
   },
   spiderScurry: {
-    src: '/sounds/spider-scurry.mp3',
+    file: 'spider-scurry.mp3',
     defaultVolume: 0.45,
     maxDurationMs: 1200,
     fadeOutMs: 350,
     priority: 2,
+    category: 'horror',
   },
   cctvCameraOn: {
-    src: '/sounds/cctv-camera-on.mp3',
+    file: 'cctv-camera-on.mp3',
     defaultVolume: 0.62,
     maxDurationMs: 1400,
     fadeOutMs: 350,
     priority: 2,
+    category: 'ui',
   },
   enterRealmSwell: {
-    src: '/sounds/enter-realm-swell.mp3',
+    file: 'enter-realm-swell.mp3',
     defaultVolume: 0.85,
     maxDurationMs: 6500,
     fadeOutMs: 1800,
     priority: 2,
+    category: 'horror',
   },
   screenshareToggle: {
-    src: '/sounds/screenshare-toggle.mp3',
+    file: 'screenshare-toggle.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 950,
     fadeOutMs: 250,
     priority: 2,
+    category: 'ui',
   },
   leaveCall: {
-    src: '/sounds/leave-call.mp3',
+    file: 'leave-call.mp3',
     defaultVolume: 0.82,
     maxDurationMs: 1300,
     fadeOutMs: 350,
     priority: 2,
+    category: 'ui',
   },
   disconnectedTone: {
-    src: '/sounds/disconnected-tone.mp3',
+    file: 'disconnected-tone.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 1600,
     fadeOutMs: 450,
     priority: 2,
+    category: 'ui',
   },
   chatReceive: {
-    src: '/sounds/chat-receive.mp3',
+    file: 'chat-receive.mp3',
     defaultVolume: 0.68,
     maxDurationMs: 750,
     fadeOutMs: 200,
     priority: 2,
+    category: 'ui',
   },
   participantJoin: {
-    src: '/sounds/participant-join.mp3',
+    file: 'participant-join.mp3',
     defaultVolume: 0.65,
     maxDurationMs: 1100,
     fadeOutMs: 280,
     priority: 2,
+    category: 'ui',
   },
   fxFlash: {
-    src: '/sounds/fx-flash.mp3',
+    file: 'fx-flash.mp3',
     defaultVolume: 0.78,
     maxDurationMs: 1100,
     fadeOutMs: 320,
     priority: 2,
+    category: 'horror',
   },
   fxHeartbeat: {
-    src: '/sounds/fx-heartbeat.mp3',
+    file: 'fx-heartbeat.mp3',
     defaultVolume: 0.72,
     maxDurationMs: 2400,
     fadeOutMs: 550,
     priority: 2,
+    category: 'horror',
   },
 };
 
@@ -280,12 +325,75 @@ interface DecodedEntry {
   onsetSec: number;
 }
 
+export interface UiAudioPreferences {
+  muted: boolean;
+  masterVolume: number;
+  horrorEnabled: boolean;
+}
+
+const SOUND_PREFS_KEY = 'omen:sound-preferences';
+const HORROR_PREFS_KEY = 'omen:horror-preferences';
+
+function readInitialPreferences(): UiAudioPreferences {
+  const defaults: UiAudioPreferences = {
+    muted: false,
+    masterVolume: 0.8,
+    horrorEnabled: true,
+  };
+  if (typeof window === 'undefined' || !window.localStorage) return defaults;
+  try {
+    const soundRaw = window.localStorage.getItem(SOUND_PREFS_KEY);
+    if (soundRaw) {
+      const parsed = JSON.parse(soundRaw) as { muted?: unknown; masterVolume?: unknown };
+      if (typeof parsed.muted === 'boolean') defaults.muted = parsed.muted;
+      if (typeof parsed.masterVolume === 'number' && Number.isFinite(parsed.masterVolume)) {
+        defaults.masterVolume = Math.max(0, Math.min(1, parsed.masterVolume));
+      }
+    }
+    const horrorRaw = window.localStorage.getItem(HORROR_PREFS_KEY);
+    if (horrorRaw) {
+      const parsed = JSON.parse(horrorRaw) as { enabled?: unknown };
+      if (typeof parsed.enabled === 'boolean') defaults.horrorEnabled = parsed.enabled;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return defaults;
+}
+
+let currentPreferences: UiAudioPreferences = readInitialPreferences();
+
+export function setUiAudioPreferences(partial: Partial<UiAudioPreferences>): void {
+  currentPreferences = {
+    muted: typeof partial.muted === 'boolean' ? partial.muted : currentPreferences.muted,
+    masterVolume:
+      typeof partial.masterVolume === 'number' && Number.isFinite(partial.masterVolume)
+        ? Math.max(0, Math.min(1, partial.masterVolume))
+        : currentPreferences.masterVolume,
+    horrorEnabled:
+      typeof partial.horrorEnabled === 'boolean' ? partial.horrorEnabled : currentPreferences.horrorEnabled,
+  };
+}
+
+export function getUiAudioPreferences(): UiAudioPreferences {
+  return { ...currentPreferences };
+}
+
+function isSoundAllowed(sound: PlatformUiSound): boolean {
+  if (currentPreferences.muted || currentPreferences.masterVolume <= 0) return false;
+  if (UI_SOUND_CONFIG[sound].category === 'horror' && !currentPreferences.horrorEnabled) {
+    return false;
+  }
+  return true;
+}
+
 let ctx: AudioContext | null = null;
 let masterComp: DynamicsCompressorNode | null = null;
 let uiGain: GainNode | null = null;
 
 const decodedBuffers = new Map<PlatformUiSound, DecodedEntry>();
 const audioElementsPool = new Map<PlatformUiSound, HTMLAudioElement[]>();
+const activeSoundInstances = new Map<PlatformUiSound, Set<{ source: AudioBufferSourceNode; gain: GainNode }>>();
 let preloaded = false;
 let initialized = false;
 
@@ -324,7 +432,7 @@ function ensureContext(): AudioContext | null {
  * Scans PCM samples to skip leading MP3 encoder padding and silence,
  * returning an onset offset in seconds (backed off 2ms for a click-free attack).
  */
-function findOnsetOffsetSec(buffer: AudioBuffer): number {
+export function findOnsetOffsetSec(buffer: AudioBuffer): number {
   const threshold = 0.008; // ~ -42 dBFS
   const sampleRate = buffer.sampleRate || 44100;
   const maxScanSamples = Math.min(buffer.length, Math.floor(sampleRate * 1.5));
@@ -341,20 +449,16 @@ function findOnsetOffsetSec(buffer: AudioBuffer): number {
 }
 
 function decodeSoundAsset(key: PlatformUiSound, audioCtx: AudioContext | null): void {
-  const { src, priority } = UI_SOUND_CONFIG[key];
+  const url = resolveSoundUrl(UI_SOUND_CONFIG[key].file);
 
-  fetch(src)
+  fetch(url)
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.arrayBuffer();
     })
     .then((buf) => {
       if (!audioCtx) return;
-      // For large multi-second Tier 2 files, only decode the first 160 KB (~5-8s of audio,
-      // or 320 KB for enterRealmSwell) so the browser never stalls decoding 200+ seconds of unused tail PCM.
-      const maxSliceBytes = key === 'enterRealmSwell' ? 327680 : 163840;
-      const slice = priority === 2 && buf.byteLength > maxSliceBytes ? buf.slice(0, maxSliceBytes) : buf;
-      return audioCtx.decodeAudioData(slice);
+      return audioCtx.decodeAudioData(buf);
     })
     .then((decoded) => {
       if (decoded) {
@@ -386,14 +490,14 @@ export function preloadPlatformUiAudio(): void {
   tier2Keys.forEach((k, idx) => {
     window.setTimeout(() => {
       decodeSoundAsset(k, audioCtx);
-    }, 1000 + idx * 180);
+    }, 600 + idx * 120);
   });
 }
 
 function playFallbackElement(sound: PlatformUiSound, volume: number, maxDurationMs: number): void {
   let pool = audioElementsPool.get(sound);
   if (!pool) {
-    const el = new Audio(UI_SOUND_CONFIG[sound].src);
+    const el = new Audio(resolveSoundUrl(UI_SOUND_CONFIG[sound].file));
     el.preload = 'none';
     pool = [el];
     audioElementsPool.set(sound, pool);
@@ -417,6 +521,7 @@ function playFallbackElement(sound: PlatformUiSound, volume: number, maxDuration
 }
 
 function scheduleBufferWithEnvelope(
+  sound: PlatformUiSound,
   audioCtx: AudioContext,
   entry: DecodedEntry,
   dest: AudioNode,
@@ -428,7 +533,7 @@ function scheduleBufferWithEnvelope(
   source.buffer = entry.buffer;
 
   const gain = audioCtx.createGain();
-  const targetVol = Math.min(1.5, Math.max(0, volume));
+  const targetVol = Math.min(1.5, Math.max(0.0001, volume));
   const now = audioCtx.currentTime;
 
   const remainingDurationSec = Math.max(0.05, entry.buffer.duration - entry.onsetSec);
@@ -442,10 +547,22 @@ function scheduleBufferWithEnvelope(
   gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
 
   source.connect(gain).connect(dest);
+
+  const instance = { source, gain };
+  let set = activeSoundInstances.get(sound);
+  if (!set) {
+    set = new Set();
+    activeSoundInstances.set(sound, set);
+  }
+  set.add(instance);
+  source.onended = () => {
+    set?.delete(instance);
+  };
+
   // Start right at the detected transient onset so leading silence never causes delay
   source.start(now, entry.onsetSec, cappedDurationSec + 0.01);
 
-  return { source, gain };
+  return instance;
 }
 
 const lastPlayedAt = new Map<PlatformUiSound, number>();
@@ -459,6 +576,8 @@ export function playUiSound(
   volumeOverride?: number,
   cooldownMs = 0
 ): void {
+  if (!isSoundAllowed(sound)) return;
+
   if (cooldownMs > 0) {
     const nowMs = performance.now();
     const prev = lastPlayedAt.get(sound) ?? 0;
@@ -469,7 +588,8 @@ export function playUiSound(
   }
 
   const config = UI_SOUND_CONFIG[sound];
-  const volume = volumeOverride ?? config.defaultVolume;
+  const baseVol = volumeOverride ?? config.defaultVolume;
+  const scaledVol = baseVol * currentPreferences.masterVolume;
 
   const audioCtx = ensureContext();
   if (audioCtx && audioCtx.state === 'suspended') {
@@ -478,11 +598,53 @@ export function playUiSound(
 
   const entry = decodedBuffers.get(sound);
   if (audioCtx && entry && uiGain) {
-    scheduleBufferWithEnvelope(audioCtx, entry, uiGain, volume, config.maxDurationMs, config.fadeOutMs);
+    scheduleBufferWithEnvelope(
+      sound,
+      audioCtx,
+      entry,
+      uiGain,
+      scaledVol,
+      config.maxDurationMs,
+      config.fadeOutMs
+    );
     return;
   }
 
-  playFallbackElement(sound, volume, config.maxDurationMs);
+  playFallbackElement(sound, scaledVol, config.maxDurationMs);
+}
+
+/**
+ * Cleanly fades out and stops any active playback instances of a specific sound.
+ */
+export function stopUiSound(sound: PlatformUiSound, fadeOutMs = 500): void {
+  const instances = activeSoundInstances.get(sound);
+  if (instances && ctx) {
+    const now = ctx.currentTime;
+    const fadeSec = Math.max(0.05, fadeOutMs / 1000);
+    instances.forEach(({ source, gain }) => {
+      try {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+        source.stop(now + fadeSec + 0.01);
+      } catch {
+        // Already stopped
+      }
+    });
+    instances.clear();
+  }
+
+  const pool = audioElementsPool.get(sound);
+  if (pool) {
+    pool.forEach((el) => {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch {
+        // Ignore
+      }
+    });
+  }
 }
 
 /**
@@ -520,32 +682,38 @@ export function playUiHoverSound(
   volumeOverride?: number,
   cooldownMs = 280
 ): void {
-  const nowMs = performance.now();
-  if (nowMs - lastHoverTime < cooldownMs) return;
-  lastHoverTime = nowMs;
-
-  stopUiHoverSound();
+  if (!isSoundAllowed(sound)) return;
 
   const audioCtx = ensureContext();
   if (!audioCtx || audioCtx.state === 'suspended') {
     return;
   }
 
+  const nowMs = performance.now();
+  if (nowMs - lastHoverTime < cooldownMs) return;
+  lastHoverTime = nowMs;
+
+  stopUiHoverSound();
+
   const config = UI_SOUND_CONFIG[sound];
-  const volume = volumeOverride ?? config.defaultVolume;
+  const baseVol = volumeOverride ?? config.defaultVolume;
+  const scaledVol = baseVol * currentPreferences.masterVolume;
   const entry = decodedBuffers.get(sound);
   if (entry && uiGain) {
     const { source, gain } = scheduleBufferWithEnvelope(
+      sound,
       audioCtx,
       entry,
       uiGain,
-      volume,
+      scaledVol,
       config.maxDurationMs,
       config.fadeOutMs
     );
     activeHoverSource = source;
     activeHoverGain = gain;
-    source.onended = () => {
+    const prevOnEnded = source.onended;
+    source.onended = (ev) => {
+      prevOnEnded?.call(source, ev);
       if (activeHoverSource === source) {
         activeHoverSource = null;
         activeHoverGain = null;
@@ -574,6 +742,12 @@ export function initPlatformUiAudio(): () => void {
 
   let lastClickTime = 0;
   let lastHoveredEl: HTMLElement | null = null;
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SOUND_PREFS_KEY || e.key === HORROR_PREFS_KEY) {
+      setUiAudioPreferences(readInitialPreferences());
+    }
+  };
 
   const onPointerDown = (e: PointerEvent) => {
     const audioCtx = ensureContext();
@@ -626,10 +800,37 @@ export function initPlatformUiAudio(): () => void {
 
   window.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
   document.addEventListener('mouseover', onMouseOver, { passive: true });
+  window.addEventListener('storage', onStorage);
 
   return () => {
     window.removeEventListener('pointerdown', onPointerDown, { capture: true });
     document.removeEventListener('mouseover', onMouseOver);
+    window.removeEventListener('storage', onStorage);
     initialized = false;
   };
+}
+
+/**
+ * Test-only helpers for deterministic unit testing.
+ */
+export function _resetUiAudioForTests(options?: {
+  ctx?: AudioContext | null;
+  uiGain?: GainNode | null;
+  decoded?: Map<PlatformUiSound, { buffer: AudioBuffer; onsetSec: number }>;
+}): void {
+  initialized = false;
+  preloaded = false;
+  lastHoverTime = 0;
+  activeHoverSource = null;
+  activeHoverGain = null;
+  lastPlayedAt.clear();
+  activeSoundInstances.clear();
+  decodedBuffers.clear();
+  audioElementsPool.clear();
+  currentPreferences = { muted: false, masterVolume: 0.8, horrorEnabled: true };
+  if (options?.ctx !== undefined) ctx = options.ctx;
+  if (options?.uiGain !== undefined) uiGain = options.uiGain;
+  if (options?.decoded) {
+    options.decoded.forEach((v, k) => decodedBuffers.set(k, v));
+  }
 }

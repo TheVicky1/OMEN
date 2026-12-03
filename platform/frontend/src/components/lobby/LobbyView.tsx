@@ -59,7 +59,6 @@ export function LobbyView({ meetingId: _meetingId, onJoinMeeting, onBackToHome }
 
     // Stop local preview tracks for clean handoff to LiveKit
     preview.cleanupPreview();
-    playUiSound('enterRealmSwell', 0.85, 2000);
 
     onJoinMeeting({
       participantName: trimmed,

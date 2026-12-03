@@ -19,7 +19,7 @@ import { MeetingSidebar, type SidebarTab } from '../chat/MeetingSidebar.js';
 import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
 import { RoomFullModal } from './RoomFullModal.js';
 import { VisualEffectsOverlay } from './VisualEffectsOverlay.js';
-import { playUiSound } from '../../services/uiAudio.js';
+import { playUiSound, stopUiSound } from '../../services/uiAudio.js';
 
 const HorrorReactionOverlay = lazy(() =>
   import('../reactions/HorrorReactionOverlay.js').then((m) => ({
@@ -448,6 +448,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   // Smoothly dissolve the WELCOME TO THE OMEN'S REALM curtain once LiveKit is connected
   useEffect(() => {
     if (!hasConnected) return;
+    stopUiSound('enterRealmSwell', 600);
     const fadeTimer = window.setTimeout(() => {
       setCurtainOpacity(0);
     }, 120);

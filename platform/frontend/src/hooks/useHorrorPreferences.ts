@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { setUiAudioPreferences } from '../services/uiAudio.js';
 
 export type HorrorIntensity = 'full' | 'reduced';
 
@@ -61,6 +62,10 @@ function getSystemReducedMotion(): boolean {
 export function useHorrorPreferences(): UseHorrorPreferencesReturn {
   const [preferences, setPreferences] = useState<HorrorPreferences>(readStoredPreferences);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(getSystemReducedMotion);
+
+  useEffect(() => {
+    setUiAudioPreferences({ horrorEnabled: preferences.enabled });
+  }, [preferences.enabled]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

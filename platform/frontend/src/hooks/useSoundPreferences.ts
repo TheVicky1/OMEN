@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { setUiAudioPreferences } from '../services/uiAudio.js';
 
 export interface SoundPreferences {
   masterVolume: number; // 0.0 - 1.0
@@ -58,6 +59,10 @@ function writeStoredSoundPreferences(prefs: SoundPreferences): void {
  */
 export function useSoundPreferences(): UseSoundPreferencesReturn {
   const [prefs, setPrefs] = useState<SoundPreferences>(readStoredSoundPreferences);
+
+  useEffect(() => {
+    setUiAudioPreferences({ muted: prefs.muted, masterVolume: prefs.masterVolume });
+  }, [prefs.muted, prefs.masterVolume]);
 
   const setMasterVolume = useCallback((volume: number) => {
     const clamped = clampVolume(volume);
