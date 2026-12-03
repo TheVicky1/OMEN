@@ -20,6 +20,7 @@ export function AudioLevelMeter({
       {/* Mic toggle button */}
       <button
         type="button"
+        data-sound="deviceSwitch"
         onClick={onToggleMicrophone}
         disabled={disabled}
         title={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}

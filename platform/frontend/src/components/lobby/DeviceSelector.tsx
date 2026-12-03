@@ -1,5 +1,6 @@
 import { Video, Mic, Volume2 } from 'lucide-react';
 import { useAudioOutputSupport } from '../../hooks/useAudioOutputSupport.js';
+import { playUiSound } from '../../services/uiAudio.js';
 
 interface DeviceSelectorProps {
   cameras: MediaDeviceInfo[];
@@ -39,7 +40,11 @@ export function DeviceSelector({
         <Video className={iconCls} />
         <select
           value={selectedCameraId}
-          onChange={(e) => onSelectCamera(e.target.value)}
+          data-sound="none"
+          onChange={(e) => {
+            playUiSound('deviceSwitch', 0.72);
+            onSelectCamera(e.target.value);
+          }}
           disabled={cameras.length === 0}
           aria-label="Select camera"
           className={selectCls}
@@ -61,7 +66,11 @@ export function DeviceSelector({
         <Mic className={iconCls} />
         <select
           value={selectedMicrophoneId}
-          onChange={(e) => onSelectMicrophone(e.target.value)}
+          data-sound="none"
+          onChange={(e) => {
+            playUiSound('deviceSwitch', 0.72);
+            onSelectMicrophone(e.target.value);
+          }}
           disabled={microphones.length === 0}
           aria-label="Select microphone"
           className={selectCls}
@@ -84,7 +93,11 @@ export function DeviceSelector({
         {isAudioOutputSupported ? (
           <select
             value={selectedSpeakerId}
-            onChange={(e) => onSelectSpeaker(e.target.value)}
+            data-sound="none"
+            onChange={(e) => {
+              playUiSound('deviceSwitch', 0.72);
+              onSelectSpeaker(e.target.value);
+            }}
             disabled={speakers.length === 0}
             aria-label="Select speaker"
             className={selectCls}

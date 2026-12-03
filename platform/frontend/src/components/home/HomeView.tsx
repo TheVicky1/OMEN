@@ -2,6 +2,7 @@ import { useState, lazy, Suspense, type FormEvent } from 'react';
 import { ArrowRight, Calendar, Video } from 'lucide-react';
 import { extractMeetingId } from '../../utils/uuid.js';
 import { HorrorBackdrop, OmenWordmark, CornerSpiderWeb } from '../common/HorrorBackdrop.js';
+import { playUiSound, stopUiHoverSound } from '../../services/uiAudio.js';
 
 const ScheduleMeetingModal = lazy(() =>
   import('../schedule/ScheduleMeetingModal.js').then((m) => ({ default: m.ScheduleMeetingModal }))
@@ -23,10 +24,12 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
 
     const extractedId = extractMeetingId(meetingInput);
     if (!extractedId) {
+      playUiSound('error', 0.78);
       setError('Please enter a valid meeting code or link (UUID v4).');
       return;
     }
 
+    playUiSound('joinLock', 0.82);
     onJoinMeeting(extractedId);
   };
 
@@ -64,6 +67,9 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               type="button"
+              data-sound="startImpact"
+              data-hover-sound="ctaHoverSurge"
+              onMouseLeave={() => stopUiHoverSound()}
               onClick={onStartInstantMeeting}
               className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 py-3.5 px-7 rounded-lg bg-gradient-to-b from-[#c81e1e] to-[#8e1414] hover:from-[#dc2626] hover:to-[#991b1b] active:scale-[0.985] text-white font-semibold text-sm tracking-wide transition-all duration-200 shadow-[0_6px_20px_rgba(0,0,0,0.65)] cursor-pointer"
             >
@@ -78,6 +84,7 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
 
             <button
               type="button"
+              data-sound="scheduleOpen"
               onClick={() => setIsScheduleOpen(true)}
               className="inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] hover:border-red-500/45 hover:-translate-y-0.5 active:scale-[0.985] text-neutral-200 font-medium text-sm transition-all duration-150 cursor-pointer"
             >
@@ -115,6 +122,7 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
             />
             <button
               type="submit"
+              data-sound="none"
               disabled={!meetingInput.trim()}
               className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-white/[0.06] hover:bg-[#b91c1c] border border-white/[0.08] hover:border-red-500/50 disabled:opacity-35 disabled:hover:bg-white/[0.06] disabled:cursor-not-allowed text-white font-medium text-sm transition-colors cursor-pointer"
             >
@@ -142,7 +150,10 @@ export function HomeView({ onStartInstantMeeting, onJoinMeeting }: HomeViewProps
         <Suspense fallback={null}>
           <ScheduleMeetingModal
             isOpen={isScheduleOpen}
-            onClose={() => setIsScheduleOpen(false)}
+            onClose={() => {
+              playUiSound('latch', 0.65);
+              setIsScheduleOpen(false);
+            }}
           />
         </Suspense>
       )}

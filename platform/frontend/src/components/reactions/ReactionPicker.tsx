@@ -70,6 +70,7 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
             key={emoji}
             type="button"
             role="menuitem"
+            data-sound="none"
             onClick={() => {
               if (!isActionDisabled) {
                 onSelectEmoji(emoji);

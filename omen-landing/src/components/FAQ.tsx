@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionHead } from "./Reveal";
-import { playSound } from "../hooks/audio";
+import { playHoverSound, playSound } from "../hooks/audio";
 
 const faqs: [string, string][] = [
   ["Is it a real video call?", "Yes. OMEN is built on real-time WebRTC video and audio. The horror is a separate presentation layer on top, so a normal meeting works with it switched off."],
@@ -56,6 +56,7 @@ export function FAQ() {
                 <h3>
                   <button
                     type="button"
+                    onMouseEnter={() => playHoverSound("bone", 0.48, 280)}
                     onClick={() => toggle(i)}
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left transition group cursor-pointer"

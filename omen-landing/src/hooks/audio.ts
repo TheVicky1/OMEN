@@ -139,39 +139,41 @@ export function preloadSoundAssets() {
   if (preloadingStarted || typeof window === "undefined") return;
   preloadingStarted = true;
 
-  (Object.keys(SOUND_ASSETS) as SoundEffect[]).forEach((key) => {
+  const keys = Object.keys(SOUND_ASSETS) as SoundEffect[];
+  const priorityKeys: SoundEffect[] = ["ambient", "click", "metal", "bone", "parchment"];
+  const orderedKeys = [
+    ...priorityKeys.filter((k) => keys.includes(k)),
+    ...keys.filter((k) => !priorityKeys.includes(k)),
+  ];
+
+  // Only pre-create the single ambient HTMLAudioElement fallback; SFX fallbacks are created lazily
+  const ambientAsset = SOUND_ASSETS.ambient;
+  if (ambientAsset) {
+    const audio = new Audio(ambientAsset.primary);
+    audio.preload = "auto";
+    audio.loop = true;
+    audio.volume = NORMAL_AMBIENT_VOL;
+    ambientAudioEl = audio;
+  }
+
+  orderedKeys.forEach((key, idx) => {
     const asset = SOUND_ASSETS[key];
+    const delayMs = idx < priorityKeys.length ? 0 : 350 + (idx - priorityKeys.length) * 80;
 
-    // Pre-create HTMLAudioElement fallback pool (for ambient: single looping element)
-    if (key === "ambient") {
-      const audio = new Audio(asset.primary);
-      audio.preload = "auto";
-      audio.loop = true;
-      audio.volume = NORMAL_AMBIENT_VOL;
-      ambientAudioEl = audio;
-    } else {
-      const pool: HTMLAudioElement[] = [];
-      for (let i = 0; i < 3; i++) {
-        const audio = new Audio(asset.primary);
-        audio.preload = "auto";
-        pool.push(audio);
-      }
-      audioElementsPool.set(key, pool);
-    }
-
-    // Fetch array buffer for Web Audio decoding
-    fetch(asset.primary)
-      .then((res) => {
-        if (!res.ok && asset.fallback) return fetch(asset.fallback).then((r) => r.arrayBuffer());
-        return res.arrayBuffer();
-      })
-      .then((buf) => {
-        rawArrayBuffers.set(key, buf);
-        if (ctx) {
-          decodeAsset(key, buf, ctx);
-        }
-      })
-      .catch(() => {});
+    window.setTimeout(() => {
+      fetch(asset.primary)
+        .then((res) => {
+          if (!res.ok && asset.fallback) return fetch(asset.fallback).then((r) => r.arrayBuffer());
+          return res.arrayBuffer();
+        })
+        .then((buf) => {
+          rawArrayBuffers.set(key, buf);
+          if (ctx) {
+            decodeAsset(key, buf, ctx);
+          }
+        })
+        .catch(() => {});
+    }, delayMs);
   });
 }
 

@@ -5,6 +5,7 @@ import { CameraPreview } from './CameraPreview.js';
 import { AudioLevelMeter } from './AudioLevelMeter.js';
 import { DeviceSelector } from './DeviceSelector.js';
 import { HorrorBackdrop, OmenWordmark, CornerSpiderWeb } from '../common/HorrorBackdrop.js';
+import { playUiSound, stopUiHoverSound } from '../../services/uiAudio.js';
 
 export interface JoinMeetingConfig {
   participantName: string;
@@ -29,6 +30,11 @@ export function LobbyView({ meetingId: _meetingId, onJoinMeeting, onBackToHome }
 
   const preview = useLocalPreview();
 
+  // Play CCTV signal-check activation sound on lobby entry
+  useEffect(() => {
+    playUiSound('cctvCameraOn', 0.58, 1200);
+  }, []);
+
   // Save display name to session storage
   useEffect(() => {
     if (displayName.trim()) {
@@ -41,16 +47,19 @@ export function LobbyView({ meetingId: _meetingId, onJoinMeeting, onBackToHome }
     const trimmed = displayName.trim();
 
     if (!trimmed) {
+      playUiSound('error', 0.78);
       setNameError('Please enter a display name.');
       return;
     }
     if (trimmed.length > 32) {
+      playUiSound('error', 0.78);
       setNameError('Display name must be 32 characters or fewer.');
       return;
     }
 
     // Stop local preview tracks for clean handoff to LiveKit
     preview.cleanupPreview();
+    playUiSound('enterRealmSwell', 0.85, 2000);
 
     onJoinMeeting({
       participantName: trimmed,
@@ -241,6 +250,9 @@ export function LobbyView({ meetingId: _meetingId, onJoinMeeting, onBackToHome }
             {/* Join Action Button */}
             <button
               type="submit"
+              data-sound="none"
+              data-hover-sound="ctaHoverSurge"
+              onMouseLeave={() => stopUiHoverSound()}
               disabled={!displayName.trim() || preview.isLoading}
               className="group relative overflow-hidden w-full py-3.5 px-6 rounded-lg bg-gradient-to-b from-[#c81e1e] to-[#8e1414] hover:from-[#dc2626] hover:to-[#991b1b] active:scale-[0.985] disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm tracking-wide transition-all duration-200 shadow-[0_6px_20px_rgba(0,0,0,0.65)] flex items-center justify-center gap-2 cursor-pointer mt-4"
             >

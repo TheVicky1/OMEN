@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Users, AlertCircle, ArrowLeft, RotateCcw, Loader2 } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
+import { playUiSound } from '../../services/uiAudio.js';
 
 export interface RoomFullModalProps {
   isOpen: boolean;
@@ -26,6 +27,12 @@ export const RoomFullModal: React.FC<RoomFullModalProps> = ({
     triggerRef,
     onClose: onLeave,
   });
+
+  useEffect(() => {
+    if (isOpen) {
+      playUiSound('disconnectedTone', 0.7, 2000);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

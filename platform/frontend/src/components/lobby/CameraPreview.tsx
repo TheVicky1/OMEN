@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Camera, CameraOff, Mic, MicOff } from 'lucide-react';
+import { playUiSound } from '../../services/uiAudio.js';
 
 interface CameraPreviewProps {
   stream: MediaStream | null;
@@ -55,6 +56,7 @@ export function CameraPreview({
         {onToggleMicrophone && (
           <button
             type="button"
+            data-sound="deviceSwitch"
             onClick={onToggleMicrophone}
             disabled={micDisabled}
             title={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
@@ -70,7 +72,11 @@ export function CameraPreview({
 
         <button
           type="button"
-          onClick={onToggleCamera}
+          data-sound="none"
+          onClick={() => {
+            playUiSound(isCameraEnabled ? 'deviceSwitch' : 'cctvCameraOn', 0.62);
+            onToggleCamera();
+          }}
           disabled={disabled}
           title={isCameraEnabled ? 'Turn off camera' : 'Turn on camera'}
           className={`p-3 rounded-full transition-all duration-150 cursor-pointer shadow-md ${

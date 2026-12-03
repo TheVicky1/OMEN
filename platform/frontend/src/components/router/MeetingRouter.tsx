@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useRoomRouter } from '../../hooks/useRoomRouter.js';
 import { generateMeetingCode } from '../../utils/uuid.js';
 import { HomeView } from '../home/HomeView.js';
+import { playUiSound } from '../../services/uiAudio.js';
 
 const MeetingRoute = lazy(() =>
   import('./MeetingRoute.js').then((m) => ({ default: m.MeetingRoute }))
@@ -10,6 +11,12 @@ const MeetingRoute = lazy(() =>
 
 export function MeetingRouter() {
   const { view, meetingId, navigateToRoom, navigateToHome } = useRoomRouter();
+
+  useEffect(() => {
+    if (view === 'invalid') {
+      playUiSound('invalidStatic', 0.72);
+    }
+  }, [view]);
 
   const handleStartInstantMeeting = () => {
     const freshId = generateMeetingCode();

@@ -1,5 +1,6 @@
 import { memo, useEffect, useId, useRef } from 'react';
 import { BurningSkullCursor } from './BurningSkullCursor.js';
+import { playUiHoverSound } from '../../services/uiAudio.js';
 
 /** Metallic OMEN wordmark matching the dark horror landing aesthetic */
 export function OmenWordmark({ height = 24 }: { height?: number }) {
@@ -131,6 +132,7 @@ export function HangingSpider({
     let ax = 0;
     let ay = 0;
     let hasAnchor = false;
+    let wasNearSpider = false;
 
     const updateAnchorRect = () => {
       const anchorEl = anchorRef.current;
@@ -196,7 +198,12 @@ export function HangingSpider({
         let targetStretch = ambientStretch;
 
         const triggerRadius = 135;
-        if (dist < triggerRadius) {
+        const isNearSpider = dist < triggerRadius;
+        if (isNearSpider && !wasNearSpider) {
+          playUiHoverSound('spiderScurry', 0.45, 1400);
+        }
+        wasNearSpider = isNearSpider;
+        if (isNearSpider) {
           const strength = (triggerRadius - dist) / triggerRadius;
           // Push horizontally away from cursor; if cursor is directly aligned, bias away from nearest edge
           const horizSign = Math.abs(dx) > 4 ? Math.sign(dx) : ax > window.innerWidth / 2 ? -1 : 1;
