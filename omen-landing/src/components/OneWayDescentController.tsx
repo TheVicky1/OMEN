@@ -210,9 +210,9 @@ export function OneWayDescentController({ active = true }: { active?: boolean })
             zIndex: 9000,
             pointerEvents: "none",
             backgroundImage: irisGradient,
-            backdropFilter: `saturate(${saturatePct}%) contrast(${contrastPct}%)`,
-            WebkitBackdropFilter: `saturate(${saturatePct}%) contrast(${contrastPct}%)`,
-            transition: "opacity 0.6s ease, backdrop-filter 0.6s ease",
+            backdropFilter: a > 0.25 ? `saturate(${saturatePct}%) contrast(${contrastPct}%)` : undefined,
+            WebkitBackdropFilter: a > 0.25 ? `saturate(${saturatePct}%) contrast(${contrastPct}%)` : undefined,
+            transition: "opacity 0.6s ease",
             opacity: 1,
             willChange: "opacity",
           }}

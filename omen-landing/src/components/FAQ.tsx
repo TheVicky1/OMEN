@@ -47,7 +47,7 @@ export function FAQ() {
             return (
               <div
                 key={q}
-                className={`overflow-hidden rounded-xl border transition-all duration-300 backdrop-blur-[2.5px] ${
+                className={`overflow-hidden rounded-xl border transition-all duration-300 bg-[#09090d]/75 ${
                   isOpen
                     ? "border-white/20 border-t-white/30 bg-gradient-to-br from-white/[0.04] via-black/15 to-black/30 shadow-[inset_0_1px_2px_rgba(255,255,255,0.18),0_16px_40px_rgba(0,0,0,0.6),0_0_25px_rgba(181,43,60,0.15)]"
                     : "border-white/10 border-t-white/15 bg-gradient-to-br from-white/[0.02] via-black/10 to-black/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_8px_24px_rgba(0,0,0,0.4)] hover:border-white/20 hover:border-t-white/25 hover:from-white/[0.04] hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.15),0_12px_32px_rgba(0,0,0,0.5)]"

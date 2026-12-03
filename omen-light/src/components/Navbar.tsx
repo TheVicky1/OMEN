@@ -29,7 +29,7 @@ export default function Navbar() {
       className="fixed top-0 left-0 right-0 z-50 px-4 md:px-6 lg:px-8 pt-3 md:pt-3.5 pointer-events-none"
     >
       <nav
-        className={`max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 md:px-6 py-2.5 rounded-full w-full pointer-events-auto backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 border ${
+        className={`max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 md:px-6 py-2.5 rounded-full w-full pointer-events-auto backdrop-blur-md backdrop-saturate-150 transition-all duration-300 border ${
           scrolled
             ? "bg-white/55 border-white/70 shadow-[0_12px_36px_rgba(12,17,29,0.08),inset_0_1px_0_rgba(255,255,255,0.85)]"
             : "bg-white/40 border-white/60 shadow-[0_8px_28px_rgba(12,17,29,0.04),inset_0_1px_0_rgba(255,255,255,0.75)]"
@@ -122,7 +122,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-6xl mx-auto mt-2.5 bg-white/55 backdrop-blur-2xl backdrop-saturate-150 border border-white/70 rounded-2xl p-5 md:hidden shadow-[0_16px_40px_rgba(12,17,29,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] pointer-events-auto"
+            className="max-w-6xl mx-auto mt-2.5 bg-white/55 backdrop-blur-md backdrop-saturate-150 border border-white/70 rounded-2xl p-5 md:hidden shadow-[0_16px_40px_rgba(12,17,29,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] pointer-events-auto"
           >
             <div className="flex flex-col gap-1.5">
               {navLinks.map((link) => (

@@ -56,9 +56,9 @@ export function DarknessOverlay() {
         zIndex: 9000,
         pointerEvents: 'none',
         backgroundImage: irisGradient,
-        backdropFilter: `saturate(${saturatePct}%) contrast(${contrastPct}%)`,
-        WebkitBackdropFilter: `saturate(${saturatePct}%) contrast(${contrastPct}%)`,
-        transition: 'opacity 0.6s ease, backdrop-filter 0.6s ease',
+        backdropFilter: effectiveA > 0.25 ? `saturate(${saturatePct}%) contrast(${contrastPct}%)` : undefined,
+        WebkitBackdropFilter: effectiveA > 0.25 ? `saturate(${saturatePct}%) contrast(${contrastPct}%)` : undefined,
+        transition: 'opacity 0.6s ease',
         opacity: effectiveA > 0.01 ? 1 : 0,
         willChange: 'opacity',
       }}

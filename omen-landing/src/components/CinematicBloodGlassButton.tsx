@@ -234,13 +234,37 @@ export function CinematicBloodGlassButton({
     };
 
     let running = true;
+    let isVisible = true;
     const loop = (time: number) => {
-      if (!running) return;
+      if (!running || !isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
       render(time);
       if (!prefersReducedMotion) {
         animId = requestAnimationFrame(loop);
       }
     };
+
+    const scheduleNext = () => {
+      if (running && isVisible && !document.hidden && !prefersReducedMotion && !animId) {
+        animId = requestAnimationFrame(loop);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = Boolean(entry?.isIntersecting);
+        if (isVisible) scheduleNext();
+      },
+      { threshold: 0 },
+    );
+    io.observe(canvas);
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) scheduleNext();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     if (prefersReducedMotion) {
       render(performance.now());
@@ -251,6 +275,8 @@ export function CinematicBloodGlassButton({
     return () => {
       running = false;
       cancelAnimationFrame(animId);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
       window.removeEventListener("resize", updateSize);
     };

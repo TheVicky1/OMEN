@@ -214,6 +214,7 @@ export default function BackgroundSystem() {
           opacity: peachOpacity,
           width: "clamp(560px, 52vw, 940px)",
           height: "clamp(560px, 52vw, 940px)",
+          willChange: "transform, opacity",
         }}
       >
         <svg
@@ -268,6 +269,7 @@ export default function BackgroundSystem() {
           opacity: orangeOpacity,
           width: "clamp(430px, 40vw, 720px)",
           height: "clamp(430px, 40vw, 720px)",
+          willChange: "transform, opacity",
         }}
       >
         <svg
@@ -305,6 +307,7 @@ export default function BackgroundSystem() {
           opacity: blueOpacity,
           width: "clamp(490px, 44vw, 790px)",
           height: "clamp(490px, 44vw, 790px)",
+          willChange: "transform, opacity",
         }}
       >
         <svg
