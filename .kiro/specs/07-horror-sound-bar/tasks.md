@@ -34,14 +34,14 @@
 
 ## Phase B: Licensed Audio Asset Integration (Requires Audio Files)
 
-- [ ] **TASK-706: Supply & Organize Licensed Audio Assets**
+- [x] **TASK-706: Supply & Organize Licensed Audio Assets**
   - **Description**: Add compressed, properly licensed `.mp3` / `.ogg` sound files into `platform/frontend/public/sounds/{ghost,creatures,jumpscares,haunted-house,atmosphere,suspense}/` and update `horrorSoundManifest.ts` with exact filenames, verified durations, `defaultVolume` normalization, and source/license attribution.
   - **Dependencies**: User-supplied or verified royalty-free licensed audio files (Mixkit / Pixabay / Freesound).
   - **Acceptance Criteria**: Every manifest entry resolves HTTP 200 with zero missing/404 assets and balanced loudness.
 
 ## Phase C: End-to-End, Live SFU & Regression Verification
 
-- [ ] **TASK-707: Automated E2E, Multi-Browser Live SFU & Documentation Sign-Off**
+- [x] **TASK-707: Automated E2E, Multi-Browser Live SFU & Documentation Sign-Off**
   - **Description**: Run headless Playwright E2E + Axe-core scans on Sound Bar, execute 2-browser LiveKit Cloud SFU verification (private preview silent to remote, broadcast heard by remote, sender plays once, independent mute, invalid `soundId` rejected), run full Layer 1 + Phase 1 regression, and update `PROGRESS.md` & `CHANGELOG.md`.
   - **Dependencies**: TASK-705, TASK-706.
   - **Acceptance Criteria**: 100% pass rate across all unit, E2E, bundle budget, and live SFU checks.

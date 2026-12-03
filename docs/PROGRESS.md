@@ -1,6 +1,9 @@
 # OMEN — Project Progress Tracker
 
-## Current Milestone: Milestone 8 — Daylight Landing (`omen-light`) & The Descent Engine (Phases 1–2 Complete)
+## Current Milestone: Milestone 9 — OMEN AI Room Director, Unified Deployment & Final Polish (Complete)
+- **Status:** **COMPLETE & VERIFIED (`.kiro/specs/09-omen-ai-agent/`).** Implemented the hybrid `@OMEN` AI Room Director (`localIntentEngine.ts` with `TYPO_MAP`, `FUZZY_VOCAB`, 1,000+ local intents, and `"scare me"` combos + backend `agentPlannerService.ts` `@google/genai` fallback cascade + `jose` JWT auth on `POST /api/agent/plan`), zero-latency UI soundscape (`uiAudio.ts`), unified single-project Vercel deployment (`vercel.json`, `api/index.ts`, `scripts/build-vercel.mjs`), GPU compositing optimizations across `omen-light/` and `omen-landing/`, and updated `README.md` + `.kiro/` specs/steering/hooks.
+
+### Previous Milestone: Milestone 8 — Daylight Landing (`omen-light`) & The Descent Engine (Complete)
 - **Status:** **COMPLETE & VERIFIED (`.kiro/specs/08-descent-engine/`).** Implemented `omen-light/` landing experience and the unified three-trigger Descent Engine (`useScrollTrigger.ts` at 100% end, `useTimeTrigger.ts` at 20s, `useInactivityTrigger.ts` at 4s/6s/8s with idle disturbance), multi-layered `DarknessOverlay.tsx` (closing obsidian iris, saturation drain, drifting shadow wisps, cinema grain), and `TakeoverSequence.tsx` (blood-red/deep-maroon aura + `Cinzel` typography). Verified with `tsc --noEmit`, `vite build`, and headless Chrome audits across desktop (`1440×900`) and mobile (`390×844`) with 0 errors and 0 horizontal overflow. **Pending:** `TASK-809` / `TASK-810` (light-to-dark connection + once-per-tab `sessionStorage` persistence).
 
 ### Previous Milestone: Milestone 7 (Layer 2 Phase 2) — The Horror Sound Bar (Phase A Complete)

@@ -3,375 +3,343 @@
 <div align="center">
 <img src="./omen-logo.png" alt="OMEN Logo" width="320" />
 
+<h3>A Privacy-First Real-Time WebRTC Video Conferencing Platform with a Hybrid AI Horror Engine</h3>
 
-**A Real-Time Video Conferencing Platform with a Hidden Horror Engine.**
-*The meeting was never private.*
-
-<br />
-
-[![Live App](https://img.shields.io/badge/Live_App-Coming_Soon-000000.svg?style=for-the-badge&logo=vercel&logoColor=white&color=ff5555)](https://omen.video)
-[![License: MIT](https://img.shields.io/badge/License-MIT-d4af37.svg?style=for-the-badge)](LICENSE)
-[![React](https://img.shields.io/badge/React-19.2-050505.svg?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-050505.svg?style=for-the-badge&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.0-050505.svg?style=for-the-badge&logo=vite&logoColor=646CFF)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-050505.svg?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
-[![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-050505.svg?style=for-the-badge&logo=signal&logoColor=3ECF8E)](https://livekit.io/)
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-050505.svg?style=for-the-badge&logo=node.js&logoColor=339933)](https://nodejs.org/)
+<p><em>Professional video calls on the surface. An interactive, AI-orchestrated supernatural experience underneath.</em></p>
 
 <br />
 
-> Video Conferencing Reimagined - Instant meetings, no accounts, real-time collaboration.
-> The Horror Layer - Coming in Layer 2 - supernatural meeting effects for those who dare.
+[![Live App](https://img.shields.io/badge/Live_Demo-myomen.vercel.app-000000.svg?style=for-the-badge&logo=vercel&logoColor=white&color=b52b3c)](https://myomen.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-d4af37.svg?style=for-the-badge)](#contributing--license)
+[![React](https://img.shields.io/badge/React-19-050505.svg?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-050505.svg?style=for-the-badge&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6-050505.svg?style=for-the-badge&logo=vite&logoColor=646CFF)](https://vitejs.dev/)
+[![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC_SFU-050505.svg?style=for-the-badge&logo=signal&logoColor=3ECF8E)](https://livekit.io/)
+[![Gemini AI](https://img.shields.io/badge/Google-Gemini_AI-050505.svg?style=for-the-badge&logo=google&logoColor=4285F4)](https://ai.google.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-Express-050505.svg?style=for-the-badge&logo=node.js&logoColor=339933)](https://nodejs.org/)
 
 <br />
 
-[Features](#core-features) - [Quick Start](#quick-start) - [Architecture](#architecture) - [Contributing](#contributing) - [Layer 2 Preview](#layer-2-the-horror-experience)
+[Overview](#overview) | [Dual-Layer Experience](#the-dual-layer-experience) | [System Architecture](#system-architecture) | [OMEN AI Pipeline](#hybrid-ai--local-intent-engine) | [Features](#core-features) | [Quick Start](#quick-start) | [Project Structure](#project-structure)
 
 </div>
 
 ---
 
-<div align="center">
-  <h2>About</h2>
-</div>
+## Overview
 
-Most video conferencing platforms are either **too corporate** (complex enterprise features you never use) or **too basic** (lacking the polish and reliability you need). And none of them are, well... *interesting*.
+**OMEN** is a full-stack, open-source **real-time WebRTC video conferencing platform** engineered with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS**, **LiveKit SFU**, **Node.js / Express**, and **Google Gemini AI**.
 
-**OMEN** is an open-source **modern video conferencing platform** built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, and **LiveKit** that combines the reliability of enterprise-grade video calls with a hidden Layer 2 horror experience.
+Most video conferencing apps force a tradeoff between bloated enterprise accounts and barebones prototypes. OMEN delivers **zero-friction, guest-first encrypted meetings** with sub-second room joins, paired with an **opt-in interactive horror engine** and an **AI Room Director (`@OMEN`)** that orchestrates synchronized visual anomalies, spatial soundscapes, and animated reactions across every participant in real time.
 
-### The Two-Layer Philosophy
+### Why OMEN Stands Out
 
-**Layer 1 - Core Conferencing (Current)**
-- Instant UUID-based meeting creation and joining
-- Guest participation (no accounts, no friction)
-- Real-time audio and video via WebRTC/LiveKit
-- Screen sharing, chat, and standard reactions
-- Meeting scheduling with Google Calendar integration
-- Clean, professional interface that works
-
-**Layer 2 - The Horror Experience (Coming Soon)**
-- A hidden supernatural layer beneath the meetings
-- Interactive horror effects that participants can trigger
-- Shared supernatural experiences during calls
-- *The meeting was never private.*
-
-### Foundational Principles
-
-1. **Frictionless Entry**: No accounts, no passwords, no barriers. Generate a link and start meeting.
-2. **Professional Grade**: Reliable audio/video, active speaker detection, proper media permissions handling.
-3. **Guest-First Privacy**: No user data stored, no databases, no tracking.
-4. **Open Source Transparency**: All code visible, contributions welcomed.
-5. **Layered Surprise**: Professional surface with a hidden depth for those who know where to look.
+- **Zero-Friction Guest Entry:** No sign-ups, no passwords, and no database persistence. Share a UUID meeting link and join in seconds.
+- **Dual-Portal Narrative Journey:** Transitions seamlessly from a calm, editorial light landing experience (`omen-light` at `/`) into an atmospheric dark descent (`omen-landing` at `/dark`) and finally into the live conferencing room (`platform` at `/app`).
+- **Hybrid Sub-10ms AI Director:** Combines a **client-side Local Intent Engine** (typo normalization, fuzzy matching, and 1,000+ intent patterns) with a **Gemini AI fallback cascade** on the backend so commands execute instantaneously without blocking on LLM latency or rate limits.
+- **Zero-Latency Web Audio Soundscape:** Preloaded and duration-trimmed audio buffers power tactile UI cues and room-wide horror SFX with mute/horror preference isolation.
+- **Single-Project Unified Deployment:** All three frontends and the Express API deploy together as one unified Vercel build (`dist/` + `/api/index.ts`) with clean path rewrites.
 
 ---
 
-<div align="center">
-  <h2>Core Features</h2>
-</div>
+## The Dual-Layer Experience
 
-| Feature | Description | Status |
+OMEN is built around a strict separation between **Layer 1 (Core Conferencing)** and **Layer 2 (Interactive Horror Engine)**:
+
+### Layer 1: Enterprise-Grade Video Conferencing
+- **Instant UUID Rooms:** One-click room creation and shareable bearer meeting links.
+- **Pre-Join Lobby & Hardware Diagnostics:** Live camera preview, microphone audio level meter, and input/output device selection before entering a room.
+- **Real-Time WebRTC SFU:** Adaptive audio, HD video, active speaker prioritization, and screen sharing powered by LiveKit Cloud.
+- **Ephemeral Collaboration:** Real-time room chat, standard emoji reactions, and Google Calendar meeting scheduling with zero server-side message storage.
+- **Capacity & Admission Control:** Backend room capacity checks and serialized admission coordination to protect SFU limits.
+
+### Layer 2: The Interactive Horror Engine (Opt-In)
+- **Synchronized Room Effects:** Trigger screen flickers, glitch distortions, camera flashes, vignette pulses, and dark atmosphere overlays locally or room-wide via LiveKit data channels.
+- **Horror Reaction Overlays:** Custom animated reaction assets (`👻`, `💀`, `🧟`, `🦇`, `🔪`, `🕯️`) rendered in a dedicated overlay layer.
+- **Soundboard & Spatial Audio Cues:** Room-synchronized horror sound effects with independent volume control and instant stop-all safety controls.
+- **AI Room Director (`OMEN`):** Summon `OMEN` directly in chat to trigger multi-step synchronized combos (e.g., *"OMEN, scare me"*), targeted participant effects, live participant queries, or open-ended horror storytelling.
+
+---
+
+## System Architecture
+
+### 1. Unified Multi-App & Cloud Infrastructure
+
+OMEN unifies three frontend experiences and a serverless-compatible Express backend behind a single routing layer in `vercel.json`:
+
+```mermaid
+flowchart TB
+    User["User Browser (WebRTC + Web Audio)"]
+
+    subgraph Vercel["Unified Hosting & Routing (vercel.json)"]
+        Light["/ -> omen-light (Editorial Light Portal)"]
+        Dark["/dark -> omen-landing (Dark Descent Portal)"]
+        App["/app -> platform/frontend (Core Meeting App)"]
+        API["/api/* -> api/index.ts (Express Serverless Bridge)"]
+    end
+
+    subgraph Backend["platform/backend (Express + TypeScript)"]
+        Health["GET /api/health"]
+        Token["POST /api/token (Zod + Rate Limiter + Admission)"]
+        Agent["POST /api/agent/plan (JWT Auth + Planner)"]
+    end
+
+    subgraph External["External Cloud Services"]
+        LiveKit["LiveKit Cloud SFU (WebRTC Media + Data Channels)"]
+        Gemini["Google Gemini API (AI Fallback Cascade)"]
+    end
+
+    User --> Light
+    Light -->|"Enter the Dark"| Dark
+    Dark -->|"Timed Descent / Enter Call"| App
+    App -->|"HTTPS REST"| API
+    API --> Health
+    API --> Token
+    API --> Agent
+    Token -->|"Room List / HS256 JWT"| LiveKit
+    Agent -->|"Structured Plan"| Gemini
+    App <-->|"WSS Signaling + WebRTC + Data Channels"| LiveKit
+```
+
+### 2. Hybrid AI & Local Intent Engine
+
+To guarantee sub-second responsiveness and resilience during high API load, OMEN processes `@OMEN` commands through a **two-tier hybrid pipeline** in `platform/frontend/src/services/agent/`:
+
+```mermaid
+flowchart LR
+    Input["User Chat Message"] --> Summon{"OMEN Summoned?"}
+    Summon -->|"No"| Chat["Standard Ephemeral Chat (LiveKit Data Channel)"]
+    Summon -->|"Yes"| Normalize["Typo Map & Fuzzy Vocabulary Normalization"]
+    Normalize --> LocalMatch{"Local Intent Engine Match? (1,000+ Patterns)"}
+
+    LocalMatch -->|"Match Found (<10ms)"| PlanLocal["Build Multi-Step Execution Plan"]
+    LocalMatch -->|"Open-Ended Query"| BackendAPI["POST /api/agent/plan (Bearer LiveKit JWT)"]
+
+    BackendAPI --> GeminiCascade["Gemini Planner Service (Model Cascade)"]
+    GeminiCascade -->|"Success"| PlanAI["Structured Tool Plan"]
+    GeminiCascade -->|"Quota / Error"| Fallback["In-Character Graceful Fallback Reply"]
+
+    PlanLocal --> Exec["Agent Execution Manager (Parallel / Delayed Steps)"]
+    PlanAI --> Exec
+
+    Exec --> Visual["Visual Effects (Flicker, Glitch, Dark Atmosphere)"]
+    Exec --> Audio["Horror Audio Manager (SFX / Volume / Stop)"]
+    Exec --> React["Horror Reactions (👻 💀 🧟 🦇 🔪 🕯️)"]
+    Exec --> Query["Live Room Queries (Participants / Sounds)"]
+```
+
+### 3. Security, Admission & Token Flow
+
+LiveKit API secrets never touch the browser. Every room join and AI planner call is validated and authenticated:
+
+```mermaid
+sequenceDiagram
+    participant C as Client (platform/frontend)
+    participant B as Backend (/api/token & /api/agent/plan)
+    participant L as LiveKit Cloud SFU
+
+    C->>B: POST /api/token { meetingId, participantName }
+    B->>B: Zod Schema Validation + Express Rate Limiter
+    B->>L: Check Active Room Capacity (AdmissionCoordinator)
+    L-->>B: Room Slot Available
+    B-->>C: Signed HS256 LiveKit JWT + wsUrl
+    C->>L: Connect WebRTC (Audio, Video, Screen Share, Data Channels)
+    C->>B: POST /api/agent/plan (Authorization: Bearer <LiveKit JWT>)
+    B->>B: Verify JWT Signature & Room Claim via jose
+    B-->>C: Validated Execution Plan
+```
+
+---
+
+## Core Features
+
+| Domain | Capability | Implementation Highlights |
 | :--- | :--- | :--- |
-| **Instant Meetings** | Create UUID-based meetings with one click. Shareable links instantly. | Complete |
-| **Guest Participation** | Join with just a display name. No accounts, no friction. | Complete |
-| **Real-Time Audio/Video** | Crystal-clear WebRTC audio and video via LiveKit Cloud. | Complete |
-| **Screen Sharing** | Share your screen, window, or browser tab with meeting participants. | Complete |
-| **Real-Time Chat** | Ephemeral in-meeting chat. Messages vanish when the meeting ends. | Complete |
-| **Standard Reactions** | Express yourself with conventional reactions ( thumbs up, heart, party ). | Complete |
-| **Meeting Scheduling** | Schedule meetings with Google Calendar prefilled event URLs. | Complete |
-| **Device Selection** | Choose your preferred camera and microphone from available options. | In Progress |
-| **Active Speaker Detection** | Dynamic layout highlighting who is currently speaking. | In Progress |
-| **Horror Effects Layer** | *Layer 2* - A hidden supernatural experience beneath meetings. | Planned |
+| **Video & Audio** | HD WebRTC SFU Conferencing | `@livekit/components-react` + `livekit-client` with adaptive streaming and active speaker detection |
+| **Pre-Join Lobby** | Device Selection & Preview | Live camera preview, real-time `AudioLevelMeter`, mic/camera/speaker switching |
+| **Screen Sharing** | Tab, Window & Display Share | Native WebRTC screen share tracks with clean layout transitions |
+| **Ephemeral Chat** | Real-Time Room Messaging | LiveKit data channel transport, auto-scroll, zero database storage |
+| **AI Director** | Hybrid Local + Gemini Planner | `localIntentEngine.ts` (fuzzy typo repair + multi-action parsing) + `agentPlannerService.ts` |
+| **Visual Effects** | Synchronized Room Anomalies | `flicker`, `glitch`, `flash`, `dark_atmosphere`, `vignette_pulse` with instant `stop_visual_effects` |
+| **Audio Engine** | Zero-Latency Soundscape | Preloaded `uiAudio.ts` + `horrorAudioManager.ts` with room sync and duration-trimmed assets |
+| **Security** | Hardened Express API | `helmet`, strict `cors`, `express-rate-limit`, `zod` validation, `jose` JWT verification |
 
 ---
 
-<div align="center">
-  <h2>Quick Start</h2>
-</div>
+## Quick Start
 
 ### Prerequisites
 
-- **Node.js**: `v20.x` (LTS recommended)
-- **Package Manager**: `npm` (v10+) or `pnpm`
-- **Git**: Installed and configured
-- **LiveKit Account**: Get free credentials at [livekit.io](https://livekit.io)
+- **Node.js**: `v20.x` or newer
+- **npm**: `v10+`
+- **LiveKit Cloud Account**: Free project credentials from [livekit.io](https://livekit.io)
+- **Google Gemini API Key** *(optional, for open-ended AI fallback)*: From [Google AI Studio](https://aistudio.google.com/)
 
-### Local Setup
+### 1. Clone & Install
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/TheVicky1/OMEN.git
 cd OMEN
 
-# 2. Navigate to meeting application
-cd omen-meeting
-
-# 3. Install dependencies
+# Install core platform workspaces (frontend + backend)
+cd platform
 npm install
-
-# 4. Configure environment variables
-cp backend/.env.example backend/.env.local
-# Edit backend/.env.local with your LiveKit credentials
-
-# 5. Start development servers
-# Terminal 1 - Backend (Token Service)
-cd backend
-npm run dev
-
-# Terminal 2 - Frontend
-cd frontend
-npm run dev
 ```
 
-### Environment Variables
+### 2. Configure Environment Variables
 
-**Backend (`backend/.env.local`):**
+Create `platform/backend/.env`:
+
 ```env
+PORT=3001
 LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your_api_key
-LIVEKIT_API_SECRET=your_api_secret
-TOKEN_EXPIRATION_SECONDS=7200
-RATE_LIMIT_MAX=5
+LIVEKIT_API_KEY=your_livekit_api_key
+LIVEKIT_API_SECRET=your_livekit_api_secret
+GEMINI_API_KEY=your_gemini_api_key
+TOKEN_TTL_SECONDS=7200
+RATE_LIMIT_MAX=30
 RATE_LIMIT_WINDOW_MS=60000
 ```
 
-**Frontend (`frontend/.env`):**
+Create `platform/frontend/.env`:
+
 ```env
 VITE_LIVEKIT_URL=wss://your-project.livekit.cloud
 VITE_API_URL=http://localhost:3001
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser to access OMEN.
+### 3. Run Locally
 
-### Validation and Build
+Run the core conferencing platform (backend + frontend):
 
 ```bash
-# Run TypeScript type check
-npm run typecheck
+# Terminal 1 - Backend API (http://localhost:3001)
+cd platform
+npm run dev:backend
 
-# Run production build
+# Terminal 2 - Core Frontend (http://localhost:5173)
+cd platform
+npm run dev:frontend
+```
+
+Optional: Run the Light or Dark landing portals locally:
+
+```bash
+# Light Theme Portal (http://localhost:5174 or next available port)
+cd omen-light && npm install && npm run dev
+
+# Dark Descent Portal
+cd omen-landing && npm install && npm run dev
+```
+
+### 4. Unified Production Build (Vercel)
+
+From the repository root:
+
+```bash
+npm install
 npm run build
 ```
 
----
-
-<div align="center">
-  <h2>Architecture</h2>
-</div>
-
-OMEN enforces a clean separation between frontend and backend:
-
-```
-+-------------------------------------------------------------+
-|                  Frontend (React + Vite)                    |
-|  - Landing Page          - Meeting Lobby                    |
-|  - Active Meeting UI     - Chat and Reactions Panel         |
-|  - Device Selection      - Media Preview                    |
-+-------------------------------------------------------------+
-                               |
-                  HTTP POST /api/token
-                               |
-+-------------------------------------------------------------+
-|              Backend (Node.js + Express)                    |
-|  - Token Generation (LiveKit Server SDK)                    |
-|  - Rate Limiting (express-rate-limit)                       |
-|  - Request Validation (Zod)                                 |
-+-------------------------------------------------------------+
-                               |
-                  LiveKit Cloud (WebSocket)
-                               |
-+-------------------------------------------------------------+
-|                 LiveKit Cloud Infrastructure                |
-|  - WebRTC SFU              - Data Channels (Chat/Reactions) |
-|  - Adaptive Streaming      - Automatic Reconnection         |
-+-------------------------------------------------------------+
-                               |
-                  WebRTC Media Streams
-                               |
-+-------------------------------------------------------------+
-|                      Participants                          |
-|  - Audio/Video Tracks     - Screen Share                    |
-|  - Data Messages          - Connection State                |
-+-------------------------------------------------------------+
-```
-
-### Key Design Decisions
-
-- **No Database**: Guest-based identity, no persistent user data
-- **Server-Side Tokens**: LiveKit credentials never exposed to frontend
-- **Ephemeral Chat**: Messages exist only during active meeting session
-- **Bearer Links**: Meeting links function as bearer tokens - anyone with the link can join
-- **Rate Limiting**: Configurable protection against token endpoint abuse
+This executes `scripts/build-vercel.mjs`, producing a unified `dist/` output:
+- `/` -> `omen-light`
+- `/dark/` -> `omen-landing`
+- `/app/` -> `platform/frontend`
+- `/api/*` -> `api/index.ts` (wrapping `platform/backend/src/app.ts`)
 
 ---
 
-<div align="center">
-  <h2>Project Structure</h2>
-</div>
+## API Reference
 
+| Method | Endpoint | Auth / Middleware | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Returns service health status, timestamp, and app version |
+| `POST` | `/api/token` | `tokenRateLimiter` + Zod | Validates room/participant input, checks capacity, issues signed LiveKit JWT |
+| `POST` | `/api/agent/plan` | `tokenRateLimiter` + LiveKit Bearer JWT (`jose`) + Zod | Generates structured multi-step OMEN AI tool plans via Gemini fallback cascade |
+
+---
+
+## Verification & Quality Gates
+
+The `platform/` workspace includes unit tests, typechecking, bundle budget checks, and Playwright E2E scripts:
+
+```bash
+cd platform
+
+# TypeScript typechecking across frontend & backend
+npm run typecheck
+
+# Unit & component tests (Vitest)
+npm run test
+
+# Production builds for frontend & backend
+npm run build
+
+# Bundle budget verification
+npm run verify:budgets
 ```
+
+---
+
+## Project Structure
+
+```text
 OMEN/
-├── omen-landing/              # Marketing website (separate team)
-├── omen-meeting/              # Core video conferencing application
-│   ├── frontend/              # React + Vite application
-│   │   ├── src/
-│   │   │   ├── routes/        # Landing, Lobby, Meeting pages
-│   │   │   ├── components/    # Reusable UI components
-│   │   │   │   ├── ui/        # Button, Input, Modal, Spinner
-│   │   │   │   ├── video/     # ParticipantTile, LocalPreview
-│   │   │   │   ├── chat/      # ChatPanel, MessageList, MessageInput
-│   │   │   │   └── controls/  # MeetingControls, DeviceSelector
-│   │   │   ├── contexts/      # ParticipantContext, ChatContext
-│   │   │   ├── hooks/         # useLiveKit, useChat, useMediaPreview
-│   │   │   ├── services/      # api.ts, tokenService.ts
-│   │   │   ├── utils/         # uuid.ts, media.ts
-│   │   │   └── types/         # TypeScript definitions
-│   │   └── ...
-│   └── backend/               # Express + TypeScript token service
-│       ├── src/
-│       │   ├── server.ts      # Express server entry
-│       │   ├── routes/        # Token endpoint
-│       │   ├── middleware/    # Rate limiter, validation
-│       │   └── utils/         # Token generator, validators
-│       └── ...
-├── omen-logo.png              # Project logo
-├── README.md                  # This file
-└── LICENSE                    # MIT License
+├── api/
+│   └── index.ts                  # Vercel serverless bridge to Express app
+├── scripts/
+│   └── build-vercel.mjs          # Unified multi-app production build script
+├── omen-light/                   # Light editorial landing website (/)
+├── omen-landing/                 # Dark horror descent experience (/dark)
+├── platform/                     # Core WebRTC conferencing monorepo (/app & /api)
+│   ├── backend/
+│   │   └── src/
+│   │       ├── app.ts            # Express app, Helmet, CORS, route mounting
+│   │       ├── server.ts         # Local Node HTTP server entrypoint
+│   │       ├── routes/           # health.ts, token.ts, agent.ts
+│   │       ├── services/         # tokenService, roomService, admissionCoordinator, agentPlannerService
+│   │       ├── schemas/          # Zod request schemas
+│   │       └── middleware/       # rateLimiter, errorHandler
+│   ├── frontend/
+│   │   └── src/
+│   │       ├── components/       # Home, Lobby, Meeting Stage, Chat, Soundbar, Reactions
+│   │       ├── hooks/            # Room router, LiveKit media, chat, sound & horror prefs, OMEN agent
+│   │       └── services/
+│   │           ├── agent/        # localIntentEngine, capabilityRegistry, controllers, executionManager
+│   │           ├── collaborationProtocol.ts
+│   │           ├── horrorAudioManager.ts
+│   │           └── uiAudio.ts
+│   └── scripts/                  # Playwright SFU, E2E, and bundle budget verification scripts
+├── docs/                         # Specs, architecture notes, and progress logs
+├── vercel.json                   # Unified rewrites and build configuration
+├── package.json                  # Unified Vercel root dependencies & build script
+└── LICENSE                       # MIT License
 ```
 
 ---
 
-<div align="center">
-  <h2>Technology Stack</h2>
-</div>
+## Technology Stack
 
-| Layer | Technology | Purpose |
+| Layer | Technology | Role |
 | :--- | :--- | :--- |
-| **Frontend Framework** | [React 19](https://react.dev/) + [Vite 6](https://vitejs.dev/) | UI rendering and fast development |
-| **Language** | [TypeScript 5.9](https://www.typescriptlang.org/) | Type safety and maintainability |
-| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) | Utility-first responsive styling |
-| **UI Components** | [Headless UI](https://headlessui.com/) | Accessible, unstyled components |
-| **Icons** | [Heroicons](https://heroicons.com/) | Clean, consistent iconography |
-| **Real-Time Media** | [LiveKit Client SDK](https://docs.livekit.io/client-sdk-js/) | WebRTC, SFU, data channels |
-| **Backend** | [Node.js](https://nodejs.org/) + [Express](https://expressjs.com/) | Minimal token generation server |
-| **Token Signing** | [LiveKit Server SDK](https://docs.livekit.io/server-sdk-js/) | Secure LiveKit token generation |
-| **Validation** | [Zod](https://zod.dev/) | Runtime type validation |
-| **Routing** | [React Router DOM v6](https://reactrouter.com/) | Client-side navigation |
+| **Frontend** | React 19, TypeScript, Vite 6 | Fast modular UI rendering across all three apps |
+| **Styling & Motion** | Tailwind CSS, Framer Motion, Lucide React | Responsive design, editorial light UI, and GPU-composited horror effects |
+| **Real-Time Media** | LiveKit Client SDK, LiveKit Components | WebRTC SFU audio/video streams, screen share, and ephemeral data channels |
+| **AI & Intent Engine** | Custom Local Intent Engine + `@google/genai` | Sub-10ms local intent execution with Gemini fallback for open-ended queries |
+| **Backend** | Node.js, Express 4, Zod, `jose`, Helmet | Secure token minting, JWT verification, rate limiting, and capacity control |
+| **Testing & Tooling** | Vitest, Testing Library, Supertest, Playwright | Unit, integration, accessibility (`axe-core`), and multi-browser SFU verification |
 
 ---
 
-<div align="center">
-  <h2>Contributing</h2>
-</div>
+## Contributing & License
 
-Contributions are welcomed! OMEN is designed for developers who want to build something interesting, learn real-time communication, or explore WebRTC infrastructure.
+Contributions, issues, and feature ideas are welcome! Feel free to fork the repository, create a feature branch, run `npm run typecheck && npm run test` inside `platform/`, and open a pull request.
 
-### Why Contribute to OMEN?
-
-- **Zero Complexity**: No database migrations, no authentication systems, no enterprise bloat.
-- **Real-Time Learning**: Master WebRTC, LiveKit, and data channels with a clean codebase.
-- **Layer 2 Ideas**: Help shape the horror experience for Layer 2.
-- **Quick Reviews**: Small project, fast feedback on PRs.
-
-### Getting Started
-
-1. **Fork the Repository**: Click the Fork button on GitHub
-2. **Clone Your Fork**: `git clone https://github.com/YOUR-USERNAME/OMEN.git`
-3. **Create a Branch**: `git checkout -b feature/your-feature-name`
-4. **Make Changes**: Follow the project structure and coding style
-5. **Test Locally**: Verify your changes work
-6. **Open a PR**: Describe your changes and submit
-
-### Current Priorities
-
-- **Device Selection**: Camera/microphone picker UI
-- **Active Speaker Detection**: Dynamic meeting layout
-- **Mobile Responsiveness**: Tablet and phone layouts
-- **Testing**: Integration tests for chat and reactions
-- **Layer 2 Concepts**: Ideas for the horror experience
-
-### Resources
-
-| Resource | Purpose |
-| :--- | :--- |
-| [Issues](https://github.com/TheVicky1/OMEN/issues) | Find tasks to work on |
-| [Discussions](https://github.com/TheVicky1/OMEN/discussions) | Share ideas and ask questions |
-| [LICENSE](LICENSE) | MIT - free to use and modify |
-
----
+OMEN is open-source software released under the **MIT License**.
 
 <div align="center">
-  <h2>Layer 2: The Horror Experience</h2>
-</div>
 
-> Layer 2 is not yet implemented. This section describes the planned future experience.
-
-Beneath OMEN professional surface lies a hidden layer - a supernatural meeting engine that can be activated during calls. Participants who know the right triggers can introduce elements of horror into any meeting.
-
-### Planned Features
-
-- **Cursed Reactions**: Special horror emojis that trigger visual/audio effects
-- **Shadow Presence**: Subtle visual distortions that spread across participant tiles
-- **Soundboard of the Damned**: Creepy audio clips that play for other participants
-- **The Glitch**: Screen corruption effects that can be triggered remotely
-- **Participant Anomalies**: Some participants may not be who they claim to be
-
-### The Philosophy
-
-> The meeting was never private.
-
-Layer 2 is designed for:
-- Halloween events and horror-themed hangouts
-- Immersive role-playing during calls
-- Pranks between friends who consent
-- *A different kind of team building*
-
-**Layer 1 always takes priority.** The core conferencing platform must be stable, reliable, and professional before any horror features are introduced.
-
----
-
-<div align="center">
-  <h2>Security and Privacy</h2>
-</div>
-
-### Current Security Model
-
-- **No User Accounts**: No personal data stored, no tracking
-- **Guest Identity**: Display name only, no authentication
-- **Server-Side Tokens**: LiveKit credentials never exposed to frontend
-- **Rate Limiting**: Configurable protection against abuse
-- **No Persistence**: All state is ephemeral, cleared on meeting end
-
-### Important Notes
-
-- Meeting links are **bearer tokens** - anyone with the link can join
-- No content moderation for Layer 1 (standard chat only)
-- Layer 2 will have its own security considerations when developed
-
----
-
-<div align="center">
-  <h2>License</h2>
-</div>
-
-OMEN is open-source software licensed under the [MIT License](LICENSE).
-
-You are free to use, modify, and distribute this software for any purpose, including commercial use. See the LICENSE file for full terms.
-
----
-
-<div align="center">
-  <h2>Acknowledgments</h2>
-</div>
-
-- [LiveKit](https://livekit.io/) for excellent WebRTC infrastructure
-- [Vite](https://vitejs.dev/) for fast frontend tooling
-- [Tailwind CSS](https://tailwindcss.com/) for utility-first styling
-- [TheVicky1/Pact_OS](https://github.com/TheVicky1/Pact_OS) for README inspiration
-- All contributors who help build OMEN
-
----
-
-<div align="center">
+<br />
 
 **The meeting was never private.**
 

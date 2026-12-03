@@ -12,5 +12,6 @@
 - [x] **TASK-807**: Implement `TakeoverSequence.tsx` with blood-red/maroon radial aura, `Cinzel` typography, and `VITE_DARK_LANDING_URL || "http://localhost:5174"` target (`Requirement 4`, `Property P2`).
 - [x] **TASK-808**: Verify desktop (`1440×900`) and mobile (`390×844`) rendering, zero console errors, zero overflow, and clean `tsc --noEmit` + `vite build` (`All Requirements`).
 
-## Phase 3 — Production Session Persistence (Queued)
-- [ ] **TASK-809**: Enforce once-per-tab-visit persistence via `sessionStorage` so refresh/back keeps visitors in the dark theme until the tab is closed (`Requirement 4`, `Property P2`).
+## Phase 3 — Unified Portal Routing & Performance Polish
+- [x] **TASK-809**: Connect unified Vercel routing (`/ -> omen-light`, `/dark -> omen-landing`, `/app -> platform/frontend`) via `scripts/build-vercel.mjs` and `vercel.json` (`Requirement 4`, `Property P2`).
+- [x] **TASK-810**: Optimize GPU compositing across `omen-light` and `omen-landing` (conditional `backdropFilter`, tiled noise overlays, off-screen `rAF` pause) and tune `OneWayDescentController` dark-to-platform timing (`55s` darken, `65s` overlay, `69.2s` redirect).

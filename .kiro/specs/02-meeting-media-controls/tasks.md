@@ -68,9 +68,9 @@
   - `platform/frontend/src/App.tsx`
 - **Dependencies:** `TASK-02`
 - **Acceptance Criteria:**
-  - [ ] "Start Instant Meeting" button generates fresh UUID v4 and navigates to `/room/<uuid>`.
-  - [ ] Meeting code input accepts raw UUID or full URL; parses and validates UUID before routing.
-  - [ ] Renders cleanly with OMEN dark aesthetic (`#050507` background, glowing accents).
+  - [x] "Start Instant Meeting" button generates fresh UUID v4 and navigates to `/room/<uuid>`.
+  - [x] Meeting code input accepts raw UUID or full URL; parses and validates UUID before routing.
+  - [x] Renders cleanly with OMEN dark aesthetic (`#050507` background, glowing accents).
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -88,9 +88,9 @@
   - `platform/backend/tests/token.test.ts`
 - **Dependencies:** None
 - **Acceptance Criteria:**
-  - [ ] `POST /api/token` returns `{ success: true, token, identity, room, expiresIn, wsUrl }`.
-  - [ ] `wsUrl` is verified server-side and points to the configured LiveKit WebSocket host.
-  - [ ] Existing Milestone 1 backend test suites pass with zero regressions.
+  - [x] `POST /api/token` returns `{ success: true, token, identity, room, expiresIn, wsUrl }`.
+  - [x] `wsUrl` is verified server-side and points to the configured LiveKit WebSocket host.
+  - [x] Existing Milestone 1 backend test suites pass with zero regressions.
 - **Verification Command:**
   ```bash
   npm run test --prefix platform/backend
@@ -105,10 +105,10 @@
   - `platform/frontend/src/hooks/useLocalPreview.ts`
 - **Dependencies:** `TASK-01`
 - **Acceptance Criteria:**
-  - [ ] Acquires user camera and microphone for preview without connecting to LiveKit.
-  - [ ] Returns `volumeLevel` (0–100) responding to voice input.
-  - [ ] Lists available cameras, microphones, and audio outputs.
-  - [ ] Properly disposes stream and audio context on unmount.
+  - [x] Acquires user camera and microphone for preview without connecting to LiveKit.
+  - [x] Returns `volumeLevel` (0–100) responding to voice input.
+  - [x] Lists available cameras, microphones, and audio outputs.
+  - [x] Properly disposes stream and audio context on unmount.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -123,8 +123,8 @@
   - `platform/frontend/src/hooks/useAudioOutputSupport.ts`
 - **Dependencies:** `TASK-01`
 - **Acceptance Criteria:**
-  - [ ] Returns `true` in browsers supporting `setSinkId` (Chrome, Edge).
-  - [ ] Returns `false` gracefully in browsers lacking support (Safari, Firefox) without throwing exceptions.
+  - [x] Returns `true` in browsers supporting `setSinkId` (Chrome, Edge).
+  - [x] Returns `false` gracefully in browsers lacking support (Safari, Firefox) without throwing exceptions.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -142,11 +142,11 @@
   - `platform/frontend/src/components/lobby/DeviceSelector.tsx`
 - **Dependencies:** `TASK-02`, `TASK-05`, `TASK-06`
 - **Acceptance Criteria:**
-  - [ ] Renders live mirrored camera preview with toggle button.
-  - [ ] Audio meter pulses when user speaks.
-  - [ ] Device dropdowns allow selecting alternate camera/mic/speaker (with speaker disabled when unsupported).
-  - [ ] Hardware fallback matrix enforced: camera denied -> joins Audio-Only; mic denied -> joins Video-Only; both denied -> joins View-Only.
-  - [ ] "Join Meeting" button requires valid 1–32 char display name.
+  - [x] Renders live mirrored camera preview with toggle button.
+  - [x] Audio meter pulses when user speaks.
+  - [x] Device dropdowns allow selecting alternate camera/mic/speaker (with speaker disabled when unsupported).
+  - [x] Hardware fallback matrix enforced: camera denied -> joins Audio-Only; mic denied -> joins Video-Only; both denied -> joins View-Only.
+  - [x] "Join Meeting" button requires valid 1–32 char display name.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -161,9 +161,9 @@
   - `platform/frontend/src/services/mediaCleanup.ts`
 - **Dependencies:** `TASK-01`
 - **Acceptance Criteria:**
-  - [ ] Safely disposes all 7 resource types without throwing errors.
-  - [ ] Calling `disconnectAndCleanup()` multiple times runs idempotently with zero side effects.
-  - [ ] Webcam indicator light extinguishes immediately upon calling cleanup.
+  - [x] Safely disposes all 7 resource types without throwing errors.
+  - [x] Calling `disconnectAndCleanup()` multiple times runs idempotently with zero side effects.
+  - [x] Webcam indicator light extinguishes immediately upon calling cleanup.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -178,10 +178,10 @@
   - `platform/frontend/src/hooks/useScreenShareHandler.ts`
 - **Dependencies:** `TASK-01`
 - **Acceptance Criteria:**
-  - [ ] Toggles screen sharing via LiveKit SDK.
-  - [ ] Intercepts browser's native "Stop sharing" bar cleanly.
-  - [ ] Catches `NotAllowedError` (user cancels window picker) without error toast or state distortion.
-  - [ ] Recursion guard prevents duplicate execution.
+  - [x] Toggles screen sharing via LiveKit SDK.
+  - [x] Intercepts browser's native "Stop sharing" bar cleanly.
+  - [x] Catches `NotAllowedError` (user cancels window picker) without error toast or state distortion.
+  - [x] Recursion guard prevents duplicate execution.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -197,10 +197,10 @@
   - `platform/frontend/src/components/room/RoomConnectionManager.tsx`
 - **Dependencies:** `TASK-04`, `TASK-07`, `TASK-08`
 - **Acceptance Criteria:**
-  - [ ] Connects to LiveKit Cloud using server-provided `wsUrl` and token.
-  - [ ] Renders non-blocking amber banner during `ConnectionState.Reconnecting`.
-  - [ ] Automatically mounts `RoomAudioRenderer` so remote audio is audible.
-  - [ ] Wires up `beforeunload` to `disconnectAndCleanup`.
+  - [x] Connects to LiveKit Cloud using server-provided `wsUrl` and token.
+  - [x] Renders non-blocking amber banner during `ConnectionState.Reconnecting`.
+  - [x] Automatically mounts `RoomAudioRenderer` so remote audio is audible.
+  - [x] Wires up `beforeunload` to `disconnectAndCleanup`.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -215,10 +215,10 @@
   - `platform/frontend/src/components/room/ParticipantTile.tsx`
 - **Dependencies:** `TASK-10`
 - **Acceptance Criteria:**
-  - [ ] Video renders smoothly via `VideoTrack` component.
-  - [ ] Local video is mirrored; remote video is unmirrored.
-  - [ ] Fallback initials avatar appears when camera is off.
-  - [ ] Emerald border pulses when `isSpeaking` is active.
+  - [x] Video renders smoothly via `VideoTrack` component.
+  - [x] Local video is mirrored; remote video is unmirrored.
+  - [x] Fallback initials avatar appears when camera is off.
+  - [x] Emerald border pulses when `isSpeaking` is active.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -234,11 +234,11 @@
   - `platform/frontend/src/components/room/ScreenShareStage.tsx`
 - **Dependencies:** `TASK-11`
 - **Acceptance Criteria:**
-  - [ ] 1 participant: Centered large tile.
-  - [ ] 2 participants: 1x2 side-by-side (desktop) / 2x1 stacked (mobile).
-  - [ ] 3–4 participants: Balanced 2x2 grid.
-  - [ ] 5–12 participants: Auto-adjusting multi-row grid.
-  - [ ] Screen share expands to dominant stage (≥75% viewport) with participant filmstrip.
+  - [x] 1 participant: Centered large tile.
+  - [x] 2 participants: 1x2 side-by-side (desktop) / 2x1 stacked (mobile).
+  - [x] 3–4 participants: Balanced 2x2 grid.
+  - [x] 5–12 participants: Auto-adjusting multi-row grid.
+  - [x] Screen share expands to dominant stage (≥75% viewport) with participant filmstrip.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -254,11 +254,11 @@
   - `platform/frontend/src/components/room/DeviceSettingsModal.tsx`
 - **Dependencies:** `TASK-08`, `TASK-09`, `TASK-10`
 - **Acceptance Criteria:**
-  - [ ] Toggling mic updates local track and reflects mute state immediately.
-  - [ ] Toggling camera unpublishes track and turns off hardware light.
-  - [ ] Device switcher allows changing active microphone/camera mid-call.
-  - [ ] Copy button copies full meeting URL with visual toast.
-  - [ ] Leave button invokes `disconnectAndCleanup()` and returns to Home.
+  - [x] Toggling mic updates local track and reflects mute state immediately.
+  - [x] Toggling camera unpublishes track and turns off hardware light.
+  - [x] Device switcher allows changing active microphone/camera mid-call.
+  - [x] Copy button copies full meeting URL with visual toast.
+  - [x] Leave button invokes `disconnectAndCleanup()` and returns to Home.
 - **Verification Command:**
   ```bash
   npm run typecheck --prefix platform/frontend
@@ -277,8 +277,8 @@
   - `platform/backend/tests/token.test.ts`
 - **Dependencies:** `TASK-01`–`TASK-13`
 - **Acceptance Criteria:**
-  - [ ] All unit and integration tests pass 100% offline.
-  - [ ] 0 regressions in Milestone 1 backend test suites.
+  - [x] All unit and integration tests pass 100% offline.
+  - [x] 0 regressions in Milestone 1 backend test suites.
 - **Verification Command:**
   ```bash
   npm run test --prefix platform
@@ -293,12 +293,12 @@
   - `docs/PROGRESS.md`
 - **Dependencies:** `TASK-14`
 - **Acceptance Criteria:**
-  - [ ] Participant A and B join the same UUID room.
-  - [ ] Participant A sees and hears Participant B; Participant B sees and hears Participant A.
-  - [ ] Active speaker detection highlights talking participant.
-  - [ ] Screen sharing by Participant A renders in Stage mode for Participant B.
-  - [ ] Participant A leaves; Participant B sees tile disappear immediately. Participant A's camera light turns off.
-  - [ ] Document all results in `docs/PROGRESS.md`.
+  - [x] Participant A and B join the same UUID room.
+  - [x] Participant A sees and hears Participant B; Participant B sees and hears Participant A.
+  - [x] Active speaker detection highlights talking participant.
+  - [x] Screen sharing by Participant A renders in Stage mode for Participant B.
+  - [x] Participant A leaves; Participant B sees tile disappear immediately. Participant A's camera light turns off.
+  - [x] Document all results in `docs/PROGRESS.md`.
 - **Verification Command:**
   ```bash
   npm run build --prefix platform
