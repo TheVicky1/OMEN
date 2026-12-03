@@ -81,12 +81,14 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
     }
   }, [isOpen, currentTab]);
 
-  // Auto-scroll to bottom of chat when new messages arrive
+  // Auto-scroll to bottom of chat when new messages or OMEN replies arrive
   useEffect(() => {
-    if (isOpen && currentTab === 'chat') {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [messages, isOpen, currentTab]);
+    if (!isOpen || currentTab !== 'chat') return;
+    const rafId = requestAnimationFrame(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [messages, agentTimeline, isOpen, currentTab]);
 
   if (!isOpen) return null;
 
@@ -347,28 +349,6 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                           }`}
                         >
                           <p>{item.text}</p>
-                          {item.steps && item.steps.length > 0 && (
-                            <div className="mt-2 pt-2 border-t border-white/[0.08] space-y-1">
-                              {item.steps.map((s) => (
-                                <div key={s.stepId} className="flex items-center justify-between gap-2 text-[10px] font-mono text-neutral-300">
-                                  <span className="truncate">{s.toolName}</span>
-                                  <span
-                                    className={
-                                      s.status === 'completed'
-                                        ? 'text-emerald-400'
-                                        : s.status === 'failed'
-                                          ? 'text-red-400'
-                                          : s.status === 'cancelled'
-                                            ? 'text-neutral-500'
-                                            : 'text-amber-300'
-                                    }
-                                  >
-                                    {s.status}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
                         </div>
                       </div>
                     );
