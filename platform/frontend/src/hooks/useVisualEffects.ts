@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { HorrorIntensity } from './useHorrorPreferences.js';
+import { playUiSound } from '../services/uiAudio.js';
 
 export type VisualEffectType =
   | 'flicker'
@@ -108,6 +109,14 @@ export function useVisualEffects({
         setActiveEffects((prev) => prev.filter((e) => e.id !== id));
       }, clampedDuration);
       timersRef.current.set(id, timer);
+
+      if (type === 'flash') {
+        playUiSound('fxFlash', 0.78, 400);
+      } else if (type === 'glitch' || type === 'flicker') {
+        playUiSound('fxGlitch', 0.68, 400);
+      } else {
+        playUiSound('fxHeartbeat', 0.72, 1000);
+      }
 
       return { ok: true, effectId: id };
     },

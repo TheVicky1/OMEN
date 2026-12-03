@@ -37,6 +37,7 @@ export const SoundCard: React.FC<SoundCardProps> = ({
       {/* Main Broadcast Button */}
       <button
         type="button"
+        data-sound="none"
         onClick={() => onBroadcast(sound.id)}
         disabled={broadcastDisabled}
         aria-label={`Play ${sound.name} for everyone`}
@@ -73,6 +74,7 @@ export const SoundCard: React.FC<SoundCardProps> = ({
           /* Private Preview Button (Audition headphone icon visible on hover) */
           <button
             type="button"
+            data-sound="none"
             onClick={(e) => {
               e.stopPropagation();
               onPreview(sound.id);

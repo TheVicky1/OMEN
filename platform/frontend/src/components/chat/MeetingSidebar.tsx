@@ -6,6 +6,7 @@ import type { OmenTimelineItem } from '../../hooks/useOmenAgent';
 import type { AgentState } from '../../services/agent/lifecycle';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { ConnectionQualityBadge } from '../room/ParticipantTile';
+import { playUiSound } from '../../services/uiAudio';
 
 export type SidebarTab = 'chat' | 'people';
 
@@ -90,6 +91,9 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
   if (!isOpen) return null;
 
   const handleTabSwitch = (tab: SidebarTab) => {
+    if (tab !== currentTab) {
+      playUiSound('tabSwitch', 0.68);
+    }
     setCurrentTab(tab);
     onTabChange?.(tab);
   };
@@ -120,6 +124,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
       if (!canSend) return;
       const ok = await onSendMessage(trimmed);
       if (ok) {
+        playUiSound('chatSend', 0.74);
         setInputText('');
       }
     } finally {
@@ -187,6 +192,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
             type="button"
             role="tab"
             id="tab-chat"
+            data-sound="none"
             aria-selected={currentTab === 'chat'}
             aria-controls="panel-chat"
             tabIndex={currentTab === 'chat' ? 0 : -1}
@@ -211,6 +217,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
             type="button"
             role="tab"
             id="tab-people"
+            data-sound="none"
             aria-selected={currentTab === 'people'}
             aria-controls="panel-people"
             tabIndex={currentTab === 'people' ? 0 : -1}
@@ -445,6 +452,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
               />
               <button
                 type="submit"
+                data-sound="none"
                 disabled={!canSend || !inputText.trim() || isSubmitting || inputText.trim().length > 500}
                 className="absolute right-1.5 p-1.5 rounded-lg text-neutral-400 hover:text-red-400 disabled:opacity-30 disabled:hover:text-neutral-400 transition-colors cursor-pointer"
                 aria-label="Send message"

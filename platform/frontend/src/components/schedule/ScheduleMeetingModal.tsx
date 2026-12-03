@@ -3,6 +3,7 @@ import { Calendar, Clock, Copy, Check, ExternalLink, X, ChevronLeft, ChevronRigh
 import { generateGoogleCalendarUrl, generateMeetingInviteText } from '../../utils/calendar';
 import { generateMeetingCode } from '../../utils/uuid';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { playUiSound } from '../../services/uiAudio';
 
 export interface ScheduleMeetingModalProps {
   isOpen: boolean;
@@ -117,8 +118,10 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
     setValidationError(null);
     try {
       const url = generateGoogleCalendarUrl(scheduleOptions);
+      playUiSound('inviteConfirm', 0.78);
       window.open(url, '_blank', 'noopener,noreferrer');
     } catch (err) {
+      playUiSound('error', 0.75);
       const msg = err instanceof Error ? err.message : 'Invalid schedule configuration';
       setValidationError(msg);
     }
@@ -129,9 +132,11 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
     try {
       const inviteText = generateMeetingInviteText(scheduleOptions);
       await navigator.clipboard.writeText(inviteText);
+      playUiSound('inviteConfirm', 0.78);
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2500);
     } catch (err) {
+      playUiSound('error', 0.75);
       const msg = err instanceof Error ? err.message : 'Failed to copy invite';
       setValidationError(msg);
     }
@@ -211,6 +216,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
               <label className="block text-xs font-mono text-neutral-400 mb-1.5">Date</label>
               <button
                 type="button"
+                data-sound="calendarTick"
                 onClick={() => setOpenPicker(openPicker === 'date' ? null : 'date')}
                 className={`w-full flex items-center justify-between bg-black/60 border rounded-lg px-3.5 py-2.5 text-sm text-white transition-colors cursor-pointer ${
                   openPicker === 'date' ? 'border-red-600/80' : 'border-white/[0.1] hover:border-white/20'
@@ -247,6 +253,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                                   <button
                                     key={mName}
                                     type="button"
+                                    data-sound="calendarTick"
                                     disabled={isPastMonth}
                                     onClick={() => {
                                       setViewMonth(mIdx);
@@ -289,6 +296,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                                 <button
                                   key={yr}
                                   type="button"
+                                  data-sound="calendarTick"
                                   onClick={() => {
                                     setViewYear(yr);
                                     if (yr === currentYear && viewMonth < currentMonth) {
@@ -314,6 +322,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
+                        data-sound="calendarTick"
                         onClick={() => shiftMonth(-1)}
                         disabled={viewYear === currentYear && viewMonth <= currentMonth}
                         className="p-1 rounded hover:bg-white/[0.08] text-neutral-400 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
@@ -323,6 +332,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                       </button>
                       <button
                         type="button"
+                        data-sound="calendarTick"
                         onClick={() => shiftMonth(1)}
                         className="p-1 rounded hover:bg-white/[0.08] text-neutral-400 hover:text-white cursor-pointer"
                         aria-label="Next month"
@@ -351,6 +361,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                         <button
                           key={iso}
                           type="button"
+                          data-sound="calendarTick"
                           disabled={isPast}
                           onClick={() => {
                             setDate(iso);
@@ -378,6 +389,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
               <label className="block text-xs font-mono text-neutral-400 mb-1.5">Start Time</label>
               <button
                 type="button"
+                data-sound="calendarTick"
                 onClick={() => setOpenPicker(openPicker === 'time' ? null : 'time')}
                 className={`w-full flex items-center justify-between bg-black/60 border rounded-lg px-3.5 py-2.5 text-sm text-white transition-colors cursor-pointer ${
                   openPicker === 'time' ? 'border-red-600/80' : 'border-white/[0.1] hover:border-white/20'
@@ -394,6 +406,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                       <button
                         key={h}
                         type="button"
+                        data-sound="calendarTick"
                         onClick={() => setStartTime(`${h}:${selMin}`)}
                         className={`w-full py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${
                           h === selHour
@@ -410,6 +423,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                       <button
                         key={m}
                         type="button"
+                        data-sound="calendarTick"
                         onClick={() => {
                           setStartTime(`${selHour}:${m}`);
                           setOpenPicker(null);
@@ -437,6 +451,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
           <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
             <button
               type="submit"
+              data-sound="none"
               className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-gradient-to-b from-[#c81e1e] to-[#8e1414] hover:from-[#dc2626] hover:to-[#991b1b] text-white font-semibold text-sm transition-colors shadow-[0_6px_20px_rgba(0,0,0,0.65)] cursor-pointer"
             >
               <ExternalLink className="w-4 h-4" />
@@ -444,6 +459,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
             </button>
             <button
               type="button"
+              data-sound="none"
               onClick={handleCopyInvite}
               className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] text-neutral-200 font-medium text-sm transition-colors cursor-pointer"
             >

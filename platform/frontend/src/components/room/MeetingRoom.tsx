@@ -19,6 +19,7 @@ import { MeetingSidebar, type SidebarTab } from '../chat/MeetingSidebar.js';
 import { StageErrorBoundary } from '../common/StageErrorBoundary.js';
 import { RoomFullModal } from './RoomFullModal.js';
 import { VisualEffectsOverlay } from './VisualEffectsOverlay.js';
+import { playUiSound, stopUiSound } from '../../services/uiAudio.js';
 
 const HorrorReactionOverlay = lazy(() =>
   import('../reactions/HorrorReactionOverlay.js').then((m) => ({
@@ -129,6 +130,7 @@ function MeetingContent({
   }, [openChat, closeChat]);
 
   const handleCloseSidebar = useCallback(() => {
+    playUiSound('latch', 0.65);
     setIsSidebarOpen(false);
     closeChat();
   }, [closeChat]);
@@ -183,6 +185,25 @@ function MeetingContent({
     soundBar,
     sendReaction,
   });
+
+  const prevAgentStateRef = useRef(omenAgent.agentState);
+  useEffect(() => {
+    if (prevAgentStateRef.current !== 'active' && omenAgent.agentState === 'active') {
+      playUiSound('agentSummon', 0.78, 1500);
+    }
+    prevAgentStateRef.current = omenAgent.agentState;
+  }, [omenAgent.agentState]);
+
+  useEffect(() => {
+    if (!room) return;
+    const handleParticipantConnected = () => {
+      playUiSound('participantJoin', 0.65, 800);
+    };
+    room.on(RoomEvent.ParticipantConnected, handleParticipantConnected);
+    return () => {
+      room.off(RoomEvent.ParticipantConnected, handleParticipantConnected);
+    };
+  }, [room]);
 
   const [isStageShaking, setIsStageShaking] = useState(false);
   const stageShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -427,6 +448,7 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
   // Smoothly dissolve the WELCOME TO THE OMEN'S REALM curtain once LiveKit is connected
   useEffect(() => {
     if (!hasConnected) return;
+    stopUiSound('enterRealmSwell', 600);
     const fadeTimer = window.setTimeout(() => {
       setCurtainOpacity(0);
     }, 120);
@@ -438,6 +460,18 @@ export function MeetingRoom({ meetingId, config, onLeave }: MeetingRoomProps) {
       window.clearTimeout(unmountTimer);
     };
   }, [hasConnected]);
+
+  useEffect(() => {
+    if (isLoadingToken) {
+      playUiSound('enterRealmSwell', 0.85, 2000);
+    }
+  }, [isLoadingToken]);
+
+  useEffect(() => {
+    if (!isLoadingToken && !isRoomFull && (error || !token || !wsUrl)) {
+      playUiSound('error', 0.75, 1500);
+    }
+  }, [isLoadingToken, isRoomFull, error, token, wsUrl]);
 
   // Centralized Exit Handler: coordinates async teardown before routing away
   const handleLeave = useCallback(async () => {

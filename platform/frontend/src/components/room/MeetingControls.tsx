@@ -21,6 +21,7 @@ import type { HorrorIntensity } from '../../hooks/useHorrorPreferences.js';
 import type { UseHorrorSoundsReturn } from '../../hooks/useHorrorSounds.js';
 import { ReactionPicker } from '../reactions/ReactionPicker.js';
 import type { AllowedEmoji } from '../../services/collaborationProtocol.js';
+import { playUiSound } from '../../services/uiAudio.js';
 
 const DeviceSettingsModal = lazy(() =>
   import('./DeviceSettingsModal.js').then((m) => ({ default: m.DeviceSettingsModal }))
@@ -130,11 +131,13 @@ export function MeetingControls({
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
+      playUiSound('copyLinkPing', 0.72);
       setIsCopied(true);
       setAriaAnnouncement('Meeting link copied to clipboard');
       setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
       console.warn('[OMEN:Controls] Failed to copy URL:', err);
+      playUiSound('error', 0.72);
       setAriaAnnouncement('Failed to copy meeting link');
     }
   };
@@ -146,6 +149,7 @@ export function MeetingControls({
         <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
           <button
             type="button"
+            data-sound="none"
             onClick={handleCopyLink}
             title="Copy Meeting Link"
             aria-label={isCopied ? 'Copied!' : 'Copy Link'}
@@ -167,6 +171,7 @@ export function MeetingControls({
           <button
             ref={scheduleTriggerRef}
             type="button"
+            data-sound="latch"
             onClick={() => setIsScheduleOpen(true)}
             title="Schedule Meeting"
             aria-label="Schedule meeting"
@@ -182,6 +187,7 @@ export function MeetingControls({
           {/* Mic Button */}
           <button
             type="button"
+            data-sound="micToggle"
             onClick={handleToggleMic}
             title={isMicEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
             aria-label={isMicEnabled ? 'Mute microphone' : 'Unmute microphone'}
@@ -198,6 +204,7 @@ export function MeetingControls({
           {/* Camera Button */}
           <button
             type="button"
+            data-sound="camToggle"
             onClick={handleToggleCam}
             title={isCamEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
             aria-label={isCamEnabled ? 'Turn off camera' : 'Turn on camera'}
@@ -214,6 +221,7 @@ export function MeetingControls({
           {/* Screen Share Button */}
           <button
             type="button"
+            data-sound="screenshareToggle"
             onClick={handleToggleScreenShare}
             disabled={isTransitioning}
             title={isSharing ? 'Stop Screen Sharing' : 'Share Screen'}
@@ -234,7 +242,14 @@ export function MeetingControls({
           <div className="relative">
             <button
               type="button"
-              onClick={() => setIsReactionPickerOpen((v) => !v)}
+              data-sound="none"
+              onClick={() => {
+                setIsReactionPickerOpen((v) => {
+                  const next = !v;
+                  playUiSound(next ? 'pickerOpen' : 'latch', next ? 0.68 : 0.55);
+                  return next;
+                });
+              }}
               title="Send Reaction"
               aria-label="Send reaction"
               aria-haspopup="dialog"
@@ -261,6 +276,7 @@ export function MeetingControls({
             <button
               ref={soundBarTriggerRef}
               type="button"
+              data-sound="latch"
               onClick={() => setIsSoundBarOpen((v) => !v)}
               title="Horror Sound Bar"
               aria-label={isSoundBarOpen ? 'Close horror sound bar' : 'Open horror sound bar'}
@@ -283,6 +299,7 @@ export function MeetingControls({
           <button
             ref={settingsTriggerRef}
             type="button"
+            data-sound="latch"
             onClick={() => setIsSettingsOpen(true)}
             title="Device Settings"
             aria-label="Device settings"
@@ -298,6 +315,7 @@ export function MeetingControls({
           {/* Leave Button */}
           <button
             type="button"
+            data-sound="leaveCall"
             onClick={onLeaveMeeting}
             title="Leave Meeting"
             aria-label="Leave meeting"
@@ -312,6 +330,7 @@ export function MeetingControls({
           <button
             ref={chatTriggerRef}
             type="button"
+            data-sound="latch"
             onClick={onToggleChat}
             title={isChatOpen ? 'Close Chat' : 'Open Chat'}
             aria-label={unreadChatCount > 0 ? `Open chat (${unreadChatCount} unread)` : isChatOpen ? 'Close chat' : 'Open chat'}
@@ -333,6 +352,7 @@ export function MeetingControls({
           <button
             ref={peopleTriggerRef}
             type="button"
+            data-sound="latch"
             onClick={onTogglePeople}
             title={isPeopleOpen ? 'Close People list' : 'View People in meeting'}
             aria-label={isPeopleOpen ? 'Close people roster' : `View ${participants.length} people in meeting`}
@@ -359,7 +379,10 @@ export function MeetingControls({
         <Suspense fallback={null}>
           <DeviceSettingsModal
             isOpen={isSettingsOpen}
-            onClose={() => setIsSettingsOpen(false)}
+            onClose={() => {
+              playUiSound('latch', 0.65);
+              setIsSettingsOpen(false);
+            }}
             triggerRef={settingsTriggerRef}
             horrorEnabled={horrorEnabled}
             horrorIntensity={horrorIntensity}
@@ -375,7 +398,10 @@ export function MeetingControls({
         <Suspense fallback={null}>
           <ScheduleMeetingModal
             isOpen={isScheduleOpen}
-            onClose={() => setIsScheduleOpen(false)}
+            onClose={() => {
+              playUiSound('latch', 0.65);
+              setIsScheduleOpen(false);
+            }}
             triggerRef={scheduleTriggerRef}
             meetingId={meetingId}
           />
@@ -387,7 +413,10 @@ export function MeetingControls({
         <Suspense fallback={null}>
           <SoundBarPanel
             isOpen={isSoundBarOpen}
-            onClose={() => setIsSoundBarOpen(false)}
+            onClose={() => {
+              playUiSound('latch', 0.65);
+              setIsSoundBarOpen(false);
+            }}
             triggerRef={soundBarTriggerRef}
             activeSounds={soundBar.activeSounds}
             autoplayBlocked={soundBar.autoplayBlocked}
