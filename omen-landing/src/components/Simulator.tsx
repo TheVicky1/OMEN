@@ -588,8 +588,6 @@ export function Simulator({ onFullPossession }: { onFullPossession?: () => void 
     }
     setBreach(true);
     setOmen(true);
-    setSkeletonActive(true);
-    later(() => setSkeletonActive(false), 5200);
     playCue("static");
     later(() => playCue("screech"), 700);
     later(() => playCue("breath"), 2300);
