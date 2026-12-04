@@ -11,7 +11,7 @@ inclusion: always
 - **Daylight Surface (`omen-light/`)**: Clean, approachable browser video-call landing page with zero friction and zero horror spoilers.
 - **The Descent Engine (`omen-light/src/features/descent/`)**: Automatic multi-trigger progression (scroll, active tab time, and user inactivity) that gradually dims the light interface and transitions visitors into the dark horror experience without a manual toggle.
 - **Dark Horror Landing (`omen-landing/`)**: Atmospheric horror showcase featuring ambient soundscapes, terminal interactions, and meeting summons.
-- **Core Meeting Platform (`platform/`)**: Ephemeral, account-free LiveKit WebRTC conferencing (Layer 1) paired with synchronized horror reactions and a Web Audio Horror Sound Bar (Layer 2).
+- **Core Meeting Platform (`platform/`)**: Ephemeral, account-free LiveKit WebRTC conferencing (Layer 1) paired with synchronized horror reactions, a zero-latency Web Audio Soundscape & Horror Sound Bar, and the hybrid `@OMEN` AI Room Director (`localIntentEngine.ts` + Google Gemini fallback) (Layer 2).
 
 ## Core Product Principles
 

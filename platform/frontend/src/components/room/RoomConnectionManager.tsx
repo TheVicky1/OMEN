@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { useConnectionState } from '@livekit/components-react';
 import { ConnectionState } from 'livekit-client';
 import { WifiOff, RefreshCw } from 'lucide-react';
+import { playUiSound } from '../../services/uiAudio.js';
 
 interface RoomConnectionManagerProps {
   onRejoin: () => void;
@@ -14,6 +16,15 @@ export function RoomConnectionManager({
   isInitialConnecting = false,
 }: RoomConnectionManagerProps) {
   const connectionState = useConnectionState();
+
+  useEffect(() => {
+    if (isInitialConnecting) return;
+    if (connectionState === ConnectionState.Reconnecting) {
+      playUiSound('reconnectingPing', 0.65, 2500);
+    } else if (connectionState === ConnectionState.Disconnected) {
+      playUiSound('disconnectedTone', 0.72, 2500);
+    }
+  }, [connectionState, isInitialConnecting]);
 
   if (isInitialConnecting) {
     return null;

@@ -5,7 +5,7 @@
 | Task ID | Description | Target Component | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `TASK-01` | Architecture inspection and environment validation | `platform` | None | [x] Completed |
-| `TASK-02` | Milestone 3 Kiro Specification authoring and indexation | `docs/specs/03-*`, `.kiro/specs/03-*` | `TASK-01` | [x] Completed |
+| `TASK-02` | Milestone 3 Kiro Specification authoring and indexation | `.kiro/specs/03-*`, `.kiro/specs/03-*` | `TASK-01` | [x] Completed |
 | `TASK-03` | Implement Collaboration Protocol & Transport (`collaborationProtocol.ts`, `collaborationTransport.ts`) | `platform/frontend` | `TASK-02` | [x] Completed |
 | `TASK-04` | Implement Google Calendar URL generator & parser (`calendar.ts`) | `platform/frontend` | `TASK-02` | [x] Completed |
 | `TASK-05` | Implement Ephemeral In-Meeting Chat hook (`useMeetingChat.ts`) | `platform/frontend` | `TASK-03` | [x] Completed |
@@ -31,7 +31,7 @@
 ---
 
 ### `TASK-02`: Milestone 3 Kiro Specification Authoring
-- **Description:** Author complete requirements, technical architecture design, granular task roadmap, and test plan across `docs/specs/03-real-time-collaboration/` and `.kiro/specs/03-real-time-collaboration/`.
+- **Description:** Author complete requirements, technical architecture design, granular task roadmap, and test plan across `.kiro/specs/03-real-time-collaboration/` and `.kiro/specs/03-real-time-collaboration/`.
 - **Status:** [x] Completed
 
 ---

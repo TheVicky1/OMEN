@@ -1,13 +1,13 @@
 ---
 name: incremental-implementation
 description: >-
-  Use this skill to guide the execution of approved tasks from docs/specs/<feature>/tasks.md.
+  Use this skill to guide the execution of approved tasks from .kiro/specs/<feature>/tasks.md.
   Ensures small task increments, strict typechecking, test verification, and progress updates.
 ---
 
 # Incremental Implementation Workflow
 
-Follow this cycle for every approved task in `docs/specs/<feature>/tasks.md`:
+Follow this cycle for every approved task in `.kiro/specs/<feature>/tasks.md`:
 
 ## Execution Steps
 
@@ -21,7 +21,7 @@ Follow this cycle for every approved task in `docs/specs/<feature>/tasks.md`:
    - Build: `npm run build` (if reaching a milestone)
 6. **Review Diff:** Check `git diff` to ensure no accidental regressions, unformatted code, or sensitive data leaks.
 7. **Update State:**
-   - Check off the task in `docs/specs/<feature>/tasks.md`
+   - Check off the task in `.kiro/specs/<feature>/tasks.md`
    - Update `docs/PROGRESS.md`
    - Record change in `docs/CHANGELOG.md`
 8. **Report to User:** State what was implemented, quote the actual test output as evidence, and declare the next step.

@@ -13,14 +13,18 @@ OMEN/
 │   ├── settings/               # Workspace MCP configuration
 │   ├── specs/                  # Feature requirements, design, and task specs
 │   └── steering/               # Always-included product, tech, and structure rules
-├── omen-light/                 # Daylight landing page + The Descent Engine
+├── api/                        # Vercel serverless bridge -> platform/backend/src/app.ts
+├── omen-light/                 # Daylight landing page + The Descent Engine (/)
 │   └── src/
 │       ├── components/         # Hero, Features, HowItWorks, Trust, FAQ, Footer
 │       └── features/descent/   # Unified scroll/time/inactivity darkness engine
-├── omen-landing/               # Dark horror landing experience (protected boundary)
-├── platform/                   # Core video conferencing application
-│   ├── frontend/               # React 19 + LiveKit meeting client & horror soundbar
-│   └── backend/                # Express + LiveKit token service
+├── omen-landing/               # Dark horror descent portal (/dark)
+├── platform/                   # Core video conferencing application (/app & /api)
+│   ├── frontend/               # React 19 + LiveKit client, horror soundbar & OMEN AI agent
+│   └── backend/                # Express + LiveKit token service + Gemini agent planner
+├── scripts/
+│   └── build-vercel.mjs        # Unified Vercel multi-app build script -> dist/
+├── vercel.json                 # Unified single-project routing (/ , /dark , /app , /api/*)
 └── docs/                       # Living progress and architecture documentation
 ```
 

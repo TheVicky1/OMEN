@@ -11,7 +11,8 @@ import {
   parseAgentEffectWire,
 } from '../services/collaborationTransport.js';
 import { HORROR_SOUND_MANIFEST } from '../services/horrorSoundManifest.js';
-import { requestAgentPlan } from '../services/api.js';
+import { ApiError, requestAgentPlan } from '../services/api.js';
+import { matchLocalIntent } from '../services/agent/localIntentEngine.js';
 import {
   matchLifecycleIntent,
   type AgentState,
@@ -335,10 +336,13 @@ export function useOmenAgent({
       planAbortRef.current = abortCtrl;
 
       try {
-        const recentHistory = timeline.slice(-8).map((item) => ({
-          role: item.role === 'user' ? ('user' as const) : ('assistant' as const),
-          text: item.text,
-        }));
+        const recentHistory = timeline
+          .filter((item) => item.status !== 'failed' && item.status !== 'planning')
+          .slice(-8)
+          .map((item) => ({
+            role: item.role === 'user' ? ('user' as const) : ('assistant' as const),
+            text: item.text,
+          }));
 
         const availableSounds = HORROR_SOUND_MANIFEST.filter(
           (s) => s.assetStatus === 'ready'
@@ -349,25 +353,34 @@ export function useOmenAgent({
           description: s.description,
         }));
 
-        const { plan } = await requestAgentPlan(
-          {
-            commandId,
-            instruction: text,
-            context: {
-              meetingId,
-              participants: [...participants],
-              activeVisualEffects: activeVisualEffects.map((e) => e.type),
-              activeSounds: soundBar?.activeSounds.map((s) => s.soundId) ?? [],
-              lastSoundId: lastSoundIdRef.current,
-              lastReaction: lastReactionRef.current,
-              horrorEnabled,
-              availableSounds,
-              history: recentHistory,
-            },
-          },
-          roomToken,
-          abortCtrl.signal
-        );
+        const localPlan = matchLocalIntent(text, {
+          commandId,
+          participants,
+          horrorEnabled,
+          lastSoundId: lastSoundIdRef.current,
+        });
+
+        const { plan } = localPlan
+          ? { plan: localPlan }
+          : await requestAgentPlan(
+              {
+                commandId,
+                instruction: text,
+                context: {
+                  meetingId,
+                  participants: [...participants],
+                  activeVisualEffects: activeVisualEffects.map((e) => e.type),
+                  activeSounds: soundBar?.activeSounds.map((s) => s.soundId) ?? [],
+                  lastSoundId: lastSoundIdRef.current,
+                  lastReaction: lastReactionRef.current,
+                  horrorEnabled,
+                  availableSounds,
+                  history: recentHistory,
+                },
+              },
+              roomToken,
+              abortCtrl.signal
+            );
 
         setIsPlanning(false);
         planAbortRef.current = null;
@@ -456,8 +469,17 @@ export function useOmenAgent({
           return { handledByAgent: true, ok: false };
         }
 
-        const errMsg =
-          err instanceof Error ? err.message : 'OMEN encountered an unexpected error.';
+        const isBusyOrUnavailable =
+          err instanceof ApiError &&
+          (err.status === 429 ||
+            err.status >= 500 ||
+            err.code.startsWith('AGENT_'));
+
+        const errMsg = isBusyOrUnavailable
+          ? 'OMEN is busy scaring others right now. Wait until your turn.'
+          : err instanceof Error
+            ? err.message
+            : 'OMEN is busy scaring others right now. Wait until your turn.';
 
         setTimeline((prev) =>
           prev.map((m) =>

@@ -249,10 +249,11 @@ export async function planAgentCommand(
   const env = getEnv();
   const primaryModel = env.OMEN_AGENT_MODEL;
   const fallbackModels = [
-    'gemini-3.5-flash',
     'gemini-3.5-flash-lite',
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
+    'gemini-3.5-flash',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.7-flash',
   ].filter((m) => m !== primaryModel);
   const candidateModels = clientOverride ? [primaryModel] : [primaryModel, ...fallbackModels];
 
@@ -270,15 +271,24 @@ export async function planAgentCommand(
     client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY }) as unknown as GeminiClientLike;
   }
 
-  const abortController = new AbortController();
-  const timeout = setTimeout(() => abortController.abort(), env.OMEN_AGENT_TIMEOUT_MS);
+  const deadlineMs = Date.now() + env.OMEN_AGENT_TIMEOUT_MS;
 
   try {
     let activeModel = primaryModel;
     let response: Awaited<ReturnType<GeminiClientLike['models']['generateContent']>> | null = null;
     let lastErr: unknown = null;
 
-    for (const candidate of candidateModels) {
+    for (let idx = 0; idx < candidateModels.length; idx++) {
+      const candidate = candidateModels[idx];
+      if (!candidate) continue;
+      const remainingMs = deadlineMs - Date.now();
+      if (remainingMs <= 300) break;
+
+      const perAttemptMs =
+        idx < candidateModels.length - 1 ? Math.min(7000, remainingMs) : remainingMs;
+      const attemptController = new AbortController();
+      const attemptTimer = setTimeout(() => attemptController.abort(), perAttemptMs);
+
       try {
         activeModel = candidate;
         response = await client.models.generateContent({
@@ -288,7 +298,7 @@ export async function planAgentCommand(
             systemInstruction: buildSystemInstruction(req),
             tools: [{ functionDeclarations: DEFAULT_FUNCTION_DECLARATIONS }],
             temperature: 0.2,
-            abortSignal: abortController.signal,
+            abortSignal: attemptController.signal,
           },
         });
         lastErr = null;
@@ -296,10 +306,14 @@ export async function planAgentCommand(
       } catch (err) {
         lastErr = err;
         const classified = classifyGeminiError(err);
-        if (classified.code !== 'AGENT_MODEL_UNAVAILABLE') {
+        if (idx === candidateModels.length - 1) {
           throw classified;
         }
-        console.warn(`[OMEN:Agent] Model "${candidate}" unavailable; trying fallback.`);
+        console.warn(
+          `[OMEN:Agent] Model "${candidate}" failed (${classified.code}); falling back to next model.`
+        );
+      } finally {
+        clearTimeout(attemptTimer);
       }
     }
 
@@ -359,7 +373,13 @@ export async function planAgentCommand(
       });
     }
 
-    const replyText = response.text?.trim() || defaultReplyForSteps(validatedSteps);
+    let rawText = '';
+    try {
+      rawText = response.text?.trim() ?? '';
+    } catch {
+      rawText = '';
+    }
+    const replyText = rawText || defaultReplyForSteps(validatedSteps);
 
     return {
       commandId: req.commandId,
@@ -371,8 +391,6 @@ export async function planAgentCommand(
     };
   } catch (err) {
     throw classifyGeminiError(err);
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

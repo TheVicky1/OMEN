@@ -13,7 +13,7 @@ Implementation tasks (`TASK-503` through `TASK-510`) remain strictly authorized 
 
 | Task ID | Stage | Description | Target Files | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`TASK-501`** | **Specification** | Author & synchronize complete Milestone 5 specifications across `docs/specs/` and `.kiro/specs/` | `docs/specs/05-*`, `.kiro/specs/05-*` | None | [x] Completed |
+| **`TASK-501`** | **Specification** | Author & synchronize complete Milestone 5 specifications across `.kiro/specs/` and `.kiro/specs/` | `.kiro/specs/05-*`, `.kiro/specs/05-*` | None | [x] Completed |
 | **`TASK-502`** | **Approval Gate** | Present refined M5 specification to user and await explicit written authorization | Conversation | `TASK-501` | [x] Completed |
 | **`TASK-503`** | **Phase 1** | Implement VideoGrid Audio-Only Placeholder Support (`withPlaceholder: true`) | `platform/frontend/src/components/room/VideoGrid.tsx`, `ParticipantTile.tsx` | `TASK-502` | [x] Completed |
 | **`TASK-504`** | **Phase 1** | Implement WebRTC Connection Quality Indicators with local/remote semantics | `platform/frontend/src/components/room/ParticipantTile.tsx`, `MeetingRoom.tsx` | `TASK-502` | [x] Completed |
@@ -145,7 +145,7 @@ Implementation tasks (`TASK-503` through `TASK-510`) remain strictly authorized 
 - **Files in Scope:**
   - `docs/PROGRESS.md`
   - `docs/CHANGELOG.md`
-  - `docs/specs/05-layer-1-finalization/sign-off-certificate.md`
+  - `.kiro/specs/05-layer-1-finalization/sign-off-certificate.md`
 - **Deliverables:**
   - Record capacity remediation architecture in progress tracker.
   - Deliver updated **Layer 1 Sign-Off Certificate** accurately distinguishing single-instance guarantees from process-restart boundaries and distributed cluster limitations.

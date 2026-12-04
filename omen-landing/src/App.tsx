@@ -18,7 +18,6 @@ import { AssembleDarkTakeover } from "./components/AssembleDarkTakeover";
 import { CinematicBackdrop } from "./components/CinematicBackdrop";
 import { BurningSkullCursor } from "./components/BurningSkullCursor";
 import { HangingSummonProp } from "./components/HangingSummonProp";
-import { AmbientSoundToggle } from "./components/AmbientSoundToggle";
 import { OneWayDescentController } from "./components/OneWayDescentController";
 
 export default function App() {
@@ -74,7 +73,6 @@ export default function App() {
       {assembleDark && <AssembleDarkTakeover onComplete={finishAssembleDark} />}
         <div {...(intro ? { inert: '' } : {})} aria-hidden={intro || undefined} style={{ visibility: intro && !revealing ? 'hidden' : 'visible' }} className="grain relative selection:bg-blood selection:text-white min-h-screen">
           <CinematicBackdrop />
-          <AmbientSoundToggle />
           <HangingSummonProp />
           <BurningSkullCursor />
           <div aria-hidden className="ambient-bg-glow" />

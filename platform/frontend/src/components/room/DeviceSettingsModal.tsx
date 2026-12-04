@@ -4,6 +4,7 @@ import { X, Settings, Video, Mic, Volume2, ChevronDown } from 'lucide-react';
 import { useAudioOutputSupport } from '../../hooks/useAudioOutputSupport.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import type { HorrorIntensity } from '../../hooks/useHorrorPreferences.js';
+import { playUiSound } from '../../services/uiAudio.js';
 
 interface DeviceSettingsModalProps {
   isOpen: boolean;
@@ -82,8 +83,10 @@ export function DeviceSettingsModal({
     setErrorMessage(null);
     try {
       await room.switchActiveDevice('videoinput', deviceId);
+      playUiSound('deviceSwitch', 0.72);
     } catch (err) {
       console.error('[OMEN:Settings] Failed to switch camera:', err);
+      playUiSound('error', 0.78);
       setActiveCameraId(previous);
       setErrorMessage('Failed to switch camera. Reverted to previous device.');
     }
@@ -95,8 +98,10 @@ export function DeviceSettingsModal({
     setErrorMessage(null);
     try {
       await room.switchActiveDevice('audioinput', deviceId);
+      playUiSound('deviceSwitch', 0.72);
     } catch (err) {
       console.error('[OMEN:Settings] Failed to switch microphone:', err);
+      playUiSound('error', 0.78);
       setActiveMicrophoneId(previous);
       setErrorMessage('Failed to switch microphone. Reverted to previous device.');
     }
@@ -108,8 +113,10 @@ export function DeviceSettingsModal({
     setErrorMessage(null);
     try {
       await room.switchActiveDevice('audiooutput', deviceId);
+      playUiSound('deviceSwitch', 0.72);
     } catch (err) {
       console.error('[OMEN:Settings] Failed to switch speaker:', err);
+      playUiSound('error', 0.78);
       setActiveSpeakerId(previous);
       setErrorMessage('Failed to switch speaker. Reverted to previous device.');
     }

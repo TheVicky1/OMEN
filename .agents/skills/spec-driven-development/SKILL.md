@@ -12,10 +12,10 @@ This skill ensures disciplined, rigorous engineering by requiring complete techn
 
 ## Directory Standard
 All specifications must be stored under:
-`docs/specs/<feature-name>/`
+`.kiro/specs/<feature-name>/`
 
 And registered in:
-`docs/specs/README.md`
+`.kiro/specs/README.md`
 
 ## The 4 Required Specification Documents
 

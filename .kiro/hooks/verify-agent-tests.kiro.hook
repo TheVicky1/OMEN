@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Verify OMEN AI Agent Tests",
+  "description": "Run Vitest unit tests whenever the OMEN AI Agent intent engine or backend planner is modified.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "platform/frontend/src/services/agent/**/*.ts",
+      "platform/backend/src/services/agentPlannerService.ts",
+      "platform/backend/src/routes/agent.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run test` in `platform` to verify all OMEN AI Agent local intent, capability registry, execution manager, and backend planner tests pass."
+  }
+}
+

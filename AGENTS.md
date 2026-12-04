@@ -19,7 +19,7 @@ Detailed rules are modularized and enforced in `.agents/rules/`:
 
 ## 3. Spec-Driven Development Requirement
 For any substantial feature:
-1. Produce specifications under `docs/specs/<feature-name>/`:
+1. Produce specifications under `.kiro/specs/<feature-name>/`:
    - `requirements.md`
    - `design.md`
    - `tasks.md`

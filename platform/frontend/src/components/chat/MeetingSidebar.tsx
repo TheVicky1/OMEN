@@ -6,6 +6,7 @@ import type { OmenTimelineItem } from '../../hooks/useOmenAgent';
 import type { AgentState } from '../../services/agent/lifecycle';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { ConnectionQualityBadge } from '../room/ParticipantTile';
+import { playUiSound } from '../../services/uiAudio';
 
 export type SidebarTab = 'chat' | 'people';
 
@@ -80,16 +81,21 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
     }
   }, [isOpen, currentTab]);
 
-  // Auto-scroll to bottom of chat when new messages arrive
+  // Auto-scroll to bottom of chat when new messages or OMEN replies arrive
   useEffect(() => {
-    if (isOpen && currentTab === 'chat') {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [messages, isOpen, currentTab]);
+    if (!isOpen || currentTab !== 'chat') return;
+    const rafId = requestAnimationFrame(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [messages, agentTimeline, isOpen, currentTab]);
 
   if (!isOpen) return null;
 
   const handleTabSwitch = (tab: SidebarTab) => {
+    if (tab !== currentTab) {
+      playUiSound('tabSwitch', 0.68);
+    }
     setCurrentTab(tab);
     onTabChange?.(tab);
   };
@@ -120,6 +126,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
       if (!canSend) return;
       const ok = await onSendMessage(trimmed);
       if (ok) {
+        playUiSound('chatSend', 0.74);
         setInputText('');
       }
     } finally {
@@ -187,6 +194,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
             type="button"
             role="tab"
             id="tab-chat"
+            data-sound="none"
             aria-selected={currentTab === 'chat'}
             aria-controls="panel-chat"
             tabIndex={currentTab === 'chat' ? 0 : -1}
@@ -211,6 +219,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
             type="button"
             role="tab"
             id="tab-people"
+            data-sound="none"
             aria-selected={currentTab === 'people'}
             aria-controls="panel-people"
             tabIndex={currentTab === 'people' ? 0 : -1}
@@ -340,28 +349,6 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
                           }`}
                         >
                           <p>{item.text}</p>
-                          {item.steps && item.steps.length > 0 && (
-                            <div className="mt-2 pt-2 border-t border-white/[0.08] space-y-1">
-                              {item.steps.map((s) => (
-                                <div key={s.stepId} className="flex items-center justify-between gap-2 text-[10px] font-mono text-neutral-300">
-                                  <span className="truncate">{s.toolName}</span>
-                                  <span
-                                    className={
-                                      s.status === 'completed'
-                                        ? 'text-emerald-400'
-                                        : s.status === 'failed'
-                                          ? 'text-red-400'
-                                          : s.status === 'cancelled'
-                                            ? 'text-neutral-500'
-                                            : 'text-amber-300'
-                                    }
-                                  >
-                                    {s.status}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
                         </div>
                       </div>
                     );
@@ -445,6 +432,7 @@ export const MeetingSidebar: React.FC<MeetingSidebarProps> = ({
               />
               <button
                 type="submit"
+                data-sound="none"
                 disabled={!canSend || !inputText.trim() || isSubmitting || inputText.trim().length > 500}
                 className="absolute right-1.5 p-1.5 rounded-lg text-neutral-400 hover:text-red-400 disabled:opacity-30 disabled:hover:text-neutral-400 transition-colors cursor-pointer"
                 aria-label="Send message"

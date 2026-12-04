@@ -102,20 +102,20 @@ All notable changes, architectural decisions, and development milestones are doc
 
 ## 2026-11-24 — Premium Daylight landing Phase 1
 - Added scoped design tokens and rebuilt the navbar, hero, continuous flat feature chain and Product Tour in `omen-landing-light/`. Preserved excluded sections and protected dark landing.
-- Repaired local headless browser QA; verified six viewports, both themes and Tour/carousel interactions. Typecheck/build passed, 31 tests passed, 85 browser checks passed with 25 screenshots. No Git commits/push/deployment. See `docs/specs/07-landing-premium-phase-1/implementation-report.md` for scope, evidence and limitations.
+- Repaired local headless browser QA; verified six viewports, both themes and Tour/carousel interactions. Typecheck/build passed, 31 tests passed, 85 browser checks passed with 25 screenshots. No Git commits/push/deployment. See `.kiro/specs/07-landing-premium-phase-1/implementation-report.md` for scope, evidence and limitations.
 
 
 ## 2026-11-24 — Premium Daylight landing Phase 2
 - Refined the Live Simulator into a compact, explicitly simulated meeting application with accessible contextual drawers and reliable local controls. Rebuilt Connection Universe as a responsive editorial social composition with finite entry motion.
-- Preserved Phase 1, excluded sections, assets and dependencies. Verified 39 tests, typecheck/build, 150 Phase 2 browser checks and 85 Phase 1 regression checks. No commits, pushes or deployment. See `docs/specs/08-landing-premium-phase-2/implementation-report.md` for evidence and limitations.
+- Preserved Phase 1, excluded sections, assets and dependencies. Verified 39 tests, typecheck/build, 150 Phase 2 browser checks and 85 Phase 1 regression checks. No commits, pushes or deployment. See `.kiro/specs/08-landing-premium-phase-2/implementation-report.md` for evidence and limitations.
 
 
 ## 2026-11-25 — Structural correction Checkpoint A
 - Replaced the Product Tour’s universal meeting frame/toolbar with focused invitation, compact video, presentation and chat/reaction demonstrations. Added localized warm responsive styling and centered introduction.
-- Preserved all excluded sections, including Simulator and Universe. Verified 40 tests, typecheck/build, 158 Tour browser checks / 18 screenshots, 85 Phase 1 and 150 Phase 2 browser regression checks. No commits, pushes or deployment. Stopped before B/C; see `docs/specs/10-landing-structural-correction/checkpoint-a-report.md`.
+- Preserved all excluded sections, including Simulator and Universe. Verified 40 tests, typecheck/build, 158 Tour browser checks / 18 screenshots, 85 Phase 1 and 150 Phase 2 browser regression checks. No commits, pushes or deployment. Stopped before B/C; see `.kiro/specs/10-landing-structural-correction/checkpoint-a-report.md`.
 ## 2026-11-25 — Final creative overhaul research and specification
 - Audited the live Möbius reference through isolated Chromium, captured86 reference screenshots including motion/control sequences, and recorded confirmed observations separately from proposed OMEN adaptations.
 - Audited current OMEN desktop/mobile rendering with16 captures; fresh40-test baseline/typecheck/build passed. Added focused specification11, media acquisition gate and visual defect log. No production implementation or Git publication; awaiting required specification review.
 
 ## 2026-11-25 — Daylight footer implementation attempt
-- Built approved monumental typography footer; typecheck/build passed. Concurrent source replacement subsequently removed it; implementation preserved separately pending user clarification. No deployment or Git publication. Verification limitations recorded in docs/specs/12-daylight-monumental-footer/verification.md.
+- Built approved monumental typography footer; typecheck/build passed. Concurrent source replacement subsequently removed it; implementation preserved separately pending user clarification. No deployment or Git publication. Verification limitations recorded in .kiro/specs/12-daylight-monumental-footer/verification.md.

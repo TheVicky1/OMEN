@@ -11,6 +11,7 @@ import {
   parseChatMessageWire,
   resolveSenderIdentity,
 } from '../services/collaborationTransport';
+import { playUiSound } from '../services/uiAudio';
 
 export type ChatMessage = EnrichedChatMessage;
 
@@ -146,6 +147,7 @@ export function useMeetingChat({
       };
 
       setMessages((prev) => [...prev.slice(-(MAX_MESSAGES - 1)), receivedMessage]);
+      playUiSound('chatReceive', 0.68, 400);
 
       if (!isChatOpenRef.current) {
         setUnreadCount((c) => c + 1);

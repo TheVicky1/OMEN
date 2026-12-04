@@ -5,8 +5,8 @@ import { PlatformTransitionOverlay } from "./PlatformTransitionOverlay";
 
 const SKULL_CONFRONTATION_IMAGE = "/bloody-skull-cursor.png";
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL || "http://localhost:5173";
-const REDIRECT_AFTER_MS = 45_000;
-const DARKEN_START_MS = 35_000;
+const REDIRECT_AFTER_MS = 65_000;
+const DARKEN_START_MS = 55_000;
 
 export function OneWayDescentController({ active = true }: { active?: boolean }) {
   const [scrollLockedOpen, setScrollLockedOpen] = useState(false);
@@ -104,7 +104,7 @@ export function OneWayDescentController({ active = true }: { active?: boolean })
     };
   }, [active]);
 
-  // 2. 45-second timed darkening effect + redirect to platform
+  // 2. 65-second timed darkening effect + redirect to platform
   useEffect(() => {
     if (!active) return;
 
@@ -210,9 +210,9 @@ export function OneWayDescentController({ active = true }: { active?: boolean })
             zIndex: 9000,
             pointerEvents: "none",
             backgroundImage: irisGradient,
-            backdropFilter: `saturate(${saturatePct}%) contrast(${contrastPct}%)`,
-            WebkitBackdropFilter: `saturate(${saturatePct}%) contrast(${contrastPct}%)`,
-            transition: "opacity 0.6s ease, backdrop-filter 0.6s ease",
+            backdropFilter: a > 0.25 ? `saturate(${saturatePct}%) contrast(${contrastPct}%)` : undefined,
+            WebkitBackdropFilter: a > 0.25 ? `saturate(${saturatePct}%) contrast(${contrastPct}%)` : undefined,
+            transition: "opacity 0.6s ease",
             opacity: 1,
             willChange: "opacity",
           }}

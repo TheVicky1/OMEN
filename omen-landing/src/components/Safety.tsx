@@ -45,10 +45,10 @@ export function Safety() {
               <div
                 onMouseEnter={() => playHoverSound("surge", 0.7, 300)}
                 data-sound="surge"
-                className="group relative flex h-full gap-5 rounded-2xl border border-white/10 border-t-white/20 bg-gradient-to-br from-white/[0.03] via-black/15 to-black/25 p-6 sm:p-7 backdrop-blur-[2.5px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_36px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/20 hover:border-t-white/30 hover:from-white/[0.05] hover:to-black/35 hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.2),0_20px_50px_-10px_rgba(0,0,0,0.7)] cursor-pointer"
+                className="group relative flex h-full gap-5 rounded-2xl border border-white/10 border-t-white/20 bg-[#09090d]/75 bg-gradient-to-br from-white/[0.03] via-black/15 to-black/25 p-6 sm:p-7 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_36px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/20 hover:border-t-white/30 hover:from-white/[0.05] hover:to-black/35 hover:shadow-[inset_0_1px_2px_rgba(255,255,255,0.2),0_20px_50px_-10px_rgba(0,0,0,0.7)] cursor-pointer"
               >
                 {/* Refined Glass Icon Orb */}
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/15 border-t-white/25 bg-white/[0.04] text-bone backdrop-blur-[2px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-blood-glow/60 group-hover:bg-blood/20 group-hover:text-blood-glow group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_0_20px_rgba(255,18,47,0.45)]">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/15 border-t-white/25 bg-white/[0.04] text-bone shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-blood-glow/60 group-hover:bg-blood/20 group-hover:text-blood-glow group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_0_20px_rgba(255,18,47,0.45)]">
                   <p.icon size={20} />
                 </span>
                 <div>

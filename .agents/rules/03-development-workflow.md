@@ -9,7 +9,7 @@ UNDERSTAND ➔ INSPECT ➔ SPECIFY ➔ PLAN ➔ APPROVE ➔ IMPLEMENT ➔ TEST �
 
 1. **UNDERSTAND:** Grasp the exact user request, requirements, and constraints.
 2. **INSPECT:** Read the existing codebase, inspect Git status, and check dependencies before writing code.
-3. **SPECIFY:** Draft or locate the specification files in `docs/specs/<feature>/`:
+3. **SPECIFY:** Draft or locate the specification files in `.kiro/specs/<feature>/`:
    - `requirements.md`
    - `design.md`
    - `tasks.md`
